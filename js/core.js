@@ -502,13 +502,15 @@ const Progress = {
   },
   totalStars() {
     let sum = 0;
+    const activeMonthKey = window.MonthlyRuntime ? `monthly_${window.MonthlyRuntime.getActivePeriod()}` : null;
     for (const m in this.data) {
+      if (m.startsWith('monthly_') && m !== activeMonthKey) continue;
       for (const l in this.data[m]) sum += (this.data[m][l] || 0);
     }
     return sum;
   },
   maxPossibleStars() {
-    return 81;
+    return 90;
   }
 };
 Progress.load();
@@ -588,6 +590,7 @@ const Rewards = {
   themes: ['cosmos'],
   currentTheme: 'cosmos',
   badges: [],
+  customBadges: [],
   load() {
     try {
       const raw = JSON.parse(localStorage.getItem(REWARDS_KEY) || 'null');
@@ -598,6 +601,7 @@ const Rewards = {
         this.themes = raw.themes || ['cosmos'];
         this.currentTheme = raw.currentTheme || 'cosmos';
         this.badges = raw.badges || [];
+        this.customBadges = raw.customBadges || [];
       } else {
         this.coins = Progress.totalStars();
       }
@@ -612,7 +616,8 @@ const Rewards = {
         currentAvatar: this.currentAvatar,
         themes: this.themes,
         currentTheme: this.currentTheme,
-        badges: this.badges
+        badges: this.badges,
+        customBadges: this.customBadges
       }));
     } catch (e) {}
   },
@@ -666,6 +671,19 @@ const Rewards = {
       window.showBadgeToast(b);
     }
   },
+  unlockCustomBadge(badgeObj) {
+    if (!badgeObj || !badgeObj.id) return;
+    if (!this.customBadges.some(x => x.id === badgeObj.id)) {
+      this.customBadges.push(badgeObj);
+    }
+    if (this.badges.includes(badgeObj.id)) return;
+    this.badges.push(badgeObj.id);
+    this.coins += 2;
+    this.save();
+    if (typeof window.showBadgeToast === 'function') {
+      window.showBadgeToast(badgeObj);
+    }
+  },
   checkAllBadges() {
     if (Progress.totalStars() >= 1) this.unlockBadge('first_step');
     if (Progress.totalStars() >= 15) this.unlockBadge('star_collector');
@@ -713,7 +731,13 @@ const SKILL_NAMES = {
   problemas_2_pasos:     L('Problemas de 2 pasos y manejo de euros (€)', '2 urratseko problemak eta euroak (€)', '2-step word problems & money (€)'),
   problemas_multietapa:  L('Problemas multietapa y detección de datos trampa', 'Urrats anitzeko problemak eta datu-tranpak', 'Multi-step word problems & extra data'),
   adaptacion_docente:    L('Actividades personalizadas (Adaptación curricular)', 'Jarduera pertsonalizatuak (Egokitzapena)', 'Custom teacher adaptation'),
-  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak', 'Applied challenges in Control Room')
+  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak', 'Applied challenges in Control Room'),
+  reto_mensual:          L('Reto Mensual temático renovado', 'Hileko Erronka tematiko berritua', 'Renewed Monthly Challenge'),
+  conteo_1_a_1:          L('Conteo visual uno a uno', 'Banakako kontaketa bisuala', 'One-to-one visual counting'),
+  conteo_saltos:         L('Conteo a saltos (+2, +5, +10)', 'Jauzika zenbatzea (+2, +5, +10)', 'Skip-counting (+2, +5, +10)'),
+  patrones_simples:      L('Patrones de colores simples (ABAB / AABB)', 'Kolore-eredu sinpleak (ABAB / AABB)', 'Simple color patterns (ABAB / AABB)'),
+  patrones_compuestos:   L('Patrones compuestos (ABC / huecos)', 'Eredu konposatuak (ABC / hutsuneak)', 'Compound patterns (ABC / gaps)'),
+  doble_atributo_y_matrices: L('Doble atributo (color + forma) y matrices', 'Atributu bikoitza (kolorea + forma) eta matrizeak', 'Dual attributes (color + shape) & grids')
 };
 
 const TELEMETRY_KEY = 'matematikak_telemetry_v1';

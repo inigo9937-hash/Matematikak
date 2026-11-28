@@ -1,0 +1,50 @@
+name: "📅 Reloj Mensual — Renovación Automática de Contenido"
+
+on:
+  # El día 1 de cada mes a las 06:00 UTC se ejecuta automáticamente
+  schedule:
+    - cron: '0 6 1 * *'
+
+  # Botón manual "Run workflow" en la pestaña Actions para probar cualquier mes al instante
+  workflow_dispatch:
+    inputs:
+      periodo:
+        description: "Mes a generar en formato AAAA-MM (ej. 2026-12). Déjalo vacío para usar el mes actual."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  renovar-mes:
+    name: Generar y publicar Reto del Mes (ES · EU · EN)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generar pack mensual validado y recompilar index.html
+        env:
+          MONTHLY_PERIOD: ${{ github.event.inputs.periodo }}
+        run: node scripts/renew-month.js
+
+      - name: Guardar y publicar el nuevo contenido mensual si hay cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet js/monthly-pack.js index.html; then
+            echo "El paquete mensual ya estaba actualizado. Sin cambios que subir."
+          else
+            PERIODO_ACTIVO=$(node -e "const p=require('./js/monthly-engine.js').parsePeriod(process.env.MONTHLY_PERIOD); console.log(p.period)" )
+            git add js/monthly-pack.js index.html
+            git commit -m "chore(mensual): renovar contenido automático para ${PERIODO_ACTIVO}"
+            git push
+          fi
+        env:
+          MONTHLY_PERIOD: ${{ github.event.inputs.periodo }}

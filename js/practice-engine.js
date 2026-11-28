@@ -131,6 +131,10 @@ const Practice = {
         this.customQueue = [buildChoiceQuestion('5 + 3 = ?', 8, [6, 7, 9], { skillTag: 'adaptacion_docente' })];
       }
       this.TOTAL_Q = this.customQueue.length;
+    } else if (modId === 'monthly') {
+      this.monthlyPack = window.MonthlyRuntime.getActivePack();
+      this.customQueue = (this.monthlyPack.levels[level] || this.monthlyPack.levels.bajo).slice();
+      this.TOTAL_Q = this.customQueue.length;
     } else {
       this.TOTAL_Q = 8;
     }
@@ -153,7 +157,7 @@ const Practice = {
   },
 
   pickGenerator() {
-    if (this.modId === 'custom') {
+    if (this.modId === 'custom' || this.modId === 'monthly') {
       return this.customQueue[this.qIndex];
     }
     const pool = window.CURRICULUM_GEN[this.modId][this.level];
@@ -292,6 +296,8 @@ const Practice = {
 
     if (this.modId === 'custom') {
       $('prModTag').textContent = `👩‍🏫 ${CustomLevels.title}`;
+    } else if (this.modId === 'monthly' && this.monthlyPack) {
+      $('prModTag').textContent = tr(this.monthlyPack.meta.title);
     } else {
       const modDef = window.MODULES_CATALOG.find(m => m.id === this.modId);
       $('prModTag').textContent = `${modDef.icon} ${tr(modDef.title)}`;
@@ -1105,6 +1111,13 @@ const Practice = {
     if (this.modId === 'custom') {
       if (stars > 0) Rewards.addCoins(stars);
       Rewards.unlockBadge('first_step');
+    } else if (this.modId === 'monthly' && this.monthlyPack) {
+      if (stars > 0) {
+        Progress.setStars(`monthly_${this.monthlyPack.meta.period}`, this.level, stars);
+      }
+      if (stars >= 2) {
+        Rewards.unlockCustomBadge(this.monthlyPack.meta.badge);
+      }
     } else if (stars > 0) {
       Progress.setStars(this.modId, this.level, stars);
     }
@@ -1131,7 +1144,9 @@ const Practice = {
 
     const modTitle = this.modId === 'custom'
       ? CustomLevels.title
-      : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
+      : (this.modId === 'monthly' && this.monthlyPack)
+        ? tr(this.monthlyPack.meta.title)
+        : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
     $('prSumSub').innerHTML = fill(PR_UI.sumSub, {
       ok: hits,
       tot: this.TOTAL_Q,

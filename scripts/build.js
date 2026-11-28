@@ -7,6 +7,8 @@ const ROOT = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
 const jsFiles = [
   'js/core.js',
+  'js/monthly-engine.js',
+  'js/monthly-pack.js',
   'js/manipulatives.js',
   'js/generators-counting-series.js',
   'js/generators-operations-problems.js',
@@ -86,6 +88,22 @@ ${css}
         <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Nivel personalizado</div>
       </div>
       <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar nivel personalizado</button>
+    </div>
+
+    <!-- Tarjeta Destacada del Reto del Mes (renovada automáticamente por el Reloj de GitHub Actions) -->
+    <div id="hubSecMonthly" class="hub-section-title">📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA</div>
+    <div id="monthlyBannerCard" class="monthly-banner">
+      <div id="mcInfoArea" class="special-info" style="cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.3rem;">
+          <span id="mcBadge" class="special-tag" style="margin-bottom:0;">🕰️ MES ACTIVO</span>
+          <button id="mcSpeakBtn" class="card-speak-btn" type="button" title="Escuchar Reto del Mes">🔊</button>
+          <button id="mcOpenSimBtn" class="ctrl-btn" type="button" style="padding:0.2rem 0.55rem;font-size:0.75rem;" title="Ver Reloj Mensual / Simular otro mes">📅 Probar meses</button>
+        </div>
+        <h2 id="mcTitle" style="font-size:clamp(1.15rem,2.4vw,1.55rem);color:var(--amber);margin-bottom:0.25rem;">🔭 Reto del Mes</h2>
+        <p id="mcDesc" style="margin-bottom:0.35rem;"></p>
+        <div id="mcMedalInfo" style="font-size:var(--fs-xs);color:var(--cyan);"></div>
+      </div>
+      <div id="mcLvlsRow" class="monthly-lvls-row"></div>
     </div>
 
     <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
@@ -331,6 +349,7 @@ ${css}
     </div>
     <div class="teacher-tabs">
       <button id="tTabReport" class="t-tab active" type="button">📊 Informe de sesión</button>
+      <button id="tTabMonthly" class="t-tab" type="button">📅 Reloj Mensual</button>
       <button id="tTabCustom" class="t-tab" type="button">🔐 Nivel personalizado</button>
     </div>
     <div id="teacherBody"></div>

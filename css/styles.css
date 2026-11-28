@@ -2084,3 +2084,55 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
   #topBar { padding: 0.42rem 0.55rem; }
   .brand-logo span.brand-sub { display: none; }
 }
+
+/* ==========================================================================
+   TARJETA DESTACADA DE RETO MENSUAL (RELOJ DE GITHUB ACTIONS) Y SIMULADOR
+   ========================================================================== */
+.monthly-banner {
+  width: min(100%, 72rem);
+  background: linear-gradient(135deg, rgba(255, 217, 61, 0.14) 0%, var(--panel2) 48%, var(--panel) 100%);
+  border: 3px solid var(--monthly-accent, var(--amber));
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  margin-bottom: 1.25rem;
+}
+.monthly-lvls-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(5.2rem, 1fr));
+  gap: 0.48rem;
+  min-width: min(100%, 19rem);
+}
+.month-sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.8rem, 1fr));
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}
+.month-sim-btn {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  border: 2px solid var(--border-soft);
+  border-radius: 0.8rem;
+  padding: 0.45rem 0.5rem;
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.month-sim-btn:hover { transform: scale(1.03); border-color: var(--cyan); }
+.month-sim-btn.active {
+  background: rgba(79, 240, 224, 0.22);
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px rgba(79, 240, 224, 0.3);
+}
+

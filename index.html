@@ -2092,6 +2092,58 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
   .brand-logo span.brand-sub { display: none; }
 }
 
+/* ==========================================================================
+   TARJETA DESTACADA DE RETO MENSUAL (RELOJ DE GITHUB ACTIONS) Y SIMULADOR
+   ========================================================================== */
+.monthly-banner {
+  width: min(100%, 72rem);
+  background: linear-gradient(135deg, rgba(255, 217, 61, 0.14) 0%, var(--panel2) 48%, var(--panel) 100%);
+  border: 3px solid var(--monthly-accent, var(--amber));
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  margin-bottom: 1.25rem;
+}
+.monthly-lvls-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(5.2rem, 1fr));
+  gap: 0.48rem;
+  min-width: min(100%, 19rem);
+}
+.month-sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.8rem, 1fr));
+  gap: 0.45rem;
+  margin: 0.55rem 0;
+}
+.month-sim-btn {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  border: 2px solid var(--border-soft);
+  border-radius: 0.8rem;
+  padding: 0.45rem 0.5rem;
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.month-sim-btn:hover { transform: scale(1.03); border-color: var(--cyan); }
+.month-sim-btn.active {
+  background: rgba(79, 240, 224, 0.22);
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px rgba(79, 240, 224, 0.3);
+}
+
+
 </style>
 </head>
 <body>
@@ -2152,6 +2204,22 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
         <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Nivel personalizado</div>
       </div>
       <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar nivel personalizado</button>
+    </div>
+
+    <!-- Tarjeta Destacada del Reto del Mes (renovada automáticamente por el Reloj de GitHub Actions) -->
+    <div id="hubSecMonthly" class="hub-section-title">📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA</div>
+    <div id="monthlyBannerCard" class="monthly-banner">
+      <div id="mcInfoArea" class="special-info" style="cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.3rem;">
+          <span id="mcBadge" class="special-tag" style="margin-bottom:0;">🕰️ MES ACTIVO</span>
+          <button id="mcSpeakBtn" class="card-speak-btn" type="button" title="Escuchar Reto del Mes">🔊</button>
+          <button id="mcOpenSimBtn" class="ctrl-btn" type="button" style="padding:0.2rem 0.55rem;font-size:0.75rem;" title="Ver Reloj Mensual / Simular otro mes">📅 Probar meses</button>
+        </div>
+        <h2 id="mcTitle" style="font-size:clamp(1.15rem,2.4vw,1.55rem);color:var(--amber);margin-bottom:0.25rem;">🔭 Reto del Mes</h2>
+        <p id="mcDesc" style="margin-bottom:0.35rem;"></p>
+        <div id="mcMedalInfo" style="font-size:var(--fs-xs);color:var(--cyan);"></div>
+      </div>
+      <div id="mcLvlsRow" class="monthly-lvls-row"></div>
     </div>
 
     <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
@@ -2397,6 +2465,7 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
     </div>
     <div class="teacher-tabs">
       <button id="tTabReport" class="t-tab active" type="button">📊 Informe de sesión</button>
+      <button id="tTabMonthly" class="t-tab" type="button">📅 Reloj Mensual</button>
       <button id="tTabCustom" class="t-tab" type="button">🔐 Nivel personalizado</button>
     </div>
     <div id="teacherBody"></div>
@@ -2920,13 +2989,15 @@ const Progress = {
   },
   totalStars() {
     let sum = 0;
+    const activeMonthKey = window.MonthlyRuntime ? `monthly_${window.MonthlyRuntime.getActivePeriod()}` : null;
     for (const m in this.data) {
+      if (m.startsWith('monthly_') && m !== activeMonthKey) continue;
       for (const l in this.data[m]) sum += (this.data[m][l] || 0);
     }
     return sum;
   },
   maxPossibleStars() {
-    return 81;
+    return 90;
   }
 };
 Progress.load();
@@ -3006,6 +3077,7 @@ const Rewards = {
   themes: ['cosmos'],
   currentTheme: 'cosmos',
   badges: [],
+  customBadges: [],
   load() {
     try {
       const raw = JSON.parse(localStorage.getItem(REWARDS_KEY) || 'null');
@@ -3016,6 +3088,7 @@ const Rewards = {
         this.themes = raw.themes || ['cosmos'];
         this.currentTheme = raw.currentTheme || 'cosmos';
         this.badges = raw.badges || [];
+        this.customBadges = raw.customBadges || [];
       } else {
         this.coins = Progress.totalStars();
       }
@@ -3030,7 +3103,8 @@ const Rewards = {
         currentAvatar: this.currentAvatar,
         themes: this.themes,
         currentTheme: this.currentTheme,
-        badges: this.badges
+        badges: this.badges,
+        customBadges: this.customBadges
       }));
     } catch (e) {}
   },
@@ -3084,6 +3158,19 @@ const Rewards = {
       window.showBadgeToast(b);
     }
   },
+  unlockCustomBadge(badgeObj) {
+    if (!badgeObj || !badgeObj.id) return;
+    if (!this.customBadges.some(x => x.id === badgeObj.id)) {
+      this.customBadges.push(badgeObj);
+    }
+    if (this.badges.includes(badgeObj.id)) return;
+    this.badges.push(badgeObj.id);
+    this.coins += 2;
+    this.save();
+    if (typeof window.showBadgeToast === 'function') {
+      window.showBadgeToast(badgeObj);
+    }
+  },
   checkAllBadges() {
     if (Progress.totalStars() >= 1) this.unlockBadge('first_step');
     if (Progress.totalStars() >= 15) this.unlockBadge('star_collector');
@@ -3131,7 +3218,13 @@ const SKILL_NAMES = {
   problemas_2_pasos:     L('Problemas de 2 pasos y manejo de euros (€)', '2 urratseko problemak eta euroak (€)', '2-step word problems & money (€)'),
   problemas_multietapa:  L('Problemas multietapa y detección de datos trampa', 'Urrats anitzeko problemak eta datu-tranpak', 'Multi-step word problems & extra data'),
   adaptacion_docente:    L('Actividades personalizadas (Adaptación curricular)', 'Jarduera pertsonalizatuak (Egokitzapena)', 'Custom teacher adaptation'),
-  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak', 'Applied challenges in Control Room')
+  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak', 'Applied challenges in Control Room'),
+  reto_mensual:          L('Reto Mensual temático renovado', 'Hileko Erronka tematiko berritua', 'Renewed Monthly Challenge'),
+  conteo_1_a_1:          L('Conteo visual uno a uno', 'Banakako kontaketa bisuala', 'One-to-one visual counting'),
+  conteo_saltos:         L('Conteo a saltos (+2, +5, +10)', 'Jauzika zenbatzea (+2, +5, +10)', 'Skip-counting (+2, +5, +10)'),
+  patrones_simples:      L('Patrones de colores simples (ABAB / AABB)', 'Kolore-eredu sinpleak (ABAB / AABB)', 'Simple color patterns (ABAB / AABB)'),
+  patrones_compuestos:   L('Patrones compuestos (ABC / huecos)', 'Eredu konposatuak (ABC / hutsuneak)', 'Compound patterns (ABC / gaps)'),
+  doble_atributo_y_matrices: L('Doble atributo (color + forma) y matrices', 'Atributu bikoitza (kolorea + forma) eta matrizeak', 'Dual attributes (color + shape) & grids')
 };
 
 const TELEMETRY_KEY = 'matematikak_telemetry_v1';
@@ -3668,6 +3761,2355 @@ function getTokenLabel(token) {
     `${c.name.en} ${sh.name.en.toLowerCase()}`
   );
 }
+
+
+/* === js/monthly-engine.js === */
+'use strict';
+/* ==========================================================================
+   MOTOR DE CONTENIDO MENSUAL RENOVABLE (ES · EU · EN)
+   Compatible con Navegador (window.MonthlyEngine) y con Node.js / GitHub Actions.
+   Cada mes (YYYY-MM) genera un nuevo «Reto del Mes» en 3 niveles (Bajo, Medio, Alto),
+   con pictogramas ARASAAC, lectura por voz para no lectores e insignia coleccionable.
+   ========================================================================== */
+
+(function (root) {
+  function tri(es, eu, en) {
+    return { es: String(es), eu: String(eu), en: String(en !== undefined ? en : es) };
+  }
+
+  // Generador pseudoaleatorio determinista (Mulberry32) a partir de semilla YYYYMM
+  function createSeededRng(seedInt) {
+    let a = (seedInt >>> 0) || 202611;
+    return function nextFloat() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function rngInt(rng, min, max) {
+    return Math.floor(rng() * (max - min + 1)) + min;
+  }
+
+  function rngPick(rng, arr) {
+    return arr[Math.floor(rng() * arr.length)];
+  }
+
+  function rngShuffle(rng, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  const MONTH_THEMES = {
+    1: {
+      icon: '❄️',
+      accent: '#38bdf8',
+      monthName: tri('Enero', 'Urtarrila', 'January'),
+      themeTitle: tri('Expedición Polar de Enero', 'Urtarrileko Espedizio Polarra', 'January Polar Expedition'),
+      themeDesc: tri(
+        'Retos de invierno recién renovados: suministros en el hielo, trineos y cálculo polar en Bajo, Medio y Alto.',
+        'Berritutako neguko erronkak: izotzeko hornidurak, larak eta kalkulu polarra Maila Baxu, Ertain eta Altuan.',
+        'Freshly renewed winter challenges: ice supplies, sleds, and polar math across Low, Medium, and High levels.'
+      ),
+      badgeIco: '❄️',
+      favItem: 'estrella',
+      storyItem: { esP: 'galletas', euS: 'gaileta', enP: 'cookies', id: 'galleta' },
+      colors: ['azul', 'morado', 'verde']
+    },
+    2: {
+      icon: '🎭',
+      accent: '#f472b6',
+      monthName: tri('Febrero', 'Otsaila', 'February'),
+      themeTitle: tri('Festival de Carnaval Matemático', 'Inauterietako Matematika Jaialdia', 'Math Carnival Festival'),
+      themeDesc: tri(
+        'Collares de disfraces, globos de colores y comparsas con lectura por voz 🔊 y pictogramas.',
+        'Mozorro-lepokoak, koloretako puxikak eta konpartsak ahotsarekin 🔊 eta piktogramekin.',
+        'Costume necklaces, colorful balloons, and parade challenges with read-aloud 🔊 and pictograms.'
+      ),
+      badgeIco: '🎭',
+      favItem: 'globo',
+      storyItem: { esP: 'globos', euS: 'puxika', enP: 'balloons', id: 'globo' },
+      colors: ['rosa', 'amarillo', 'morado']
+    },
+    3: {
+      icon: '🌱',
+      accent: '#4ade80',
+      monthName: tri('Marzo', 'Martxoa', 'March'),
+      themeTitle: tri('Despertar de Primavera', 'Udaberriaren Esnatzea', 'Spring Garden Awakening'),
+      themeDesc: tri(
+        'Huertos escolares, cestas de manzanas y series florales adaptadas por niveles.',
+        'Eskola-baratzeak, sagar-saskiak eta lore-segidak mailaka egokituta.',
+        'School gardens, apple baskets, and spring color patterns tailored to all three levels.'
+      ),
+      badgeIco: '🌱',
+      favItem: 'manzana',
+      storyItem: { esP: 'manzanas', euS: 'sagar', enP: 'apples', id: 'manzana' },
+      colors: ['verde', 'amarillo', 'rosa']
+    },
+    4: {
+      icon: '📚',
+      accent: '#fbbf24',
+      monthName: tri('Abril', 'Apirila', 'April'),
+      themeTitle: tri('Mes del Libro y las Historias', 'Liburuaren eta Istorioen Hilabetea', 'Book & Story Month'),
+      themeDesc: tri(
+        'Bibliotecas, cuentos, cromos y acertijos narrados por voz para todos los lectores y no lectores.',
+        'Liburutegiak, ipuinak, kromoak eta ahotsez kontatutako igarkizunak guztientzat.',
+        'Libraries, storybooks, stickers, and read-aloud math tales for readers and non-readers alike.'
+      ),
+      badgeIco: '📚',
+      favItem: 'estrella',
+      storyItem: { esP: 'libros', euS: 'liburu', enP: 'books', id: 'estrella' },
+      colors: ['amarillo', 'azul', 'rojo']
+    },
+    5: {
+      icon: '🦋',
+      accent: '#2dd4bf',
+      monthName: tri('Mayo', 'Maiatza', 'May'),
+      themeTitle: tri('Excursión a la Naturaleza', 'Naturarako Txangoa', 'Nature Field Trip'),
+      themeDesc: tri(
+        'Autobuses de excursión, meriendas compartidas y exploración al aire libre en tres niveles.',
+        'Txangoko autobusak, askari partekatuak eta naturako esplorazioa hiru mailatan.',
+        'Field-trip buses, shared snacks, and outdoor math adventures across three levels.'
+      ),
+      badgeIco: '🦋',
+      favItem: 'manzana',
+      storyItem: { esP: 'manzanas', euS: 'sagar', enP: 'apples', id: 'manzana' },
+      colors: ['verde', 'naranja', 'azul']
+    },
+    6: {
+      icon: '🌊',
+      accent: '#38bdf8',
+      monthName: tri('Junio', 'Ekaina', 'June'),
+      themeTitle: tri('Aventura en el Acuario Marino', 'Itsas Akuarioko Abentura', 'Ocean Aquarium Adventure'),
+      themeDesc: tri(
+        'Peces de colores, corales y repartos marinos para cerrar el curso disfrutando.',
+        'Koloretako arrainak, koralak eta itsas banaketak ikasturtea gozatuz amaitzeko.',
+        'Colorful fish, coral patterns, and ocean sharing challenges to celebrate the start of summer.'
+      ),
+      badgeIco: '🐬',
+      favItem: 'pez',
+      storyItem: { esP: 'peces', euS: 'arrain', enP: 'fish', id: 'pez' },
+      colors: ['azul', 'verde', 'naranja']
+    },
+    7: {
+      icon: '☀️',
+      accent: '#fb923c',
+      monthName: tri('Julio', 'Uztaila', 'July'),
+      themeTitle: tri('Campamento de Verano', 'Udako Kanpamentua', 'Summer Camp Challenge'),
+      themeDesc: tri(
+        'Juegos de agua, meriendas en equipo y retos refrescantes sin prisa.',
+        'Ur-jolasak, taldeko askariak eta presarik gabeko erronka freskagarriak.',
+        'Water games, team snacks, and refreshing math puzzles at your own pace.'
+      ),
+      badgeIco: '☀️',
+      favItem: 'globo',
+      storyItem: { esP: 'globos', euS: 'puxika', enP: 'balloons', id: 'globo' },
+      colors: ['amarillo', 'naranja', 'azul']
+    },
+    8: {
+      icon: '🚀',
+      accent: '#a78bfa',
+      monthName: tri('Agosto', 'Abuztua', 'August'),
+      themeTitle: tri('Lluvia de Perseidas', 'Pertseiden Izar-jasak', 'Perseid Meteor Shower'),
+      themeDesc: tri(
+        'Cuenta estrellas fugaces, cohetes y constelaciones en las noches de verano.',
+        'Zenbatu izar iheskorrak, suziriak eta konstelazioak udako gauetan.',
+        'Count shooting stars, rockets, and constellations under the August sky.'
+      ),
+      badgeIco: '🌠',
+      favItem: 'cohete',
+      storyItem: { esP: 'galletas', euS: 'gaileta', enP: 'cookies', id: 'galleta' },
+      colors: ['morado', 'amarillo', 'azul']
+    },
+    9: {
+      icon: '🎒',
+      accent: '#4ade80',
+      monthName: tri('Septiembre', 'Iraila', 'September'),
+      themeTitle: tri('Misión Vuelta al Cole', 'Eskolara Itzultzeko Misioa', 'Back-to-School Mission'),
+      themeDesc: tri(
+        'Estuches, lápices nuevos, autobuses escolares y retos suaves para arrancar con confianza.',
+        'Estutxeak, arkatz berriak, eskola-autobusak eta konfiantzaz hasteko erronkak.',
+        'Pencil cases, new pencils, school buses, and confidence-building challenges.'
+      ),
+      badgeIco: '🎒',
+      favItem: 'manzana',
+      storyItem: { esP: 'lápices', euS: 'arkatz', enP: 'pencils', id: 'estrella' },
+      colors: ['rojo', 'azul', 'amarillo']
+    },
+    10: {
+      icon: '🍂',
+      accent: '#fb923c',
+      monthName: tri('Octubre', 'Urria', 'October'),
+      themeTitle: tri('Cosecha de Otoño', 'Udazkeneko Uzta', 'Autumn Harvest Quest'),
+      themeDesc: tri(
+        'Cestas de otoño, manzanas, galletas recién horneadas y patrones de hojas.',
+        'Udazkeneko saskiak, sagarrak, labean egindako gailetak eta hosto-ereduak.',
+        'Autumn baskets, apples, freshly baked cookies, and falling-leaf patterns.'
+      ),
+      badgeIco: '🍂',
+      favItem: 'manzana',
+      storyItem: { esP: 'manzanas', euS: 'sagar', enP: 'apples', id: 'manzana' },
+      colors: ['naranja', 'amarillo', 'rojo']
+    },
+    11: {
+      icon: '🔭',
+      accent: '#4ff0e0',
+      monthName: tri('Noviembre', 'Azaroa', 'November'),
+      themeTitle: tri('Mes de la Ciencia y el Espacio', 'Zientziaren eta Espazioaren Hilabetea', 'Science & Space Month'),
+      themeDesc: tri(
+        'Cohetes, estrellas, laboratorios y experimentos matemáticos con voz 🔊 y pictogramas.',
+        'Suziriak, izarrak, laborategiak eta matematika-esperimentuak ahotsarekin 🔊 eta piktogramekin.',
+        'Rockets, stars, science labs, and math experiments with read-aloud 🔊 and pictograms.'
+      ),
+      badgeIco: '🔭',
+      favItem: 'cohete',
+      storyItem: { esP: 'galletas', euS: 'gaileta', enP: 'cookies', id: 'galleta' },
+      colors: ['azul', 'morado', 'amarillo']
+    },
+    12: {
+      icon: '🌟',
+      accent: '#ffd93d',
+      monthName: tri('Diciembre', 'Abendua', 'December'),
+      themeTitle: tri('Luces de Invierno y Estrellas', 'Neguko Argiak eta Izarrak', 'Winter Lights & Stars'),
+      themeDesc: tri(
+        'Guirnaldas luminosas, cajas de regalo iguales y cuentos de invierno en tres niveles.',
+        'Argi-girlandak, opari-kutxa berdinak eta neguko ipuinak hiru mailatan.',
+        'Glowing garlands, equal gift boxes, and winter story challenges in three levels.'
+      ),
+      badgeIco: '🌟',
+      favItem: 'estrella',
+      storyItem: { esP: 'galletas', euS: 'gaileta', enP: 'cookies', id: 'estrella' },
+      colors: ['rojo', 'verde', 'amarillo']
+    }
+  };
+
+  function parsePeriod(periodStr) {
+    const now = new Date();
+    let year = now.getUTCFullYear();
+    let month = now.getUTCMonth() + 1;
+    if (typeof periodStr === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(periodStr.trim())) {
+      const parts = periodStr.trim().split('-');
+      year = parseInt(parts[0], 10);
+      month = parseInt(parts[1], 10);
+    }
+    const period = `${year}-${String(month).padStart(2, '0')}`;
+    const seed = year * 100 + month;
+    return { year, month, period, seed };
+  }
+
+  function makeChoice(rng, textObj, correctObjOrNum, wrongList, extra) {
+    const corr = (typeof correctObjOrNum === 'object' && correctObjOrNum !== null && 'es' in correctObjOrNum)
+      ? correctObjOrNum
+      : tri(correctObjOrNum, correctObjOrNum, correctObjOrNum);
+    const pool = [ { lbl: corr, ok: true } ];
+    const used = new Set([corr.es]);
+    for (let i = 0; i < wrongList.length; i++) {
+      const w = wrongList[i];
+      const wObj = (typeof w === 'object' && w !== null && 'es' in w) ? w : tri(w, w, w);
+      if (!used.has(wObj.es) && pool.length < 4) {
+        used.add(wObj.es);
+        pool.push({ lbl: wObj, ok: false });
+      }
+    }
+    let fallbackDelta = 1;
+    while (pool.length < 4) {
+      const cand = tri(`${corr.es} (${fallbackDelta})`, `${corr.eu} (${fallbackDelta})`, `${corr.en} (${fallbackDelta})`);
+      if (!used.has(cand.es)) {
+        used.add(cand.es);
+        pool.push({ lbl: cand, ok: false });
+      }
+      fallbackDelta++;
+    }
+    const sh = rngShuffle(rng, pool);
+    return Object.assign({
+      kind: 'choice',
+      text: textObj,
+      options: sh.map(x => x.lbl),
+      answerIndex: sh.findIndex(x => x.ok),
+      visual: null,
+      visualData: null,
+      helperNote: null,
+      skillTag: 'reto_mensual',
+      usePictos: false,
+      colStartHint: false,
+      manipPreset: null,
+      hint: tri('Piensa paso a paso.', 'Pentsatu urratsez urrats.', 'Think step by step.'),
+      explain: tri('', '', '')
+    }, extra || {});
+  }
+
+  function nearWrongInts(rng, ans, span, minVal) {
+    const out = [];
+    const seen = new Set([ans]);
+    let guard = 0;
+    while (out.length < 3 && guard++ < 40) {
+      const d = rngInt(rng, 1, span) * (rng() < 0.5 ? -1 : 1);
+      const v = ans + d;
+      if (v >= minVal && !seen.has(v)) {
+        seen.add(v);
+        out.push(v);
+      }
+    }
+    while (out.length < 3) {
+      const v = ans + out.length + 1;
+      if (!seen.has(v)) { seen.add(v); out.push(v); }
+    }
+    return out;
+  }
+
+  const ITEM_NOUNS = {
+    manzana:  { esP: 'manzanas', euS: 'sagar',   enP: 'apples' },
+    estrella: { esP: 'estrellas', euS: 'izar',    enP: 'stars' },
+    globo:    { esP: 'globos',   euS: 'puxika',  enP: 'balloons' },
+    galleta:  { esP: 'galletas', euS: 'gaileta', enP: 'cookies' },
+    pez:      { esP: 'peces',    euS: 'arrain',  enP: 'fish' },
+    cohete:   { esP: 'cohetes',  euS: 'suziri',  enP: 'rockets' }
+  };
+
+  const COLOR_LABELS = {
+    rojo:     tri('Rojo', 'Gorria', 'Red'),
+    azul:     tri('Azul', 'Urdina', 'Blue'),
+    amarillo: tri('Amarillo', 'Horia', 'Yellow'),
+    verde:    tri('Verde', 'Berdea', 'Green'),
+    morado:   tri('Morado', 'Morea', 'Purple'),
+    naranja:  tri('Naranja', 'Laranja', 'Orange'),
+    rosa:     tri('Rosa', 'Arrosa', 'Pink')
+  };
+
+  function buildMonthlyMetadata(periodStr) {
+    const info = parsePeriod(periodStr);
+    const th = MONTH_THEMES[info.month];
+    const badgeId = `medal_${info.year}_${String(info.month).padStart(2, '0')}`;
+    return {
+      period: info.period,
+      year: info.year,
+      month: info.month,
+      seed: info.seed,
+      icon: th.icon,
+      accent: th.accent,
+      monthName: th.monthName,
+      title: tri(
+        `${th.icon} ${th.themeTitle.es} (${th.monthName.es} ${info.year})`,
+        `${th.icon} ${th.themeTitle.eu} (${info.year}ko ${th.monthName.eu})`,
+        `${th.icon} ${th.themeTitle.en} (${th.monthName.en} ${info.year})`
+      ),
+      shortTitle: th.themeTitle,
+      desc: th.themeDesc,
+      badge: {
+        id: badgeId,
+        ico: th.badgeIco,
+        name: tri(
+          `Medalla ${th.monthName.es} ${info.year}`,
+          `${info.year}ko ${th.monthName.eu}ko Domina`,
+          `${th.monthName.en} ${info.year} Medal`
+        ),
+        desc: tri(
+          `Supera el Reto Mensual de ${th.monthName.es} ${info.year}.`,
+          `Gainditu ${info.year}ko ${th.monthName.eu}ko Hileko Erronka.`,
+          `Complete the ${th.monthName.en} ${info.year} Monthly Challenge.`
+        )
+      }
+    };
+  }
+
+  // Genera las 24 actividades deterministas del mes (8 Bajo, 8 Medio, 8 Alto)
+  function buildQuestionsForPeriod(periodStr) {
+    const info = parsePeriod(periodStr);
+    const th = MONTH_THEMES[info.month];
+    const favNoun = ITEM_NOUNS[th.favItem] || ITEM_NOUNS.estrella;
+    const stItem = th.storyItem;
+
+    // Semillas separadas por nivel para total independencia
+    const rngB = createSeededRng(info.seed * 13 + 1);
+    const rngM = createSeededRng(info.seed * 17 + 2);
+    const rngA = createSeededRng(info.seed * 23 + 3);
+
+    /* ---------------- NIVEL BAJO (8 retos suaves con apoyo visual, voz y pictogramas) ---------------- */
+    const bajo = [];
+
+    // B1 & B2: Conteo visual táctil temático del mes
+    for (let k = 0; k < 2; k++) {
+      const n = rngInt(rngB, 3 + k * 2, 7 + k * 3);
+      bajo.push(makeChoice(
+        rngB,
+        tri(
+          `${th.icon} ¿Cuántos dibujos de ${favNoun.esP} hay en la misión de ${th.monthName.es}?`,
+          `${th.icon} Zenbat ${favNoun.euS} daude ${th.monthName.eu}ko misioan?`,
+          `${th.icon} How many ${favNoun.enP} are in the ${th.monthName.en} mission?`
+        ),
+        n,
+        nearWrongInts(rngB, n, 3, 1),
+        {
+          skillTag: 'conteo_1_a_1',
+          usePictos: true,
+          helperNote: tri('👆 Toca cada dibujo para contarlo en voz alta', '👆 Ukitu marrazki bakoitza zenbatzeko', '👆 Tap each picture to count one by one'),
+          visualData: { mode: 'tappable-items', items: Array(n).fill(th.favItem) },
+          manipPreset: { a: n },
+          hint: tri(`🔍 Toca uno a uno todos los dibujos hasta llegar a ${n}.`, `🔍 Ukitu banan-banan marrazki guztiak ${n} arte.`, `🔍 Tap every picture one by one up to ${n}.`),
+          explain: tri(`Hay ${n} ${favNoun.esP}.`, `${n} ${favNoun.euS} daude.`, `There are ${n} ${favNoun.enP}.`)
+        }
+      ));
+    }
+
+    // B3: Serie de colores del mes (ABAB)
+    {
+      const cA = th.colors[0], cB = th.colors[1], cC = th.colors[2];
+      const seq = [cA, cB, cA, cB, cA].map(c => ({ color: c, shape: 'circle', missing: false }));
+      seq.push({ missing: true, answer: { color: cB, shape: 'circle' } });
+      bajo.push({
+        kind: 'series',
+        layout: 'row',
+        skillTag: 'patrones_simples',
+        text: tri(
+          `🎨 Guirnalda de ${th.monthName.es}: ¿qué color sigue en el patrón?`,
+          `🎨 ${th.monthName.eu}ko girlanda: zein kolore doa jarraian?`,
+          `🎨 ${th.monthName.en} garland: which color comes next in the pattern?`
+        ),
+        helperNote: tri('🎨 Toca un color y pulsa Comprobar', '🎨 Ukitu kolore bat eta sakatu Egiaztatu', '🎨 Tap a color and press Check'),
+        sequence: seq,
+        palette: [cA, cB, cC].map(c => ({ color: c, shape: 'circle', showShapeName: false })),
+        correctLabel: COLOR_LABELS[cB],
+        hint: tri(`🔍 Se alternan ${COLOR_LABELS[cA].es} y ${COLOR_LABELS[cB].es}.`, `🔍 ${COLOR_LABELS[cA].eu} eta ${COLOR_LABELS[cB].eu} txandakatzen dira.`, `🔍 It alternates ${COLOR_LABELS[cA].en} and ${COLOR_LABELS[cB].en}.`),
+        explain: tri(`Sigue ${COLOR_LABELS[cB].es}.`, `Jarraian ${COLOR_LABELS[cB].eu} doa.`, `Next comes ${COLOR_LABELS[cB].en}.`)
+      });
+    }
+
+    // B4 & B5: Sumas del mes hasta 15
+    for (let k = 0; k < 2; k++) {
+      const a = rngInt(rngB, 2 + k * 3, 6 + k * 3);
+      const b = rngInt(rngB, 2, 6);
+      const r = a + b;
+      bajo.push(makeChoice(
+        rngB,
+        tri(`${th.icon} Suma mensual: ${a} + ${b} = ?`, `${th.icon} Hileko batuketa: ${a} + ${b} = ?`, `${th.icon} Monthly addition: ${a} + ${b} = ?`),
+        r,
+        nearWrongInts(rngB, r, 3, 1),
+        {
+          skillTag: 'sumas_basicas',
+          manipPreset: { a, b, sign: '+' },
+          hint: tri(`🔍 Sitúate en ${a} en la Recta Numérica y avanza +${b} saltos.`, `🔍 Kokatu ${a}n Zuzen Numerikoan eta aurreratu +${b} jauzi.`, `🔍 Start at ${a} on the Number Line and hop +${b} steps.`),
+          explain: tri(`${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // B6: Resta suave del mes
+    {
+      const a = rngInt(rngB, 7, 14), b = rngInt(rngB, 2, 5), r = a - b;
+      bajo.push(makeChoice(
+        rngB,
+        tri(`${th.icon} Resta mensual: ${a} − ${b} = ?`, `${th.icon} Hileko kenketa: ${a} − ${b} = ?`, `${th.icon} Monthly subtraction: ${a} − ${b} = ?`),
+        r,
+        nearWrongInts(rngB, r, 3, 0),
+        {
+          skillTag: 'restas_basicas',
+          manipPreset: { a, b, sign: '−' },
+          hint: tri(`🔍 Desde ${a}, retrocede ${b} pasos hacia la izquierda en la Recta.`, `🔍 ${a}tik, atzeratu ${b} pauso ezkerrera Zuzenean.`, `🔍 Start at ${a} and hop ${b} steps backward on the Number Line.`),
+          explain: tri(`${a} − ${b} = ${r}.`, `${a} − ${b} = ${r}.`, `${a} − ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // B7 & B8: Problemas cotidianos del mes con pictogramas ARASAAC y audio prominente
+    {
+      const a = rngInt(rngB, 4, 8), b = rngInt(rngB, 2, 6), r = a + b;
+      bajo.push(makeChoice(
+        rngB,
+        tri(
+          `En la fiesta de ${th.monthName.es} tenemos ${a} ${stItem.esP} y traen ${b} ${stItem.esP} más.\n¿Cuántos tenemos ahora en total?`,
+          `${th.monthName.eu}ko jaian ${a} ${stItem.euS} ditugu eta beste ${b} ${stItem.euS} ekarri dituzte.\nZenbat ditugu orain guztira?`,
+          `At the ${th.monthName.en} party we have ${a} ${stItem.enP} and bring ${b} more ${stItem.enP}.\nHow many do we have in total?`
+        ),
+        tri(`${r} ${stItem.esP}`, `${r} ${stItem.euS}`, `${r} ${stItem.enP}`),
+        [
+          tri(`${Math.max(1, a - b)} ${stItem.esP}`, `${Math.max(1, a - b)} ${stItem.euS}`, `${Math.max(1, a - b)} ${stItem.enP}`),
+          tri(`${r + 2} ${stItem.esP}`, `${r + 2} ${stItem.euS}`, `${r + 2} ${stItem.enP}`),
+          tri(`${r + 1} ${stItem.esP}`, `${r + 1} ${stItem.euS}`, `${r + 1} ${stItem.enP}`)
+        ],
+        {
+          skillTag: 'problemas_1_paso',
+          usePictos: true,
+          manipPreset: { a, b, sign: '+' },
+          hint: tri(`🔍 Juntamos los dos grupos sumando: ${a} + ${b}.`, `🔍 Bi taldeak batuz elkartzen ditugu: ${a} + ${b}.`, `🔍 Put both groups together by adding: ${a} + ${b}.`),
+          explain: tri(`${a} + ${b} = ${r} ${stItem.esP}.`, `${a} + ${b} = ${r} ${stItem.euS}.`, `${a} + ${b} = ${r} ${stItem.enP}.`)
+        }
+      ));
+    }
+    {
+      const a = rngInt(rngB, 8, 13), b = rngInt(rngB, 2, 5), r = a - b;
+      bajo.push(makeChoice(
+        rngB,
+        tri(
+          `Para el taller de ${th.monthName.es} había ${a} globos preparados y se volaron ${b} globos.\n¿Cuántos globos quedan?`,
+          `${th.monthName.eu}ko tailerrerako ${a} puxika zeuden prest eta ${b} puxika hegan joan dira.\nZenbat puxika geratzen dira?`,
+          `For the ${th.monthName.en} workshop there were ${a} balloons ready and ${b} balloons flew away.\nHow many balloons are left?`
+        ),
+        tri(`${r} globos`, `${r} puxika`, `${r} balloons`),
+        [
+          tri(`${a + b} globos`, `${a + b} puxika`, `${a + b} balloons`),
+          tri(`${r + 2} globos`, `${r + 2} puxika`, `${r + 2} balloons`),
+          tri(`${Math.max(1, r - 1)} globos`, `${Math.max(1, r - 1)} puxika`, `${Math.max(1, r - 1)} balloons`)
+        ],
+        {
+          skillTag: 'problemas_1_paso',
+          usePictos: true,
+          manipPreset: { a, b, sign: '−' },
+          hint: tri(`🔍 Como se fueron ${b}, quedan menos. Restamos: ${a} − ${b}.`, `🔍 ${b} joan direnez, kendu: ${a} − ${b}.`, `🔍 Since ${b} flew away, subtract: ${a} − ${b}.`),
+          explain: tri(`${a} − ${b} = ${r} globos.`, `${a} − ${b} = ${r} puxika.`, `${a} − ${b} = ${r} balloons.`)
+        }
+      ));
+    }
+
+    /* ---------------- NIVEL MEDIO (8 retos intermedios del mes) ---------------- */
+    const medio = [];
+
+    // M1: Salto numérico del mes
+    {
+      const step = rngPick(rngM, [2, 5, 10]);
+      const start = rngInt(rngM, 2, 9) * step;
+      const ans = start + step * 3;
+      medio.push(makeChoice(
+        rngM,
+        tri(
+          `${th.icon} Serie de ${th.monthName.es} (+${step}): ${start}, ${start + step}, ${start + step * 2}, [ ? ]`,
+          `${th.icon} ${th.monthName.eu}ko segida (+${step}): ${start}, ${start + step}, ${start + step * 2}, [ ? ]`,
+          `${th.icon} ${th.monthName.en} sequence (+${step}): ${start}, ${start + step}, ${start + step * 2}, [ ? ]`
+        ),
+        ans,
+        [ans + step, ans - step, ans + 1],
+        {
+          skillTag: 'conteo_saltos',
+          manipPreset: { a: start + step * 2, b: step, sign: '+' },
+          hint: tri(`🔍 Suma +${step} cada vez: ${start + step * 2} + ${step}.`, `🔍 Gehitu +${step} aldi bakoitzean: ${start + step * 2} + ${step}.`, `🔍 Add +${step} each step: ${start + step * 2} + ${step}.`),
+          explain: tri(`${start + step * 2} + ${step} = ${ans}.`, `${start + step * 2} + ${step} = ${ans}.`, `${start + step * 2} + ${step} = ${ans}.`)
+        }
+      ));
+    }
+
+    // M2: Suma de 2 cifras con llevada
+    {
+      const a = rngInt(rngM, 2, 5) * 10 + rngInt(rngM, 6, 9);
+      const b = rngInt(rngM, 1, 3) * 10 + rngInt(rngM, 5, 8);
+      const r = a + b;
+      medio.push(makeChoice(
+        rngM,
+        tri(`${th.icon} Calcula la suma de ${th.monthName.es}: ${a} + ${b} = ?`, `${th.icon} Kalkulatu ${th.monthName.eu}ko batuketa: ${a} + ${b} = ?`, `${th.icon} Solve the ${th.monthName.en} addition: ${a} + ${b} = ?`),
+        r,
+        [r - 10, r + 10, r + 2],
+        {
+          skillTag: 'sumas_con_llevada',
+          manipPreset: { a, b, sign: '+' },
+          hint: tri(`🔍 En Bloques Base 10 junta las unidades azules (${a % 10}+${b % 10}) y cambia 10 azules por 1 barra roja.`, `🔍 Oinarri 10ean batu unitate urdinak (${a % 10}+${b % 10}) eta aldatu 10 urdin barra gorri 1ekin.`, `🔍 Add the blue ones (${a % 10}+${b % 10}) and trade 10 blue ones for 1 red ten-bar.`),
+          explain: tri(`${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // M3: Resta de 2 cifras con llevada
+    {
+      const d1 = rngInt(rngM, 5, 8), u1 = rngInt(rngM, 1, 4);
+      const d2 = rngInt(rngM, 1, d1 - 2), u2 = rngInt(rngM, u1 + 2, 9);
+      const a = d1 * 10 + u1, b = d2 * 10 + u2, r = a - b;
+      medio.push(makeChoice(
+        rngM,
+        tri(`${th.icon} Calcula la resta de ${th.monthName.es}: ${a} − ${b} = ?`, `${th.icon} Kalkulatu ${th.monthName.eu}ko kenketa: ${a} − ${b} = ?`, `${th.icon} Solve the ${th.monthName.en} subtraction: ${a} − ${b} = ?`),
+        r,
+        [r + 10, Math.max(1, r - 10), (d1 - d2) * 10 + (u2 - u1)],
+        {
+          skillTag: 'restas_con_llevada',
+          manipPreset: { a, b, sign: '−' },
+          hint: tri(`🔍 Cambia 1 barra roja de 10 por 10 unidades azules para poder restar ${10 + u1} − ${u2}.`, `🔍 Aldatu 10eko barra gorri 1 = 10 urdin, ${10 + u1} − ${u2} kentzeko.`, `🔍 Trade 1 red ten-bar for 10 blue ones so you can subtract ${10 + u1} − ${u2}.`),
+          explain: tri(`${a} − ${b} = ${r}.`, `${a} − ${b} = ${r}.`, `${a} − ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // M4 & M5: Multiplicación y división exacta del mes
+    {
+      const f1 = rngInt(rngM, 3, 8), f2 = rngInt(rngM, 4, 9), prod = f1 * f2;
+      medio.push(makeChoice(
+        rngM,
+        tri(`✖️ En ${th.monthName.es} preparamos ${f1} cajas con ${f2} ${stItem.esP} cada una. ¿Cuántos hay? (${f1} × ${f2})`,
+            `✖️ ${th.monthName.eu}n ${f1} kutxa prestatu ditugu, bakoitzean ${f2} ${stItem.euS}. Zenbat daude? (${f1} × ${f2})`,
+            `✖️ In ${th.monthName.en} we pack ${f1} boxes with ${f2} ${stItem.enP} each. How many in total? (${f1} × ${f2})`),
+        prod,
+        [f1 + f2, prod + f1, prod - f2],
+        {
+          skillTag: 'tablas_3_al_9',
+          usePictos: true,
+          hint: tri(`🔍 Multiplica ${f1} × ${f2}.`, `🔍 Biderkatu ${f1} × ${f2}.`, `🔍 Multiply ${f1} × ${f2}.`),
+          explain: tri(`${f1} × ${f2} = ${prod}.`, `${f1} × ${f2} = ${prod}.`, `${f1} × ${f2} = ${prod}.`)
+        }
+      ));
+    }
+    {
+      const kids = rngInt(rngM, 4, 8), each = rngInt(rngM, 4, 9), tot = kids * each;
+      medio.push(makeChoice(
+        rngM,
+        tri(`➗ Repartimos ${tot} galletas en partes iguales entre ${kids} amigos (${tot} ÷ ${kids}). ¿Cuántas recibe cada uno?`,
+            `➗ ${tot} gaileta zati berdinetan banatzen ditugu ${kids} lagunen artean (${tot} ÷ ${kids}). Zenbat bakoitzarentzat?`,
+            `➗ We share ${tot} cookies equally among ${kids} friends (${tot} ÷ ${kids}). How many does each friend get?`),
+        each,
+        nearWrongInts(rngM, each, 3, 1),
+        {
+          skillTag: 'division_exacta',
+          usePictos: true,
+          hint: tri(`🔍 Busca en la tabla del ${kids}: ${kids} × [ ? ] = ${tot}.`, `🔍 Bilatu ${kids}ren taulan: ${kids} × [ ? ] = ${tot}.`, `🔍 Think of the ${kids} times table: ${kids} × [ ? ] = ${tot}.`),
+          explain: tri(`${tot} ÷ ${kids} = ${each}.`, `${tot} ÷ ${kids} = ${each}.`, `${tot} ÷ ${kids} = ${each}.`)
+        }
+      ));
+    }
+
+    // M6: Patrón ABC del mes
+    {
+      const [cA, cB, cC] = th.colors;
+      const base = [cA, cB, cC, cA, cB, cC];
+      const hideAt = 4;
+      const seq = base.map((c, idx) => idx === hideAt
+        ? { missing: true, answer: { color: cB, shape: 'circle' } }
+        : { color: c, shape: 'circle', missing: false });
+      medio.push({
+        kind: 'series',
+        layout: 'row',
+        skillTag: 'patrones_compuestos',
+        text: tri(
+          `🎨 Código cromático de ${th.monthName.es}: ¿qué ficha va en el hueco?`,
+          `🎨 ${th.monthName.eu}ko kolore-kodea: zein fitxa doa hutsunean?`,
+          `🎨 ${th.monthName.en} color code: which token belongs in the gap?`
+        ),
+        helperNote: tri('🎨 Pulsa la ficha correcta y dale a Comprobar', '🎨 Sakatu fitxa zuzena eta Egiaztatu', '🎨 Tap the right token and press Check'),
+        sequence: seq,
+        palette: [cA, cB, cC].map(c => ({ color: c, shape: 'circle', showShapeName: false })),
+        correctLabel: COLOR_LABELS[cB],
+        hint: tri(`🔍 Se repite el trío: ${COLOR_LABELS[cA].es} - ${COLOR_LABELS[cB].es} - ${COLOR_LABELS[cC].es}.`,
+                  `🔍 Hirukotea errepikatzen da: ${COLOR_LABELS[cA].eu} - ${COLOR_LABELS[cB].eu} - ${COLOR_LABELS[cC].eu}.`,
+                  `🔍 The trio repeats: ${COLOR_LABELS[cA].en} - ${COLOR_LABELS[cB].en} - ${COLOR_LABELS[cC].en}.`),
+        explain: tri(`Faltaba ${COLOR_LABELS[cB].es}.`, `${COLOR_LABELS[cB].eu} falta zen.`, `The missing color was ${COLOR_LABELS[cB].en}.`)
+      });
+    }
+
+    // M7 & M8: Problemas de 2 pasos del mes (euros y autobús)
+    {
+      const p1 = rngInt(rngM, 5, 9), p2 = rngInt(rngM, 4, 8), bill = 20;
+      const spent = p1 + p2, chg = bill - spent;
+      medio.push(makeChoice(
+        rngM,
+        tri(
+          `En la feria de ${th.monthName.es} compras un libro de ${p1} € y cromos por ${p2} €. Pagas con un billete de ${bill} €.\n¿Cuántos euros te devuelven?`,
+          `${th.monthName.eu}ko azokan ${p1} €-ko liburu bat eta ${p2} €-ko kromoak erosi dituzu. ${bill} €-ko billetearekin ordaindu duzu.\nZenbat euro itzuliko dizkizute?`,
+          `At the ${th.monthName.en} fair you buy a book for ${p1} € and stickers for ${p2} €. You pay with a ${bill} € bill.\nHow many euros do you get back?`
+        ),
+        `${chg} €`,
+        [`${spent} €`, `${bill - p1} €`, `${chg + 2} €`],
+        {
+          skillTag: 'problemas_2_pasos',
+          usePictos: true,
+          manipPreset: { a: bill, b: spent, sign: '−' },
+          hint: tri(`🔍 Suma el gasto (${p1}+${p2}=${spent} €) y réstalo de ${bill} €.`, `🔍 Batu gastua (${p1}+${p2}=${spent} €) eta kendu ${bill} €-tik.`, `🔍 Add what you spent (${p1}+${p2}=${spent} €) and subtract from ${bill} €.`),
+          explain: tri(`Gastas ${spent} € y te devuelven ${bill} − ${spent} = ${chg} €.`, `${spent} € gastatu eta ${bill} − ${spent} = ${chg} € itzuli.`, `You spend ${spent} €, so your change is ${bill} − ${spent} = ${chg} €.`)
+        }
+      ));
+    }
+    {
+      const ini = rngInt(rngM, 24, 42), up = rngInt(rngM, 7, 15), down = rngInt(rngM, 5, 13);
+      const r = ini + up - down;
+      medio.push(makeChoice(
+        rngM,
+        tri(
+          `En el autobús de ${th.monthName.es} viajan ${ini} personas. En la parada suben ${up} y bajan ${down}.\n¿Cuántas personas siguen en el autobús?`,
+          `${th.monthName.eu}ko autobusean ${ini} lagun doaz. Geltokian ${up} igo eta ${down} jaitsi dira.\nZenbat lagun geratzen dira autobusean?`,
+          `On the ${th.monthName.en} bus there are ${ini} people. At the stop, ${up} get on and ${down} get off.\nHow many people are on the bus now?`
+        ),
+        tri(`${r} personas`, `${r} lagun`, `${r} people`),
+        [
+          tri(`${ini - up + down} personas`, `${ini - up + down} lagun`, `${ini - up + down} people`),
+          tri(`${r + 3} personas`, `${r + 3} lagun`, `${r + 3} people`),
+          tri(`${ini + up + down} personas`, `${ini + up + down} lagun`, `${ini + up + down} people`)
+        ],
+        {
+          skillTag: 'problemas_2_pasos',
+          usePictos: true,
+          manipPreset: { a: ini, b: up, sign: '+' },
+          hint: tri(`🔍 Suma los que suben (${ini}+${up}=${ini + up}) y resta los que bajan (−${down}).`, `🔍 Batu igotzen direnak (${ini}+${up}=${ini + up}) eta kendu jaisten direnak (−${down}).`, `🔍 Add people getting on (${ini}+${up}=${ini + up}) and subtract people getting off (−${down}).`),
+          explain: tri(`${ini} + ${up} − ${down} = ${r}.`, `${ini} + ${up} − ${down} = ${r}.`, `${ini} + ${up} − ${down} = ${r}.`)
+        }
+      ));
+    }
+
+    /* ---------------- NIVEL ALTO (8 retos avanzados del mes) ---------------- */
+    const alto = [];
+
+    // A1: Suma de 3 cifras del mes
+    {
+      const a = rngInt(rngA, 165, 485), b = rngInt(rngA, 145, 375), r = a + b;
+      alto.push(makeChoice(
+        rngA,
+        tri(`${th.icon} Gran suma de ${th.monthName.es}: ${a} + ${b} = ?`, `${th.icon} ${th.monthName.eu}ko batuketa handia: ${a} + ${b} = ?`, `${th.icon} ${th.monthName.en} 3-digit addition: ${a} + ${b} = ?`),
+        r,
+        [r - 10, r + 10, r + 100],
+        {
+          skillTag: 'sumas_con_llevada',
+          manipPreset: { a, b, sign: '+' },
+          hint: tri(`🔍 Suma unidades (${a % 10}+${b % 10}), decenas y centenas.`, `🔍 Batu unitateak (${a % 10}+${b % 10}), hamarrekoak eta ehunekoak.`, `🔍 Add ones (${a % 10}+${b % 10}), tens, and hundreds.`),
+          explain: tri(`${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`, `${a} + ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // A2: Resta con ceros del mes
+    {
+      const a = rngPick(rngA, [400, 500, 600, 700, 504, 603]), b = rngInt(rngA, 138, a - 115), r = a - b;
+      alto.push(makeChoice(
+        rngA,
+        tri(`${th.icon} Resta con ceros (${th.monthName.es}): ${a} − ${b} = ?`, `${th.icon} Zeroekin kenketa (${th.monthName.eu}): ${a} − ${b} = ?`, `${th.icon} Subtraction across zeros (${th.monthName.en}): ${a} − ${b} = ?`),
+        r,
+        [r + 10, r - 10, r + 100],
+        {
+          skillTag: 'restas_con_ceros',
+          manipPreset: { a, b, sign: '−' },
+          hint: tri(`🔍 Desagrupa 1 placa verde (100) en 10 barras rojas en Base 10.`, `🔍 Desegin plaka berde 1 (100) = 10 barra gorri Oinarri 10ean.`, `🔍 Trade 1 green hundred-flat for 10 red ten-bars in Base-10.`),
+          explain: tri(`${a} − ${b} = ${r} (porque ${r} + ${b} = ${a}).`, `${a} − ${b} = ${r} (${r} + ${b} = ${a} baita).`, `${a} − ${b} = ${r} (check: ${r} + ${b} = ${a}).`)
+        }
+      ));
+    }
+
+    // A3: Multiplicación multi-cifra del mes
+    {
+      const a = rngInt(rngA, 24, 68), b = rngInt(rngA, 4, 8), r = a * b;
+      alto.push(makeChoice(
+        rngA,
+        tri(`✖️ Reto de ${th.monthName.es}: ${a} × ${b} = ?`, `✖️ ${th.monthName.eu}ko erronka: ${a} × ${b} = ?`, `✖️ ${th.monthName.en} challenge: ${a} × ${b} = ?`),
+        r,
+        [r + b, r - 10, (Math.floor(a / 10) * 10 * b) + (a % 10)],
+        {
+          skillTag: 'mult_varias_cifras',
+          hint: tri(`🔍 Separa ${a} en ${Math.floor(a / 10) * 10} + ${a % 10}: multiplica ambos por ${b} y suma.`,
+                    `🔍 Banatu ${a} = ${Math.floor(a / 10) * 10} + ${a % 10}: biderkatu biak ${b}z eta batu.`,
+                    `🔍 Split ${a} into ${Math.floor(a / 10) * 10} + ${a % 10}: multiply both by ${b} and add.`),
+          explain: tri(`${a} × ${b} = ${r}.`, `${a} × ${b} = ${r}.`, `${a} × ${b} = ${r}.`)
+        }
+      ));
+    }
+
+    // A4: División con cociente y resto del mes
+    {
+      const d = rngInt(rngA, 5, 8), q = rngInt(rngA, 6, 11), rem = rngInt(rngA, 1, d - 1);
+      const D = d * q + rem;
+      alto.push(makeChoice(
+        rngA,
+        tri(`➗ En la división mensual ${D} ÷ ${d}, ¿cuál es el COCIENTE y el RESTO?`,
+            `➗ ${D} ÷ ${d} hileko zatiketan, zein dira ZATIDURA eta HONDARRA?`,
+            `➗ In the monthly division ${D} ÷ ${d}, what are the QUOTIENT and REMAINDER?`),
+        tri(`Cociente ${q} y resto ${rem}`, `Zatidura ${q} eta hondarra ${rem}`, `Quotient ${q}, remainder ${rem}`),
+        [
+          tri(`Cociente ${q} y resto ${rem === 1 ? 2 : rem - 1}`, `Zatidura ${q} eta hondarra ${rem === 1 ? 2 : rem - 1}`, `Quotient ${q}, remainder ${rem === 1 ? 2 : rem - 1}`),
+          tri(`Cociente ${q + 1} y resto 0`, `Zatidura ${q + 1} eta hondarra 0`, `Quotient ${q + 1}, remainder 0`),
+          tri(`Cociente ${q - 1} y resto ${rem + d}`, `Zatidura ${q - 1} eta hondarra ${rem + d}`, `Quotient ${q - 1}, remainder ${rem + d}`)
+        ],
+        {
+          skillTag: 'division_con_resto',
+          type: 'estimate',
+          hint: tri(`🔍 ${d} × ${q} = ${d * q}, y hasta ${D} sobran ${rem}.`, `🔍 ${d} × ${q} = ${d * q}, eta ${D} arte ${rem} geratzen dira.`, `🔍 ${d} × ${q} = ${d * q}, leaving a remainder of ${rem} to reach ${D}.`),
+          explain: tri(`${D} = ${d} × ${q} + ${rem}.`, `${D} = ${d} × ${q} + ${rem}.`, `${D} = ${d} × ${q} + ${rem}.`)
+        }
+      ));
+    }
+
+    // A5: Serie doble atributo (color + forma) del mes
+    {
+      const [cA, cB, cC] = th.colors;
+      const shs = ['circle', 'triangle', 'square'];
+      const seq = [];
+      for (let i = 0; i < 5; i++) {
+        seq.push({ color: i % 2 === 0 ? cA : cB, shape: shs[i % 3], missing: false });
+      }
+      const ansTok = { color: cB, shape: shs[5 % 3], showShapeName: true };
+      seq.push({ missing: true, answer: ansTok });
+      const shapeNames = {
+        circle:   tri('Círculo', 'Zirkulu', 'Circle'),
+        triangle: tri('Triángulo', 'Triangelu', 'Triangle'),
+        square:   tri('Cuadrado', 'Karratu', 'Square')
+      };
+      const ansLbl = tri(
+        `${shapeNames[ansTok.shape].es} ${COLOR_LABELS[cB].es}`,
+        `${shapeNames[ansTok.shape].eu} ${COLOR_LABELS[cB].eu}`,
+        `${COLOR_LABELS[cB].en} ${shapeNames[ansTok.shape].en}`
+      );
+      alto.push({
+        kind: 'series',
+        layout: 'row',
+        skillTag: 'doble_atributo_y_matrices',
+        text: tri(
+          `🔷 Doble patrón de ${th.monthName.es}: fíjate en el COLOR (de 2 en 2) y la FORMA (de 3 en 3).`,
+          `🔷 ${th.monthName.eu}ko eredu bikoitza: begiratu KOLOREA (2naka) eta FORMA (3naka).`,
+          `🔷 ${th.monthName.en} dual pattern: watch BOTH the COLOR (every 2) and SHAPE (every 3).`
+        ),
+        helperNote: tri('🎨 Elige la pieza con el color y la forma exactos', '🎨 Aukeratu kolore eta forma zuzeneko pieza', '🎨 Pick the token with the exact color and shape'),
+        sequence: seq,
+        palette: [
+          ansTok,
+          { color: cA, shape: ansTok.shape, showShapeName: true },
+          { color: cB, shape: 'circle', showShapeName: true },
+          { color: cC, shape: 'triangle', showShapeName: true }
+        ],
+        correctLabel: ansLbl,
+        hint: tri(`🔍 El color alterna ${COLOR_LABELS[cA].es}/${COLOR_LABELS[cB].es} y la forma repite Círculo → Triángulo → Cuadrado.`,
+                  `🔍 Koloreak ${COLOR_LABELS[cA].eu}/${COLOR_LABELS[cB].eu} txandakatzen du eta formak Zirkulu → Triangelu → Karratu.`,
+                  `🔍 Color alternates ${COLOR_LABELS[cA].en}/${COLOR_LABELS[cB].en} and shape cycles Circle → Triangle → Square.`),
+        explain: tri(`Toca ${ansLbl.es}.`, `${ansLbl.eu} dagokio.`, `Next is ${ansLbl.en}.`)
+      });
+    }
+
+    // A6, A7 & A8: Problemas multietapa del mes (compras, autobuses con resto y dato trampa)
+    {
+      const nBook = rngInt(rngA, 3, 5), pBook = rngInt(rngA, 6, 9);
+      const nPack = rngInt(rngA, 2, 4), pPack = rngInt(rngA, 3, 5);
+      const spent = nBook * pBook + nPack * pPack;
+      const bill = 50, chg = bill - spent;
+      alto.push(makeChoice(
+        rngA,
+        tri(
+          `Para el proyecto de ${th.monthName.es} compramos ${nBook} libros a ${pBook} € cada uno y ${nPack} sobres de cromos a ${pPack} € cada uno. Pagamos con ${bill} €.\n¿Cuánto dinero sobra?`,
+          `${th.monthName.eu}ko proiekturako ${pBook} €-ko ${nBook} liburu eta ${pPack} €-ko ${nPack} kromo-zorro erosi ditugu. ${bill} €-rekin ordaindu dugu.\nZenbat diru geratzen da?`,
+          `For the ${th.monthName.en} project we buy ${nBook} books at ${pBook} € each and ${nPack} sticker packs at ${pPack} € each. We pay with ${bill} €.\nHow much change is left?`
+        ),
+        `${chg} €`,
+        [`${spent} €`, `${bill - nBook * pBook} €`, `${chg + 4} €`],
+        {
+          skillTag: 'problemas_multietapa',
+          usePictos: true,
+          manipPreset: { a: bill, b: spent, sign: '−' },
+          hint: tri(`🔍 Libros: ${nBook}×${pBook}=${nBook * pBook} €. Cromos: ${nPack}×${pPack}=${nPack * pPack} €. Resta el total a ${bill} €.`,
+                    `🔍 Liburuak: ${nBook}×${pBook}=${nBook * pBook} €. Kromoak: ${nPack}×${pPack}=${nPack * pPack} €. Kendu guztira ${bill} €-tik.`,
+                    `🔍 Books: ${nBook}×${pBook}=${nBook * pBook} €. Stickers: ${nPack}×${pPack}=${nPack * pPack} €. Subtract total from ${bill} €.`),
+          explain: tri(`Gasto: ${spent} €. Cambio: ${bill} − ${spent} = ${chg} €.`, `Gastua: ${spent} €. Itzulera: ${bill} − ${spent} = ${chg} €.`, `Total spent: ${spent} €. Change: ${bill} − ${spent} = ${chg} €.`)
+        }
+      ));
+    }
+    {
+      const cap = rngPick(rngA, [30, 40, 50]);
+      const full = rngInt(rngA, 2, 4);
+      const rem = rngInt(rngA, 6, cap - 6);
+      const kids = full * cap + rem;
+      const needed = full + 1;
+      alto.push(makeChoice(
+        rngA,
+        tri(
+          `A la actividad de ${th.monthName.es} van ${kids} estudiantes. En cada autobús caben ${cap} plazas.\n¿Cuántos autobuses necesitamos para que vaya TODO el grupo?`,
+          `${th.monthName.eu}ko jarduerara ${kids} ikasle doaz. Autobus bakoitzean ${cap} leku daude.\nZenbat autobus behar ditugu talde OSOA joateko?`,
+          `${kids} students are going to the ${th.monthName.en} event. Each bus seats ${cap} students.\nHow many buses are needed so EVERYONE gets a seat?`
+        ),
+        tri(`${needed} autobuses`, `${needed} autobus`, `${needed} buses`),
+        [
+          tri(`${full} autobuses`, `${full} autobus`, `${full} buses`),
+          tri(`${needed + 1} autobuses`, `${needed + 1} autobus`, `${needed + 1} buses`),
+          tri(`${rem} autobuses`, `${rem} autobus`, `${rem} buses`)
+        ],
+        {
+          skillTag: 'problemas_multietapa',
+          usePictos: true,
+          hint: tri(`🔍 Con ${full} autobuses van ${full * cap} estudiantes y sobran ${rem} que necesitan otro autobús.`,
+                    `🔍 ${full} autobusekin ${full * cap} doaz eta beste ${rem} ikaslek beste autobus bat behar dute.`,
+                    `🔍 ${full} buses carry ${full * cap} students, and the remaining ${rem} students need one more bus.`),
+          explain: tri(`Hacen falta ${needed} autobuses.`, `${needed} autobus behar dira.`, `${needed} buses are needed.`)
+        }
+      ));
+    }
+    {
+      const boxes = rngInt(rngA, 5, 8), perBox = rngPick(rngA, [12, 15, 20]), sold = rngInt(rngA, 20, 40), dayNum = rngInt(rngA, 3, 25);
+      const made = boxes * perBox, left = made - sold;
+      alto.push(makeChoice(
+        rngA,
+        tri(
+          `El día ${dayNum} de ${th.monthName.es} preparamos ${boxes} cajas con ${perBox} galletas cada una y repartimos ${sold} galletas.\n¿Cuántas galletas quedan?`,
+          `${th.monthName.eu}ren ${dayNum}ean ${boxes} kutxa prestatu ditugu, bakoitzean ${perBox} gailetarekin, eta ${sold} gaileta banatu ditugu.\nZenbat gaileta geratzen dira?`,
+          `On ${th.monthName.en} ${dayNum}, we pack ${boxes} boxes with ${perBox} cookies each and hand out ${sold} cookies.\nHow many cookies are left?`
+        ),
+        tri(`${left} galletas`, `${left} gaileta`, `${left} cookies`),
+        [
+          tri(`${left + dayNum} galletas`, `${left + dayNum} gaileta`, `${left + dayNum} cookies`),
+          tri(`${made} galletas`, `${made} gaileta`, `${made} cookies`),
+          tri(`${Math.max(1, left - 5)} galletas`, `${Math.max(1, left - 5)} gaileta`, `${Math.max(1, left - 5)} cookies`)
+        ],
+        {
+          skillTag: 'problemas_multietapa',
+          usePictos: true,
+          manipPreset: { a: made, b: sold, sign: '−' },
+          hint: tri(`🔍 ¡Ojo! El día ${dayNum} es un dato que NO hace falta. Calcula ${boxes}×${perBox} y resta ${sold}.`,
+                    `🔍 Kontuz! ${dayNum} eguna EZ da behar. Kalkulatu ${boxes}×${perBox} eta kendu ${sold}.`,
+                    `🔍 Careful! Day ${dayNum} is EXTRA info. Multiply ${boxes}×${perBox} and subtract ${sold}.`),
+          explain: tri(`${boxes}×${perBox}=${made}, y ${made}−${sold}=${left} galletas.`,
+                       `${boxes}×${perBox}=${made}, eta ${made}−${sold}=${left} gaileta.`,
+                       `${boxes}×${perBox}=${made}, and ${made}−${sold}=${left} cookies.`)
+        }
+      ));
+    }
+
+    return { bajo, medio, alto };
+  }
+
+  function buildFullPack(periodStr) {
+    const meta = buildMonthlyMetadata(periodStr);
+    const levels = buildQuestionsForPeriod(meta.period);
+    return { meta, levels };
+  }
+
+  const api = {
+    MONTH_THEMES,
+    parsePeriod,
+    buildMonthlyMetadata,
+    buildQuestionsForPeriod,
+    buildFullPack
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.MonthlyEngine = api;
+    root.MonthlyRuntime = {
+      overridePeriod: null,
+      getCalendarPeriod() {
+        const now = new Date();
+        return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+      },
+      getActivePeriod() {
+        return this.overridePeriod || this.getCalendarPeriod();
+      },
+      setPreviewPeriod(p) {
+        this.overridePeriod = p || null;
+      },
+      getActivePack() {
+        const active = this.getActivePeriod();
+        if (root.MONTHLY_STAMPED_PACK && root.MONTHLY_STAMPED_PERIOD === active) {
+          return JSON.parse(JSON.stringify(root.MONTHLY_STAMPED_PACK));
+        }
+        return api.buildFullPack(active);
+      }
+    };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === js/monthly-pack.js === */
+'use strict';
+/* ==========================================================================
+   PAQUETE MENSUAL AUTOGENERADO POR EL RELOJ DE GITHUB ACTIONS
+   Periodo estampado: 2026-11 (Noviembre / Azaroa / November)
+   Para renovar manualmente: node scripts/renew-month.js --period YYYY-MM
+   ========================================================================== */
+
+window.MONTHLY_STAMPED_PERIOD = "2026-11";
+window.MONTHLY_STAMPED_PACK = {
+  "meta": {
+    "period": "2026-11",
+    "year": 2026,
+    "month": 11,
+    "seed": 202611,
+    "icon": "🔭",
+    "accent": "#4ff0e0",
+    "monthName": {
+      "es": "Noviembre",
+      "eu": "Azaroa",
+      "en": "November"
+    },
+    "title": {
+      "es": "🔭 Mes de la Ciencia y el Espacio (Noviembre 2026)",
+      "eu": "🔭 Zientziaren eta Espazioaren Hilabetea (2026ko Azaroa)",
+      "en": "🔭 Science & Space Month (November 2026)"
+    },
+    "shortTitle": {
+      "es": "Mes de la Ciencia y el Espacio",
+      "eu": "Zientziaren eta Espazioaren Hilabetea",
+      "en": "Science & Space Month"
+    },
+    "desc": {
+      "es": "Cohetes, estrellas, laboratorios y experimentos matemáticos con voz 🔊 y pictogramas.",
+      "eu": "Suziriak, izarrak, laborategiak eta matematika-esperimentuak ahotsarekin 🔊 eta piktogramekin.",
+      "en": "Rockets, stars, science labs, and math experiments with read-aloud 🔊 and pictograms."
+    },
+    "badge": {
+      "id": "medal_2026_11",
+      "ico": "🔭",
+      "name": {
+        "es": "Medalla Noviembre 2026",
+        "eu": "2026ko Azaroako Domina",
+        "en": "November 2026 Medal"
+      },
+      "desc": {
+        "es": "Supera el Reto Mensual de Noviembre 2026.",
+        "eu": "Gainditu 2026ko Azaroako Hileko Erronka.",
+        "en": "Complete the November 2026 Monthly Challenge."
+      }
+    }
+  },
+  "levels": {
+    "bajo": [
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 ¿Cuántos dibujos de cohetes hay en la misión de Noviembre?",
+          "eu": "🔭 Zenbat suziri daude Azaroako misioan?",
+          "en": "🔭 How many rockets are in the November mission?"
+        },
+        "options": [
+          {
+            "es": "9",
+            "eu": "9",
+            "en": "9"
+          },
+          {
+            "es": "7",
+            "eu": "7",
+            "en": "7"
+          },
+          {
+            "es": "10",
+            "eu": "10",
+            "en": "10"
+          },
+          {
+            "es": "8",
+            "eu": "8",
+            "en": "8"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": {
+          "mode": "tappable-items",
+          "items": [
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete"
+          ]
+        },
+        "helperNote": {
+          "es": "👆 Toca cada dibujo para contarlo en voz alta",
+          "eu": "👆 Ukitu marrazki bakoitza zenbatzeko",
+          "en": "👆 Tap each picture to count one by one"
+        },
+        "skillTag": "conteo_1_a_1",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 7
+        },
+        "hint": {
+          "es": "🔍 Toca uno a uno todos los dibujos hasta llegar a 7.",
+          "eu": "🔍 Ukitu banan-banan marrazki guztiak 7 arte.",
+          "en": "🔍 Tap every picture one by one up to 7."
+        },
+        "explain": {
+          "es": "Hay 7 cohetes.",
+          "eu": "7 suziri daude.",
+          "en": "There are 7 rockets."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 ¿Cuántos dibujos de cohetes hay en la misión de Noviembre?",
+          "eu": "🔭 Zenbat suziri daude Azaroako misioan?",
+          "en": "🔭 How many rockets are in the November mission?"
+        },
+        "options": [
+          {
+            "es": "9",
+            "eu": "9",
+            "en": "9"
+          },
+          {
+            "es": "12",
+            "eu": "12",
+            "en": "12"
+          },
+          {
+            "es": "8",
+            "eu": "8",
+            "en": "8"
+          },
+          {
+            "es": "11",
+            "eu": "11",
+            "en": "11"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": {
+          "mode": "tappable-items",
+          "items": [
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete",
+            "cohete"
+          ]
+        },
+        "helperNote": {
+          "es": "👆 Toca cada dibujo para contarlo en voz alta",
+          "eu": "👆 Ukitu marrazki bakoitza zenbatzeko",
+          "en": "👆 Tap each picture to count one by one"
+        },
+        "skillTag": "conteo_1_a_1",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 9
+        },
+        "hint": {
+          "es": "🔍 Toca uno a uno todos los dibujos hasta llegar a 9.",
+          "eu": "🔍 Ukitu banan-banan marrazki guztiak 9 arte.",
+          "en": "🔍 Tap every picture one by one up to 9."
+        },
+        "explain": {
+          "es": "Hay 9 cohetes.",
+          "eu": "9 suziri daude.",
+          "en": "There are 9 rockets."
+        }
+      },
+      {
+        "kind": "series",
+        "layout": "row",
+        "skillTag": "patrones_simples",
+        "text": {
+          "es": "🎨 Guirnalda de Noviembre: ¿qué color sigue en el patrón?",
+          "eu": "🎨 Azaroako girlanda: zein kolore doa jarraian?",
+          "en": "🎨 November garland: which color comes next in the pattern?"
+        },
+        "helperNote": {
+          "es": "🎨 Toca un color y pulsa Comprobar",
+          "eu": "🎨 Ukitu kolore bat eta sakatu Egiaztatu",
+          "en": "🎨 Tap a color and press Check"
+        },
+        "sequence": [
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "missing": true,
+            "answer": {
+              "color": "morado",
+              "shape": "circle"
+            }
+          }
+        ],
+        "palette": [
+          {
+            "color": "azul",
+            "shape": "circle",
+            "showShapeName": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "showShapeName": false
+          },
+          {
+            "color": "amarillo",
+            "shape": "circle",
+            "showShapeName": false
+          }
+        ],
+        "correctLabel": {
+          "es": "Morado",
+          "eu": "Morea",
+          "en": "Purple"
+        },
+        "hint": {
+          "es": "🔍 Se alternan Azul y Morado.",
+          "eu": "🔍 Urdina eta Morea txandakatzen dira.",
+          "en": "🔍 It alternates Blue and Purple."
+        },
+        "explain": {
+          "es": "Sigue Morado.",
+          "eu": "Jarraian Morea doa.",
+          "en": "Next comes Purple."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Suma mensual: 3 + 3 = ?",
+          "eu": "🔭 Hileko batuketa: 3 + 3 = ?",
+          "en": "🔭 Monthly addition: 3 + 3 = ?"
+        },
+        "options": [
+          {
+            "es": "5",
+            "eu": "5",
+            "en": "5"
+          },
+          {
+            "es": "8",
+            "eu": "8",
+            "en": "8"
+          },
+          {
+            "es": "6",
+            "eu": "6",
+            "en": "6"
+          },
+          {
+            "es": "9",
+            "eu": "9",
+            "en": "9"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "sumas_basicas",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 3,
+          "b": 3,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Sitúate en 3 en la Recta Numérica y avanza +3 saltos.",
+          "eu": "🔍 Kokatu 3n Zuzen Numerikoan eta aurreratu +3 jauzi.",
+          "en": "🔍 Start at 3 on the Number Line and hop +3 steps."
+        },
+        "explain": {
+          "es": "3 + 3 = 6.",
+          "eu": "3 + 3 = 6.",
+          "en": "3 + 3 = 6."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Suma mensual: 6 + 4 = ?",
+          "eu": "🔭 Hileko batuketa: 6 + 4 = ?",
+          "en": "🔭 Monthly addition: 6 + 4 = ?"
+        },
+        "options": [
+          {
+            "es": "10",
+            "eu": "10",
+            "en": "10"
+          },
+          {
+            "es": "9",
+            "eu": "9",
+            "en": "9"
+          },
+          {
+            "es": "13",
+            "eu": "13",
+            "en": "13"
+          },
+          {
+            "es": "7",
+            "eu": "7",
+            "en": "7"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "sumas_basicas",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 6,
+          "b": 4,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Sitúate en 6 en la Recta Numérica y avanza +4 saltos.",
+          "eu": "🔍 Kokatu 6n Zuzen Numerikoan eta aurreratu +4 jauzi.",
+          "en": "🔍 Start at 6 on the Number Line and hop +4 steps."
+        },
+        "explain": {
+          "es": "6 + 4 = 10.",
+          "eu": "6 + 4 = 10.",
+          "en": "6 + 4 = 10."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Resta mensual: 10 − 2 = ?",
+          "eu": "🔭 Hileko kenketa: 10 − 2 = ?",
+          "en": "🔭 Monthly subtraction: 10 − 2 = ?"
+        },
+        "options": [
+          {
+            "es": "5",
+            "eu": "5",
+            "en": "5"
+          },
+          {
+            "es": "10",
+            "eu": "10",
+            "en": "10"
+          },
+          {
+            "es": "8",
+            "eu": "8",
+            "en": "8"
+          },
+          {
+            "es": "6",
+            "eu": "6",
+            "en": "6"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "restas_basicas",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 10,
+          "b": 2,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Desde 10, retrocede 2 pasos hacia la izquierda en la Recta.",
+          "eu": "🔍 10tik, atzeratu 2 pauso ezkerrera Zuzenean.",
+          "en": "🔍 Start at 10 and hop 2 steps backward on the Number Line."
+        },
+        "explain": {
+          "es": "10 − 2 = 8.",
+          "eu": "10 − 2 = 8.",
+          "en": "10 − 2 = 8."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "En la fiesta de Noviembre tenemos 7 galletas y traen 2 galletas más.\n¿Cuántos tenemos ahora en total?",
+          "eu": "Azaroako jaian 7 gaileta ditugu eta beste 2 gaileta ekarri dituzte.\nZenbat ditugu orain guztira?",
+          "en": "At the November party we have 7 cookies and bring 2 more cookies.\nHow many do we have in total?"
+        },
+        "options": [
+          {
+            "es": "5 galletas",
+            "eu": "5 gaileta",
+            "en": "5 cookies"
+          },
+          {
+            "es": "9 galletas",
+            "eu": "9 gaileta",
+            "en": "9 cookies"
+          },
+          {
+            "es": "10 galletas",
+            "eu": "10 gaileta",
+            "en": "10 cookies"
+          },
+          {
+            "es": "11 galletas",
+            "eu": "11 gaileta",
+            "en": "11 cookies"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_1_paso",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 7,
+          "b": 2,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Juntamos los dos grupos sumando: 7 + 2.",
+          "eu": "🔍 Bi taldeak batuz elkartzen ditugu: 7 + 2.",
+          "en": "🔍 Put both groups together by adding: 7 + 2."
+        },
+        "explain": {
+          "es": "7 + 2 = 9 galletas.",
+          "eu": "7 + 2 = 9 gaileta.",
+          "en": "7 + 2 = 9 cookies."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "Para el taller de Noviembre había 8 globos preparados y se volaron 3 globos.\n¿Cuántos globos quedan?",
+          "eu": "Azaroako tailerrerako 8 puxika zeuden prest eta 3 puxika hegan joan dira.\nZenbat puxika geratzen dira?",
+          "en": "For the November workshop there were 8 balloons ready and 3 balloons flew away.\nHow many balloons are left?"
+        },
+        "options": [
+          {
+            "es": "5 globos",
+            "eu": "5 puxika",
+            "en": "5 balloons"
+          },
+          {
+            "es": "11 globos",
+            "eu": "11 puxika",
+            "en": "11 balloons"
+          },
+          {
+            "es": "7 globos",
+            "eu": "7 puxika",
+            "en": "7 balloons"
+          },
+          {
+            "es": "4 globos",
+            "eu": "4 puxika",
+            "en": "4 balloons"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_1_paso",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 8,
+          "b": 3,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Como se fueron 3, quedan menos. Restamos: 8 − 3.",
+          "eu": "🔍 3 joan direnez, kendu: 8 − 3.",
+          "en": "🔍 Since 3 flew away, subtract: 8 − 3."
+        },
+        "explain": {
+          "es": "8 − 3 = 5 globos.",
+          "eu": "8 − 3 = 5 puxika.",
+          "en": "8 − 3 = 5 balloons."
+        }
+      }
+    ],
+    "medio": [
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Serie de Noviembre (+10): 90, 100, 110, [ ? ]",
+          "eu": "🔭 Azaroako segida (+10): 90, 100, 110, [ ? ]",
+          "en": "🔭 November sequence (+10): 90, 100, 110, [ ? ]"
+        },
+        "options": [
+          {
+            "es": "130",
+            "eu": "130",
+            "en": "130"
+          },
+          {
+            "es": "121",
+            "eu": "121",
+            "en": "121"
+          },
+          {
+            "es": "120",
+            "eu": "120",
+            "en": "120"
+          },
+          {
+            "es": "110",
+            "eu": "110",
+            "en": "110"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "conteo_saltos",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 110,
+          "b": 10,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Suma +10 cada vez: 110 + 10.",
+          "eu": "🔍 Gehitu +10 aldi bakoitzean: 110 + 10.",
+          "en": "🔍 Add +10 each step: 110 + 10."
+        },
+        "explain": {
+          "es": "110 + 10 = 120.",
+          "eu": "110 + 10 = 120.",
+          "en": "110 + 10 = 120."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Calcula la suma de Noviembre: 36 + 38 = ?",
+          "eu": "🔭 Kalkulatu Azaroako batuketa: 36 + 38 = ?",
+          "en": "🔭 Solve the November addition: 36 + 38 = ?"
+        },
+        "options": [
+          {
+            "es": "64",
+            "eu": "64",
+            "en": "64"
+          },
+          {
+            "es": "76",
+            "eu": "76",
+            "en": "76"
+          },
+          {
+            "es": "74",
+            "eu": "74",
+            "en": "74"
+          },
+          {
+            "es": "84",
+            "eu": "84",
+            "en": "84"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "sumas_con_llevada",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 36,
+          "b": 38,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 En Bloques Base 10 junta las unidades azules (6+8) y cambia 10 azules por 1 barra roja.",
+          "eu": "🔍 Oinarri 10ean batu unitate urdinak (6+8) eta aldatu 10 urdin barra gorri 1ekin.",
+          "en": "🔍 Add the blue ones (6+8) and trade 10 blue ones for 1 red ten-bar."
+        },
+        "explain": {
+          "es": "36 + 38 = 74.",
+          "eu": "36 + 38 = 74.",
+          "en": "36 + 38 = 74."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Calcula la resta de Noviembre: 62 − 16 = ?",
+          "eu": "🔭 Kalkulatu Azaroako kenketa: 62 − 16 = ?",
+          "en": "🔭 Solve the November subtraction: 62 − 16 = ?"
+        },
+        "options": [
+          {
+            "es": "46",
+            "eu": "46",
+            "en": "46"
+          },
+          {
+            "es": "36",
+            "eu": "36",
+            "en": "36"
+          },
+          {
+            "es": "54",
+            "eu": "54",
+            "en": "54"
+          },
+          {
+            "es": "56",
+            "eu": "56",
+            "en": "56"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "restas_con_llevada",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 62,
+          "b": 16,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Cambia 1 barra roja de 10 por 10 unidades azules para poder restar 12 − 6.",
+          "eu": "🔍 Aldatu 10eko barra gorri 1 = 10 urdin, 12 − 6 kentzeko.",
+          "en": "🔍 Trade 1 red ten-bar for 10 blue ones so you can subtract 12 − 6."
+        },
+        "explain": {
+          "es": "62 − 16 = 46.",
+          "eu": "62 − 16 = 46.",
+          "en": "62 − 16 = 46."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "✖️ En Noviembre preparamos 3 cajas con 6 galletas cada una. ¿Cuántos hay? (3 × 6)",
+          "eu": "✖️ Azaroan 3 kutxa prestatu ditugu, bakoitzean 6 gaileta. Zenbat daude? (3 × 6)",
+          "en": "✖️ In November we pack 3 boxes with 6 cookies each. How many in total? (3 × 6)"
+        },
+        "options": [
+          {
+            "es": "12",
+            "eu": "12",
+            "en": "12"
+          },
+          {
+            "es": "21",
+            "eu": "21",
+            "en": "21"
+          },
+          {
+            "es": "18",
+            "eu": "18",
+            "en": "18"
+          },
+          {
+            "es": "9",
+            "eu": "9",
+            "en": "9"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "tablas_3_al_9",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": null,
+        "hint": {
+          "es": "🔍 Multiplica 3 × 6.",
+          "eu": "🔍 Biderkatu 3 × 6.",
+          "en": "🔍 Multiply 3 × 6."
+        },
+        "explain": {
+          "es": "3 × 6 = 18.",
+          "eu": "3 × 6 = 18.",
+          "en": "3 × 6 = 18."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "➗ Repartimos 42 galletas en partes iguales entre 6 amigos (42 ÷ 6). ¿Cuántas recibe cada uno?",
+          "eu": "➗ 42 gaileta zati berdinetan banatzen ditugu 6 lagunen artean (42 ÷ 6). Zenbat bakoitzarentzat?",
+          "en": "➗ We share 42 cookies equally among 6 friends (42 ÷ 6). How many does each friend get?"
+        },
+        "options": [
+          {
+            "es": "7",
+            "eu": "7",
+            "en": "7"
+          },
+          {
+            "es": "8",
+            "eu": "8",
+            "en": "8"
+          },
+          {
+            "es": "10",
+            "eu": "10",
+            "en": "10"
+          },
+          {
+            "es": "6",
+            "eu": "6",
+            "en": "6"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "division_exacta",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": null,
+        "hint": {
+          "es": "🔍 Busca en la tabla del 6: 6 × [ ? ] = 42.",
+          "eu": "🔍 Bilatu 6ren taulan: 6 × [ ? ] = 42.",
+          "en": "🔍 Think of the 6 times table: 6 × [ ? ] = 42."
+        },
+        "explain": {
+          "es": "42 ÷ 6 = 7.",
+          "eu": "42 ÷ 6 = 7.",
+          "en": "42 ÷ 6 = 7."
+        }
+      },
+      {
+        "kind": "series",
+        "layout": "row",
+        "skillTag": "patrones_compuestos",
+        "text": {
+          "es": "🎨 Código cromático de Noviembre: ¿qué ficha va en el hueco?",
+          "eu": "🎨 Azaroako kolore-kodea: zein fitxa doa hutsunean?",
+          "en": "🎨 November color code: which token belongs in the gap?"
+        },
+        "helperNote": {
+          "es": "🎨 Pulsa la ficha correcta y dale a Comprobar",
+          "eu": "🎨 Sakatu fitxa zuzena eta Egiaztatu",
+          "en": "🎨 Tap the right token and press Check"
+        },
+        "sequence": [
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "amarillo",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "missing": true,
+            "answer": {
+              "color": "morado",
+              "shape": "circle"
+            }
+          },
+          {
+            "color": "amarillo",
+            "shape": "circle",
+            "missing": false
+          }
+        ],
+        "palette": [
+          {
+            "color": "azul",
+            "shape": "circle",
+            "showShapeName": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "showShapeName": false
+          },
+          {
+            "color": "amarillo",
+            "shape": "circle",
+            "showShapeName": false
+          }
+        ],
+        "correctLabel": {
+          "es": "Morado",
+          "eu": "Morea",
+          "en": "Purple"
+        },
+        "hint": {
+          "es": "🔍 Se repite el trío: Azul - Morado - Amarillo.",
+          "eu": "🔍 Hirukotea errepikatzen da: Urdina - Morea - Horia.",
+          "en": "🔍 The trio repeats: Blue - Purple - Yellow."
+        },
+        "explain": {
+          "es": "Faltaba Morado.",
+          "eu": "Morea falta zen.",
+          "en": "The missing color was Purple."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "En la feria de Noviembre compras un libro de 9 € y cromos por 4 €. Pagas con un billete de 20 €.\n¿Cuántos euros te devuelven?",
+          "eu": "Azaroako azokan 9 €-ko liburu bat eta 4 €-ko kromoak erosi dituzu. 20 €-ko billetearekin ordaindu duzu.\nZenbat euro itzuliko dizkizute?",
+          "en": "At the November fair you buy a book for 9 € and stickers for 4 €. You pay with a 20 € bill.\nHow many euros do you get back?"
+        },
+        "options": [
+          {
+            "es": "11 €",
+            "eu": "11 €",
+            "en": "11 €"
+          },
+          {
+            "es": "9 €",
+            "eu": "9 €",
+            "en": "9 €"
+          },
+          {
+            "es": "13 €",
+            "eu": "13 €",
+            "en": "13 €"
+          },
+          {
+            "es": "7 €",
+            "eu": "7 €",
+            "en": "7 €"
+          }
+        ],
+        "answerIndex": 3,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_2_pasos",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 20,
+          "b": 13,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Suma el gasto (9+4=13 €) y réstalo de 20 €.",
+          "eu": "🔍 Batu gastua (9+4=13 €) eta kendu 20 €-tik.",
+          "en": "🔍 Add what you spent (9+4=13 €) and subtract from 20 €."
+        },
+        "explain": {
+          "es": "Gastas 13 € y te devuelven 20 − 13 = 7 €.",
+          "eu": "13 € gastatu eta 20 − 13 = 7 € itzuli.",
+          "en": "You spend 13 €, so your change is 20 − 13 = 7 €."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "En el autobús de Noviembre viajan 37 personas. En la parada suben 10 y bajan 11.\n¿Cuántas personas siguen en el autobús?",
+          "eu": "Azaroako autobusean 37 lagun doaz. Geltokian 10 igo eta 11 jaitsi dira.\nZenbat lagun geratzen dira autobusean?",
+          "en": "On the November bus there are 37 people. At the stop, 10 get on and 11 get off.\nHow many people are on the bus now?"
+        },
+        "options": [
+          {
+            "es": "39 personas",
+            "eu": "39 lagun",
+            "en": "39 people"
+          },
+          {
+            "es": "36 personas",
+            "eu": "36 lagun",
+            "en": "36 people"
+          },
+          {
+            "es": "58 personas",
+            "eu": "58 lagun",
+            "en": "58 people"
+          },
+          {
+            "es": "38 personas",
+            "eu": "38 lagun",
+            "en": "38 people"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_2_pasos",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 37,
+          "b": 10,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Suma los que suben (37+10=47) y resta los que bajan (−11).",
+          "eu": "🔍 Batu igotzen direnak (37+10=47) eta kendu jaisten direnak (−11).",
+          "en": "🔍 Add people getting on (37+10=47) and subtract people getting off (−11)."
+        },
+        "explain": {
+          "es": "37 + 10 − 11 = 36.",
+          "eu": "37 + 10 − 11 = 36.",
+          "en": "37 + 10 − 11 = 36."
+        }
+      }
+    ],
+    "alto": [
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Gran suma de Noviembre: 241 + 287 = ?",
+          "eu": "🔭 Azaroako batuketa handia: 241 + 287 = ?",
+          "en": "🔭 November 3-digit addition: 241 + 287 = ?"
+        },
+        "options": [
+          {
+            "es": "628",
+            "eu": "628",
+            "en": "628"
+          },
+          {
+            "es": "528",
+            "eu": "528",
+            "en": "528"
+          },
+          {
+            "es": "518",
+            "eu": "518",
+            "en": "518"
+          },
+          {
+            "es": "538",
+            "eu": "538",
+            "en": "538"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "sumas_con_llevada",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 241,
+          "b": 287,
+          "sign": "+"
+        },
+        "hint": {
+          "es": "🔍 Suma unidades (1+7), decenas y centenas.",
+          "eu": "🔍 Batu unitateak (1+7), hamarrekoak eta ehunekoak.",
+          "en": "🔍 Add ones (1+7), tens, and hundreds."
+        },
+        "explain": {
+          "es": "241 + 287 = 528.",
+          "eu": "241 + 287 = 528.",
+          "en": "241 + 287 = 528."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "🔭 Resta con ceros (Noviembre): 500 − 199 = ?",
+          "eu": "🔭 Zeroekin kenketa (Azaroa): 500 − 199 = ?",
+          "en": "🔭 Subtraction across zeros (November): 500 − 199 = ?"
+        },
+        "options": [
+          {
+            "es": "301",
+            "eu": "301",
+            "en": "301"
+          },
+          {
+            "es": "291",
+            "eu": "291",
+            "en": "291"
+          },
+          {
+            "es": "401",
+            "eu": "401",
+            "en": "401"
+          },
+          {
+            "es": "311",
+            "eu": "311",
+            "en": "311"
+          }
+        ],
+        "answerIndex": 0,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "restas_con_ceros",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 500,
+          "b": 199,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Desagrupa 1 placa verde (100) en 10 barras rojas en Base 10.",
+          "eu": "🔍 Desegin plaka berde 1 (100) = 10 barra gorri Oinarri 10ean.",
+          "en": "🔍 Trade 1 green hundred-flat for 10 red ten-bars in Base-10."
+        },
+        "explain": {
+          "es": "500 − 199 = 301 (porque 301 + 199 = 500).",
+          "eu": "500 − 199 = 301 (301 + 199 = 500 baita).",
+          "en": "500 − 199 = 301 (check: 301 + 199 = 500)."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "✖️ Reto de Noviembre: 53 × 7 = ?",
+          "eu": "✖️ Azaroako erronka: 53 × 7 = ?",
+          "en": "✖️ November challenge: 53 × 7 = ?"
+        },
+        "options": [
+          {
+            "es": "361",
+            "eu": "361",
+            "en": "361"
+          },
+          {
+            "es": "353",
+            "eu": "353",
+            "en": "353"
+          },
+          {
+            "es": "371",
+            "eu": "371",
+            "en": "371"
+          },
+          {
+            "es": "378",
+            "eu": "378",
+            "en": "378"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "mult_varias_cifras",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": null,
+        "hint": {
+          "es": "🔍 Separa 53 en 50 + 3: multiplica ambos por 7 y suma.",
+          "eu": "🔍 Banatu 53 = 50 + 3: biderkatu biak 7z eta batu.",
+          "en": "🔍 Split 53 into 50 + 3: multiply both by 7 and add."
+        },
+        "explain": {
+          "es": "53 × 7 = 371.",
+          "eu": "53 × 7 = 371.",
+          "en": "53 × 7 = 371."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "➗ En la división mensual 79 ÷ 7, ¿cuál es el COCIENTE y el RESTO?",
+          "eu": "➗ 79 ÷ 7 hileko zatiketan, zein dira ZATIDURA eta HONDARRA?",
+          "en": "➗ In the monthly division 79 ÷ 7, what are the QUOTIENT and REMAINDER?"
+        },
+        "options": [
+          {
+            "es": "Cociente 11 y resto 1",
+            "eu": "Zatidura 11 eta hondarra 1",
+            "en": "Quotient 11, remainder 1"
+          },
+          {
+            "es": "Cociente 11 y resto 2",
+            "eu": "Zatidura 11 eta hondarra 2",
+            "en": "Quotient 11, remainder 2"
+          },
+          {
+            "es": "Cociente 10 y resto 9",
+            "eu": "Zatidura 10 eta hondarra 9",
+            "en": "Quotient 10, remainder 9"
+          },
+          {
+            "es": "Cociente 12 y resto 0",
+            "eu": "Zatidura 12 eta hondarra 0",
+            "en": "Quotient 12, remainder 0"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "division_con_resto",
+        "usePictos": false,
+        "colStartHint": false,
+        "manipPreset": null,
+        "hint": {
+          "es": "🔍 7 × 11 = 77, y hasta 79 sobran 2.",
+          "eu": "🔍 7 × 11 = 77, eta 79 arte 2 geratzen dira.",
+          "en": "🔍 7 × 11 = 77, leaving a remainder of 2 to reach 79."
+        },
+        "explain": {
+          "es": "79 = 7 × 11 + 2.",
+          "eu": "79 = 7 × 11 + 2.",
+          "en": "79 = 7 × 11 + 2."
+        },
+        "type": "estimate"
+      },
+      {
+        "kind": "series",
+        "layout": "row",
+        "skillTag": "doble_atributo_y_matrices",
+        "text": {
+          "es": "🔷 Doble patrón de Noviembre: fíjate en el COLOR (de 2 en 2) y la FORMA (de 3 en 3).",
+          "eu": "🔷 Azaroako eredu bikoitza: begiratu KOLOREA (2naka) eta FORMA (3naka).",
+          "en": "🔷 November dual pattern: watch BOTH the COLOR (every 2) and SHAPE (every 3)."
+        },
+        "helperNote": {
+          "es": "🎨 Elige la pieza con el color y la forma exactos",
+          "eu": "🎨 Aukeratu kolore eta forma zuzeneko pieza",
+          "en": "🎨 Pick the token with the exact color and shape"
+        },
+        "sequence": [
+          {
+            "color": "azul",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "morado",
+            "shape": "triangle",
+            "missing": false
+          },
+          {
+            "color": "azul",
+            "shape": "square",
+            "missing": false
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "missing": false
+          },
+          {
+            "color": "azul",
+            "shape": "triangle",
+            "missing": false
+          },
+          {
+            "missing": true,
+            "answer": {
+              "color": "morado",
+              "shape": "square",
+              "showShapeName": true
+            }
+          }
+        ],
+        "palette": [
+          {
+            "color": "morado",
+            "shape": "square",
+            "showShapeName": true
+          },
+          {
+            "color": "azul",
+            "shape": "square",
+            "showShapeName": true
+          },
+          {
+            "color": "morado",
+            "shape": "circle",
+            "showShapeName": true
+          },
+          {
+            "color": "amarillo",
+            "shape": "triangle",
+            "showShapeName": true
+          }
+        ],
+        "correctLabel": {
+          "es": "Cuadrado Morado",
+          "eu": "Karratu Morea",
+          "en": "Purple Square"
+        },
+        "hint": {
+          "es": "🔍 El color alterna Azul/Morado y la forma repite Círculo → Triángulo → Cuadrado.",
+          "eu": "🔍 Koloreak Urdina/Morea txandakatzen du eta formak Zirkulu → Triangelu → Karratu.",
+          "en": "🔍 Color alternates Blue/Purple and shape cycles Circle → Triangle → Square."
+        },
+        "explain": {
+          "es": "Toca Cuadrado Morado.",
+          "eu": "Karratu Morea dagokio.",
+          "en": "Next is Purple Square."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "Para el proyecto de Noviembre compramos 5 libros a 8 € cada uno y 4 sobres de cromos a 5 € cada uno. Pagamos con 50 €.\n¿Cuánto dinero sobra?",
+          "eu": "Azaroako proiekturako 8 €-ko 5 liburu eta 5 €-ko 4 kromo-zorro erosi ditugu. 50 €-rekin ordaindu dugu.\nZenbat diru geratzen da?",
+          "en": "For the November project we buy 5 books at 8 € each and 4 sticker packs at 5 € each. We pay with 50 €.\nHow much change is left?"
+        },
+        "options": [
+          {
+            "es": "10 €",
+            "eu": "10 €",
+            "en": "10 €"
+          },
+          {
+            "es": "60 €",
+            "eu": "60 €",
+            "en": "60 €"
+          },
+          {
+            "es": "-10 €",
+            "eu": "-10 €",
+            "en": "-10 €"
+          },
+          {
+            "es": "-6 €",
+            "eu": "-6 €",
+            "en": "-6 €"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_multietapa",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 50,
+          "b": 60,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 Libros: 5×8=40 €. Cromos: 4×5=20 €. Resta el total a 50 €.",
+          "eu": "🔍 Liburuak: 5×8=40 €. Kromoak: 4×5=20 €. Kendu guztira 50 €-tik.",
+          "en": "🔍 Books: 5×8=40 €. Stickers: 4×5=20 €. Subtract total from 50 €."
+        },
+        "explain": {
+          "es": "Gasto: 60 €. Cambio: 50 − 60 = -10 €.",
+          "eu": "Gastua: 60 €. Itzulera: 50 − 60 = -10 €.",
+          "en": "Total spent: 60 €. Change: 50 − 60 = -10 €."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "A la actividad de Noviembre van 178 estudiantes. En cada autobús caben 50 plazas.\n¿Cuántos autobuses necesitamos para que vaya TODO el grupo?",
+          "eu": "Azaroako jarduerara 178 ikasle doaz. Autobus bakoitzean 50 leku daude.\nZenbat autobus behar ditugu talde OSOA joateko?",
+          "en": "178 students are going to the November event. Each bus seats 50 students.\nHow many buses are needed so EVERYONE gets a seat?"
+        },
+        "options": [
+          {
+            "es": "3 autobuses",
+            "eu": "3 autobus",
+            "en": "3 buses"
+          },
+          {
+            "es": "4 autobuses",
+            "eu": "4 autobus",
+            "en": "4 buses"
+          },
+          {
+            "es": "28 autobuses",
+            "eu": "28 autobus",
+            "en": "28 buses"
+          },
+          {
+            "es": "5 autobuses",
+            "eu": "5 autobus",
+            "en": "5 buses"
+          }
+        ],
+        "answerIndex": 1,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_multietapa",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": null,
+        "hint": {
+          "es": "🔍 Con 3 autobuses van 150 estudiantes y sobran 28 que necesitan otro autobús.",
+          "eu": "🔍 3 autobusekin 150 doaz eta beste 28 ikaslek beste autobus bat behar dute.",
+          "en": "🔍 3 buses carry 150 students, and the remaining 28 students need one more bus."
+        },
+        "explain": {
+          "es": "Hacen falta 4 autobuses.",
+          "eu": "4 autobus behar dira.",
+          "en": "4 buses are needed."
+        }
+      },
+      {
+        "kind": "choice",
+        "text": {
+          "es": "El día 15 de Noviembre preparamos 8 cajas con 12 galletas cada una y repartimos 25 galletas.\n¿Cuántas galletas quedan?",
+          "eu": "Azaroaren 15ean 8 kutxa prestatu ditugu, bakoitzean 12 gailetarekin, eta 25 gaileta banatu ditugu.\nZenbat gaileta geratzen dira?",
+          "en": "On November 15, we pack 8 boxes with 12 cookies each and hand out 25 cookies.\nHow many cookies are left?"
+        },
+        "options": [
+          {
+            "es": "86 galletas",
+            "eu": "86 gaileta",
+            "en": "86 cookies"
+          },
+          {
+            "es": "66 galletas",
+            "eu": "66 gaileta",
+            "en": "66 cookies"
+          },
+          {
+            "es": "71 galletas",
+            "eu": "71 gaileta",
+            "en": "71 cookies"
+          },
+          {
+            "es": "96 galletas",
+            "eu": "96 gaileta",
+            "en": "96 cookies"
+          }
+        ],
+        "answerIndex": 2,
+        "visual": null,
+        "visualData": null,
+        "helperNote": null,
+        "skillTag": "problemas_multietapa",
+        "usePictos": true,
+        "colStartHint": false,
+        "manipPreset": {
+          "a": 96,
+          "b": 25,
+          "sign": "−"
+        },
+        "hint": {
+          "es": "🔍 ¡Ojo! El día 15 es un dato que NO hace falta. Calcula 8×12 y resta 25.",
+          "eu": "🔍 Kontuz! 15 eguna EZ da behar. Kalkulatu 8×12 eta kendu 25.",
+          "en": "🔍 Careful! Day 15 is EXTRA info. Multiply 8×12 and subtract 25."
+        },
+        "explain": {
+          "es": "8×12=96, y 96−25=71 galletas.",
+          "eu": "8×12=96, eta 96−25=71 gaileta.",
+          "en": "8×12=96, and 96−25=71 cookies."
+        }
+      }
+    ]
+  }
+};
 
 
 /* === js/manipulatives.js === */
@@ -6380,6 +8822,10 @@ const Practice = {
         this.customQueue = [buildChoiceQuestion('5 + 3 = ?', 8, [6, 7, 9], { skillTag: 'adaptacion_docente' })];
       }
       this.TOTAL_Q = this.customQueue.length;
+    } else if (modId === 'monthly') {
+      this.monthlyPack = window.MonthlyRuntime.getActivePack();
+      this.customQueue = (this.monthlyPack.levels[level] || this.monthlyPack.levels.bajo).slice();
+      this.TOTAL_Q = this.customQueue.length;
     } else {
       this.TOTAL_Q = 8;
     }
@@ -6402,7 +8848,7 @@ const Practice = {
   },
 
   pickGenerator() {
-    if (this.modId === 'custom') {
+    if (this.modId === 'custom' || this.modId === 'monthly') {
       return this.customQueue[this.qIndex];
     }
     const pool = window.CURRICULUM_GEN[this.modId][this.level];
@@ -6541,6 +8987,8 @@ const Practice = {
 
     if (this.modId === 'custom') {
       $('prModTag').textContent = `👩‍🏫 ${CustomLevels.title}`;
+    } else if (this.modId === 'monthly' && this.monthlyPack) {
+      $('prModTag').textContent = tr(this.monthlyPack.meta.title);
     } else {
       const modDef = window.MODULES_CATALOG.find(m => m.id === this.modId);
       $('prModTag').textContent = `${modDef.icon} ${tr(modDef.title)}`;
@@ -7354,6 +9802,13 @@ const Practice = {
     if (this.modId === 'custom') {
       if (stars > 0) Rewards.addCoins(stars);
       Rewards.unlockBadge('first_step');
+    } else if (this.modId === 'monthly' && this.monthlyPack) {
+      if (stars > 0) {
+        Progress.setStars(`monthly_${this.monthlyPack.meta.period}`, this.level, stars);
+      }
+      if (stars >= 2) {
+        Rewards.unlockCustomBadge(this.monthlyPack.meta.badge);
+      }
     } else if (stars > 0) {
       Progress.setStars(this.modId, this.level, stars);
     }
@@ -7380,7 +9835,9 @@ const Practice = {
 
     const modTitle = this.modId === 'custom'
       ? CustomLevels.title
-      : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
+      : (this.modId === 'monthly' && this.monthlyPack)
+        ? tr(this.monthlyPack.meta.title)
+        : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
     $('prSumSub').innerHTML = fill(PR_UI.sumSub, {
       ok: hits,
       tot: this.TOTAL_Q,
@@ -8752,6 +11209,24 @@ const APP_TXT = {
   filterMedio:   L('⭐ Medio', '⭐ Ertaina', '⭐ Medium'),
   filterAlto:    L('🚀 Alto', '🚀 Altua', '🚀 High'),
 
+  secMonthly:    L('📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA (GITHUB CLOCK)',
+                   '📅 HILEKO ERRONKA · BERRITZE AUTOMATIKOA (GITHUB CLOCK)',
+                   '📅 MONTHLY CHALLENGE · AUTO-RENEWED (GITHUB CLOCK)'),
+  mcAutoTag:     L('🕰️ MES ACTIVO · {p}', '🕰️ HILABETE AKTIBOA · {p}', '🕰️ ACTIVE MONTH · {p}'),
+  mcSimTag:      L('🧪 SIMULANDO MES · {p}', '🧪 HILABETEA SIMULATZEN · {p}', '🧪 PREVIEWING MONTH · {p}'),
+  mcMedalUnlocked: L('✅ Medalla mensual conseguida:', '✅ Hileko domina lortuta:', '✅ Monthly medal earned:'),
+  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier nivel para ganar:', '🏅 Lortu ≥2⭐ edozein mailatan irabazteko:', '🏅 Earn ≥2⭐ on any level to unlock:'),
+  mcLvlDescs: {
+    bajo:  L('8 retos suaves del mes con imágenes, series, sumas/restas iniciales, pictogramas y voz 🔊.',
+             'Hileko 8 erronka leun irudi, segida, hasierako eragiketa, piktograma eta ahotsarekin 🔊.',
+             '8 starter monthly activities with pictures, patterns, basic math, pictograms, and voice 🔊.'),
+    medio: L('8 retos intermedios del mes: saltos, llevadas en Base 10, tablas, repartos y compras en €.',
+             'Hileko 8 erronka ertain: jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
+             '8 intermediate monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
+    alto:  L('8 retos avanzados del mes: 3 cifras, división con resto, doble patrón y problemas multietapa.',
+             'Hileko 8 erronka aurreratu: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
+             '8 advanced monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
+  },
   secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)',
                    '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)',
                    '📚 LEARNING MODULES (LOW · MEDIUM · HIGH)'),
@@ -8904,8 +11379,41 @@ const AppNav = {
       b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
     });
 
+    $('hubSecMonthly').textContent = tr(APP_TXT.secMonthly);
     $('hubSecCurriculum').textContent = tr(APP_TXT.secCurriculum);
     $('hubSecMission').textContent = tr(APP_TXT.secMission);
+
+    // Renderizar Tarjeta Destacada del Reto del Mes (Reloj de GitHub Actions)
+    const mPack = window.MonthlyRuntime.getActivePack();
+    const mMeta = mPack.meta;
+    const isSim = !!window.MonthlyRuntime.overridePeriod;
+    const mcCard = $('monthlyBannerCard');
+    mcCard.style.setProperty('--monthly-accent', mMeta.accent);
+    $('mcBadge').textContent = fill(isSim ? APP_TXT.mcSimTag : APP_TXT.mcAutoTag, { p: mMeta.period });
+    if ($('mcOpenSimBtn')) {
+      $('mcOpenSimBtn').textContent = tr(L('📅 Probar meses', '📅 Probatu hilabeteak', '📅 Preview months'));
+    }
+    $('mcTitle').textContent = tr(mMeta.title);
+    $('mcDesc').textContent = tr(mMeta.desc);
+
+    const medalEarned = Rewards.badges.includes(mMeta.badge.id);
+    $('mcMedalInfo').innerHTML = `${tr(medalEarned ? APP_TXT.mcMedalUnlocked : APP_TXT.mcMedalLocked)} <b>${mMeta.badge.ico} ${tr(mMeta.badge.name)}</b>`;
+
+    const mcLvls = $('mcLvlsRow');
+    mcLvls.innerHTML = '';
+    ['bajo', 'medio', 'alto'].forEach(lk => {
+      const st = Progress.getStars(`monthly_${mMeta.period}`, lk);
+      const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
+      pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+      pill.addEventListener('click', e => {
+        e.stopPropagation();
+        Practice.start('monthly', lk, false);
+      });
+      mcLvls.appendChild(pill);
+    });
 
     const customBanner = $('hubCustomBanner');
     if (CustomLevels.active && CustomLevels.rawLines.trim()) {
@@ -8992,10 +11500,28 @@ const AppNav = {
 
   renderLevelSelect() {
     if (!this.selectedModId) return;
-    const mod = window.MODULES_CATALOG.find(m => m.id === this.selectedModId);
-    $('lvlModIcon').textContent = mod.icon;
-    $('lvlModTitle').textContent = tr(mod.title);
-    $('lvlModDesc').textContent = tr(mod.desc);
+    let modIcon, modTitle, modDesc, levelDescs, progKey, launchId;
+    if (this.selectedModId === 'monthly') {
+      const mMeta = window.MonthlyRuntime.getActivePack().meta;
+      modIcon = mMeta.icon;
+      modTitle = mMeta.title;
+      modDesc = mMeta.desc;
+      levelDescs = APP_TXT.mcLvlDescs;
+      progKey = `monthly_${mMeta.period}`;
+      launchId = 'monthly';
+    } else {
+      const mod = window.MODULES_CATALOG.find(m => m.id === this.selectedModId);
+      modIcon = mod.icon;
+      modTitle = mod.title;
+      modDesc = mod.desc;
+      levelDescs = mod.levelDescs;
+      progKey = mod.id;
+      launchId = mod.id;
+    }
+
+    $('lvlModIcon').textContent = modIcon;
+    $('lvlModTitle').textContent = tr(modTitle);
+    $('lvlModDesc').textContent = tr(modDesc);
     $('lvlChoosePrompt').textContent = tr(APP_TXT.lvlChoose);
     $('lvlTimedText').textContent = tr(APP_TXT.timedLabel);
     $('lvlBackHubBtn').textContent = tr(APP_TXT.backToHub);
@@ -9005,7 +11531,7 @@ const AppNav = {
     grid.innerHTML = '';
     ['bajo', 'medio', 'alto'].forEach(lk => {
       const meta = APP_TXT.lvlCards[lk];
-      const st = Progress.getStars(mod.id, lk);
+      const st = Progress.getStars(progKey, lk);
       const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
 
       const card = document.createElement('div');
@@ -9026,7 +11552,7 @@ const AppNav = {
       spk.title = tr(APP_TXT.speakCardAria);
       spk.addEventListener('click', e => {
         e.stopPropagation();
-        TTS.speak(`${tr(meta.name)}. ${tr(mod.levelDescs[lk])}`, spk, card);
+        TTS.speak(`${tr(meta.name)}. ${tr(levelDescs[lk])}`, spk, card);
       });
       topRow.append(badgeSpan, spk);
 
@@ -9035,13 +11561,13 @@ const AppNav = {
       bodyDiv.innerHTML = `
         <span class="lp-name">${tr(meta.name)}</span>
         <span class="lp-sub">${tr(meta.sub)}</span>
-        <span class="lp-detail">${tr(mod.levelDescs[lk])}</span>
+        <span class="lp-detail">${tr(levelDescs[lk])}</span>
         <span class="lp-stars">${starsStr}</span>
       `;
 
       const launch = () => {
         const timed = !AccessConfig.calmMode && $('lvlTimedCheck').checked;
-        Practice.start(mod.id, lk, timed);
+        Practice.start(launchId, lk, timed);
       };
       card.addEventListener('click', launch);
       card.addEventListener('keydown', e => {
@@ -9160,7 +11686,20 @@ const AppNav = {
 
     const grid = document.createElement('div');
     grid.className = 'badge-grid';
-    BADGES_CATALOG.forEach(bg => {
+    const activeMonthlyBadge = window.MonthlyRuntime.getActivePack().meta.badge;
+    const allBadges = BADGES_CATALOG.slice();
+    const seenIds = new Set(allBadges.map(x => x.id));
+    if (activeMonthlyBadge && !seenIds.has(activeMonthlyBadge.id)) {
+      allBadges.unshift(activeMonthlyBadge);
+      seenIds.add(activeMonthlyBadge.id);
+    }
+    (Rewards.customBadges || []).forEach(cb => {
+      if (cb && !seenIds.has(cb.id)) {
+        allBadges.push(cb);
+        seenIds.add(cb.id);
+      }
+    });
+    allBadges.forEach(bg => {
       const unlocked = Rewards.badges.includes(bg.id);
       const card = document.createElement('div');
       card.className = 'badge-card ' + (unlocked ? 'unlocked' : 'locked');
@@ -9208,17 +11747,99 @@ const AppNav = {
   },
 
   renderTeacherModal() {
-    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Adaptación',
-                                         '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Egokitzapena',
-                                         '👩‍🏫 Teacher Space · Progress & Custom Plans'));
+    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Renovación Mensual',
+                                         '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Hileko Berritzea',
+                                         '👩‍🏫 Teacher Space · Progress & Monthly Clock'));
     $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'));
+    $('tTabMonthly').textContent = tr(L('📅 Reloj Mensual', '📅 Hileko Erlojua', '📅 Monthly Clock'));
     $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)', '🔐 Custom level (PIN)'));
 
     $('tTabReport').classList.toggle('active', this.teacherTab === 'report');
+    $('tTabMonthly').classList.toggle('active', this.teacherTab === 'monthly');
     $('tTabCustom').classList.toggle('active', this.teacherTab === 'custom');
 
     const body = $('teacherBody');
     body.innerHTML = '';
+
+    if (this.teacherTab === 'monthly') {
+      const calPeriod = window.MonthlyRuntime.getCalendarPeriod();
+      const activePeriod = window.MonthlyRuntime.getActivePeriod();
+      const stamped = window.MONTHLY_STAMPED_PERIOD || calPeriod;
+      const activeYear = parseInt(activePeriod.split('-')[0], 10);
+      const activeMonth = parseInt(activePeriod.split('-')[1], 10);
+      const curMeta = window.MonthlyRuntime.getActivePack().meta;
+
+      body.innerHTML = `
+        <div style="background:rgba(79,240,224,0.1);border:1.5px solid var(--cyan);border-radius:0.9rem;padding:0.75rem 0.9rem;font-size:0.88rem;line-height:1.48;">
+          <div style="font-weight:900;color:var(--amber);margin-bottom:0.25rem;">
+            ${tr(L('🕰️ Reloj automático en GitHub Actions (.github/workflows/renovacion-mensual.yml)',
+                   '🕰️ Erloju automatikoa GitHub Actions-en (.github/workflows/renovacion-mensual.yml)',
+                   '🕰️ Automatic GitHub Actions Clock (.github/workflows/renovacion-mensual.yml)'))}
+          </div>
+          <div>${tr(L(
+            `• Programación automática: <code>cron: '0 6 1 * *'</code> (día 1 de cada mes a las 06:00 UTC) + botón manual <b>Run workflow</b>.<br>• Pack estampado en el repo: <b>${stamped}</b> · Mes activo en pantalla: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`,
+            `• Programazio automatikoa: <code>cron: '0 6 1 * *'</code> (hilero 1ean 06:00 UTC) + <b>Run workflow</b> botoia.<br>• Biltegiko pack-a: <b>${stamped}</b> · Pantailako hilabetea: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`,
+            `• Automatic schedule: <code>cron: '0 6 1 * *'</code> (1st of every month at 06:00 UTC) + manual <b>Run workflow</b>.<br>• Repo stamped pack: <b>${stamped}</b> · Active screen month: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`
+          ))}</div>
+        </div>
+        <div style="font-weight:800;font-size:0.88rem;margin-top:0.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
+          <span>${tr(L('🧪 Simulador instantáneo: pulsa cualquier mes para probar cómo se renueva:',
+                       '🧪 Berehalako simulagailua: sakatu edozein hilabete nola berritzen den probatzeko:',
+                       '🧪 Live simulator: click any month to preview how the challenge renews:'))}</span>
+          <div style="display:flex;gap:0.35rem;" id="simYearBtns"></div>
+        </div>
+        <div class="month-sim-grid" id="monthSimGrid"></div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.45rem;">
+          <button class="btn gold" id="btnPlaySimMonth" type="button">▶️ ${tr(L('Probar este Reto del Mes', 'Probatu Hileko Erronka hau', 'Play this Monthly Challenge'))}</button>
+          <button class="btn secondary" id="btnResetSimMonth" type="button">🔄 ${tr(L('Usar mes actual automático', 'Erabili uneko hilabete automatikoa', 'Use automatic current month'))}</button>
+        </div>
+      `;
+
+      const yrWrap = $('simYearBtns');
+      [2026, 2027].forEach(yr => {
+        const yb = document.createElement('button');
+        yb.type = 'button';
+        yb.className = 't-tab' + (yr === activeYear ? ' active' : '');
+        yb.textContent = String(yr);
+        yb.addEventListener('click', () => {
+          sfx.click();
+          const p = `${yr}-${String(activeMonth).padStart(2, '0')}`;
+          window.MonthlyRuntime.setPreviewPeriod(p === calPeriod ? null : p);
+          this.renderHub();
+          this.renderTeacherModal();
+        });
+        yrWrap.appendChild(yb);
+      });
+
+      const mGrid = $('monthSimGrid');
+      for (let m = 1; m <= 12; m++) {
+        const th = window.MonthlyEngine.MONTH_THEMES[m];
+        const p = `${activeYear}-${String(m).padStart(2, '0')}`;
+        const mb = document.createElement('button');
+        mb.type = 'button';
+        mb.className = 'month-sim-btn' + (m === activeMonth ? ' active' : '');
+        mb.innerHTML = `<span>${th.icon}</span><span>${tr(th.monthName)}</span>`;
+        mb.addEventListener('click', () => {
+          sfx.click();
+          window.MonthlyRuntime.setPreviewPeriod(p === calPeriod ? null : p);
+          this.renderHub();
+          this.renderTeacherModal();
+        });
+        mGrid.appendChild(mb);
+      }
+
+      $('btnPlaySimMonth').addEventListener('click', () => {
+        this.closeTeacherModal();
+        this.openModuleLevels('monthly');
+      });
+      $('btnResetSimMonth').addEventListener('click', () => {
+        sfx.click();
+        window.MonthlyRuntime.setPreviewPeriod(null);
+        this.renderHub();
+        this.renderTeacherModal();
+      });
+      return;
+    }
 
     if (this.teacherTab === 'report') {
       const evs = Telemetry.events;
@@ -9473,7 +12094,28 @@ function initApp() {
   $('btnTeacherMode').addEventListener('click', () => AppNav.openTeacherModal('report'));
   $('teacherCloseBtn').addEventListener('click', () => AppNav.closeTeacherModal());
   $('tTabReport').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'report'; AppNav.renderTeacherModal(); });
+  if ($('tTabMonthly')) {
+    $('tTabMonthly').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'monthly'; AppNav.renderTeacherModal(); });
+  }
   $('tTabCustom').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'custom'; AppNav.renderTeacherModal(); });
+
+  // Reto del Mes en Hub (voz + abrir selector de niveles + botón rápido al simulador)
+  if ($('mcSpeakBtn')) {
+    $('mcSpeakBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      const mMeta = window.MonthlyRuntime.getActivePack().meta;
+      TTS.speak(`${tr(mMeta.title)}. ${tr(mMeta.desc)}`, $('mcSpeakBtn'), $('monthlyBannerCard'));
+    });
+  }
+  if ($('mcInfoArea')) {
+    $('mcInfoArea').addEventListener('click', () => AppNav.openModuleLevels('monthly'));
+  }
+  if ($('mcOpenSimBtn')) {
+    $('mcOpenSimBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      AppNav.openTeacherModal('monthly');
+    });
+  }
 
   // Nivel personalizado en Hub
   $('hubCustomPlayBtn').addEventListener('click', () => Practice.start('custom', 'custom', false));

@@ -199,6 +199,24 @@ const APP_TXT = {
   filterMedio:   L('⭐ Medio', '⭐ Ertaina', '⭐ Medium'),
   filterAlto:    L('🚀 Alto', '🚀 Altua', '🚀 High'),
 
+  secMonthly:    L('📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA (GITHUB CLOCK)',
+                   '📅 HILEKO ERRONKA · BERRITZE AUTOMATIKOA (GITHUB CLOCK)',
+                   '📅 MONTHLY CHALLENGE · AUTO-RENEWED (GITHUB CLOCK)'),
+  mcAutoTag:     L('🕰️ MES ACTIVO · {p}', '🕰️ HILABETE AKTIBOA · {p}', '🕰️ ACTIVE MONTH · {p}'),
+  mcSimTag:      L('🧪 SIMULANDO MES · {p}', '🧪 HILABETEA SIMULATZEN · {p}', '🧪 PREVIEWING MONTH · {p}'),
+  mcMedalUnlocked: L('✅ Medalla mensual conseguida:', '✅ Hileko domina lortuta:', '✅ Monthly medal earned:'),
+  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier nivel para ganar:', '🏅 Lortu ≥2⭐ edozein mailatan irabazteko:', '🏅 Earn ≥2⭐ on any level to unlock:'),
+  mcLvlDescs: {
+    bajo:  L('8 retos suaves del mes con imágenes, series, sumas/restas iniciales, pictogramas y voz 🔊.',
+             'Hileko 8 erronka leun irudi, segida, hasierako eragiketa, piktograma eta ahotsarekin 🔊.',
+             '8 starter monthly activities with pictures, patterns, basic math, pictograms, and voice 🔊.'),
+    medio: L('8 retos intermedios del mes: saltos, llevadas en Base 10, tablas, repartos y compras en €.',
+             'Hileko 8 erronka ertain: jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
+             '8 intermediate monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
+    alto:  L('8 retos avanzados del mes: 3 cifras, división con resto, doble patrón y problemas multietapa.',
+             'Hileko 8 erronka aurreratu: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
+             '8 advanced monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
+  },
   secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)',
                    '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)',
                    '📚 LEARNING MODULES (LOW · MEDIUM · HIGH)'),
@@ -351,8 +369,41 @@ const AppNav = {
       b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
     });
 
+    $('hubSecMonthly').textContent = tr(APP_TXT.secMonthly);
     $('hubSecCurriculum').textContent = tr(APP_TXT.secCurriculum);
     $('hubSecMission').textContent = tr(APP_TXT.secMission);
+
+    // Renderizar Tarjeta Destacada del Reto del Mes (Reloj de GitHub Actions)
+    const mPack = window.MonthlyRuntime.getActivePack();
+    const mMeta = mPack.meta;
+    const isSim = !!window.MonthlyRuntime.overridePeriod;
+    const mcCard = $('monthlyBannerCard');
+    mcCard.style.setProperty('--monthly-accent', mMeta.accent);
+    $('mcBadge').textContent = fill(isSim ? APP_TXT.mcSimTag : APP_TXT.mcAutoTag, { p: mMeta.period });
+    if ($('mcOpenSimBtn')) {
+      $('mcOpenSimBtn').textContent = tr(L('📅 Probar meses', '📅 Probatu hilabeteak', '📅 Preview months'));
+    }
+    $('mcTitle').textContent = tr(mMeta.title);
+    $('mcDesc').textContent = tr(mMeta.desc);
+
+    const medalEarned = Rewards.badges.includes(mMeta.badge.id);
+    $('mcMedalInfo').innerHTML = `${tr(medalEarned ? APP_TXT.mcMedalUnlocked : APP_TXT.mcMedalLocked)} <b>${mMeta.badge.ico} ${tr(mMeta.badge.name)}</b>`;
+
+    const mcLvls = $('mcLvlsRow');
+    mcLvls.innerHTML = '';
+    ['bajo', 'medio', 'alto'].forEach(lk => {
+      const st = Progress.getStars(`monthly_${mMeta.period}`, lk);
+      const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
+      pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+      pill.addEventListener('click', e => {
+        e.stopPropagation();
+        Practice.start('monthly', lk, false);
+      });
+      mcLvls.appendChild(pill);
+    });
 
     const customBanner = $('hubCustomBanner');
     if (CustomLevels.active && CustomLevels.rawLines.trim()) {
@@ -439,10 +490,28 @@ const AppNav = {
 
   renderLevelSelect() {
     if (!this.selectedModId) return;
-    const mod = window.MODULES_CATALOG.find(m => m.id === this.selectedModId);
-    $('lvlModIcon').textContent = mod.icon;
-    $('lvlModTitle').textContent = tr(mod.title);
-    $('lvlModDesc').textContent = tr(mod.desc);
+    let modIcon, modTitle, modDesc, levelDescs, progKey, launchId;
+    if (this.selectedModId === 'monthly') {
+      const mMeta = window.MonthlyRuntime.getActivePack().meta;
+      modIcon = mMeta.icon;
+      modTitle = mMeta.title;
+      modDesc = mMeta.desc;
+      levelDescs = APP_TXT.mcLvlDescs;
+      progKey = `monthly_${mMeta.period}`;
+      launchId = 'monthly';
+    } else {
+      const mod = window.MODULES_CATALOG.find(m => m.id === this.selectedModId);
+      modIcon = mod.icon;
+      modTitle = mod.title;
+      modDesc = mod.desc;
+      levelDescs = mod.levelDescs;
+      progKey = mod.id;
+      launchId = mod.id;
+    }
+
+    $('lvlModIcon').textContent = modIcon;
+    $('lvlModTitle').textContent = tr(modTitle);
+    $('lvlModDesc').textContent = tr(modDesc);
     $('lvlChoosePrompt').textContent = tr(APP_TXT.lvlChoose);
     $('lvlTimedText').textContent = tr(APP_TXT.timedLabel);
     $('lvlBackHubBtn').textContent = tr(APP_TXT.backToHub);
@@ -452,7 +521,7 @@ const AppNav = {
     grid.innerHTML = '';
     ['bajo', 'medio', 'alto'].forEach(lk => {
       const meta = APP_TXT.lvlCards[lk];
-      const st = Progress.getStars(mod.id, lk);
+      const st = Progress.getStars(progKey, lk);
       const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
 
       const card = document.createElement('div');
@@ -473,7 +542,7 @@ const AppNav = {
       spk.title = tr(APP_TXT.speakCardAria);
       spk.addEventListener('click', e => {
         e.stopPropagation();
-        TTS.speak(`${tr(meta.name)}. ${tr(mod.levelDescs[lk])}`, spk, card);
+        TTS.speak(`${tr(meta.name)}. ${tr(levelDescs[lk])}`, spk, card);
       });
       topRow.append(badgeSpan, spk);
 
@@ -482,13 +551,13 @@ const AppNav = {
       bodyDiv.innerHTML = `
         <span class="lp-name">${tr(meta.name)}</span>
         <span class="lp-sub">${tr(meta.sub)}</span>
-        <span class="lp-detail">${tr(mod.levelDescs[lk])}</span>
+        <span class="lp-detail">${tr(levelDescs[lk])}</span>
         <span class="lp-stars">${starsStr}</span>
       `;
 
       const launch = () => {
         const timed = !AccessConfig.calmMode && $('lvlTimedCheck').checked;
-        Practice.start(mod.id, lk, timed);
+        Practice.start(launchId, lk, timed);
       };
       card.addEventListener('click', launch);
       card.addEventListener('keydown', e => {
@@ -607,7 +676,20 @@ const AppNav = {
 
     const grid = document.createElement('div');
     grid.className = 'badge-grid';
-    BADGES_CATALOG.forEach(bg => {
+    const activeMonthlyBadge = window.MonthlyRuntime.getActivePack().meta.badge;
+    const allBadges = BADGES_CATALOG.slice();
+    const seenIds = new Set(allBadges.map(x => x.id));
+    if (activeMonthlyBadge && !seenIds.has(activeMonthlyBadge.id)) {
+      allBadges.unshift(activeMonthlyBadge);
+      seenIds.add(activeMonthlyBadge.id);
+    }
+    (Rewards.customBadges || []).forEach(cb => {
+      if (cb && !seenIds.has(cb.id)) {
+        allBadges.push(cb);
+        seenIds.add(cb.id);
+      }
+    });
+    allBadges.forEach(bg => {
       const unlocked = Rewards.badges.includes(bg.id);
       const card = document.createElement('div');
       card.className = 'badge-card ' + (unlocked ? 'unlocked' : 'locked');
@@ -655,17 +737,99 @@ const AppNav = {
   },
 
   renderTeacherModal() {
-    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Adaptación',
-                                         '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Egokitzapena',
-                                         '👩‍🏫 Teacher Space · Progress & Custom Plans'));
+    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Renovación Mensual',
+                                         '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Hileko Berritzea',
+                                         '👩‍🏫 Teacher Space · Progress & Monthly Clock'));
     $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'));
+    $('tTabMonthly').textContent = tr(L('📅 Reloj Mensual', '📅 Hileko Erlojua', '📅 Monthly Clock'));
     $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)', '🔐 Custom level (PIN)'));
 
     $('tTabReport').classList.toggle('active', this.teacherTab === 'report');
+    $('tTabMonthly').classList.toggle('active', this.teacherTab === 'monthly');
     $('tTabCustom').classList.toggle('active', this.teacherTab === 'custom');
 
     const body = $('teacherBody');
     body.innerHTML = '';
+
+    if (this.teacherTab === 'monthly') {
+      const calPeriod = window.MonthlyRuntime.getCalendarPeriod();
+      const activePeriod = window.MonthlyRuntime.getActivePeriod();
+      const stamped = window.MONTHLY_STAMPED_PERIOD || calPeriod;
+      const activeYear = parseInt(activePeriod.split('-')[0], 10);
+      const activeMonth = parseInt(activePeriod.split('-')[1], 10);
+      const curMeta = window.MonthlyRuntime.getActivePack().meta;
+
+      body.innerHTML = `
+        <div style="background:rgba(79,240,224,0.1);border:1.5px solid var(--cyan);border-radius:0.9rem;padding:0.75rem 0.9rem;font-size:0.88rem;line-height:1.48;">
+          <div style="font-weight:900;color:var(--amber);margin-bottom:0.25rem;">
+            ${tr(L('🕰️ Reloj automático en GitHub Actions (.github/workflows/renovacion-mensual.yml)',
+                   '🕰️ Erloju automatikoa GitHub Actions-en (.github/workflows/renovacion-mensual.yml)',
+                   '🕰️ Automatic GitHub Actions Clock (.github/workflows/renovacion-mensual.yml)'))}
+          </div>
+          <div>${tr(L(
+            `• Programación automática: <code>cron: '0 6 1 * *'</code> (día 1 de cada mes a las 06:00 UTC) + botón manual <b>Run workflow</b>.<br>• Pack estampado en el repo: <b>${stamped}</b> · Mes activo en pantalla: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`,
+            `• Programazio automatikoa: <code>cron: '0 6 1 * *'</code> (hilero 1ean 06:00 UTC) + <b>Run workflow</b> botoia.<br>• Biltegiko pack-a: <b>${stamped}</b> · Pantailako hilabetea: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`,
+            `• Automatic schedule: <code>cron: '0 6 1 * *'</code> (1st of every month at 06:00 UTC) + manual <b>Run workflow</b>.<br>• Repo stamped pack: <b>${stamped}</b> · Active screen month: <b>${activePeriod}</b> (${tr(curMeta.shortTitle)}).`
+          ))}</div>
+        </div>
+        <div style="font-weight:800;font-size:0.88rem;margin-top:0.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
+          <span>${tr(L('🧪 Simulador instantáneo: pulsa cualquier mes para probar cómo se renueva:',
+                       '🧪 Berehalako simulagailua: sakatu edozein hilabete nola berritzen den probatzeko:',
+                       '🧪 Live simulator: click any month to preview how the challenge renews:'))}</span>
+          <div style="display:flex;gap:0.35rem;" id="simYearBtns"></div>
+        </div>
+        <div class="month-sim-grid" id="monthSimGrid"></div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.45rem;">
+          <button class="btn gold" id="btnPlaySimMonth" type="button">▶️ ${tr(L('Probar este Reto del Mes', 'Probatu Hileko Erronka hau', 'Play this Monthly Challenge'))}</button>
+          <button class="btn secondary" id="btnResetSimMonth" type="button">🔄 ${tr(L('Usar mes actual automático', 'Erabili uneko hilabete automatikoa', 'Use automatic current month'))}</button>
+        </div>
+      `;
+
+      const yrWrap = $('simYearBtns');
+      [2026, 2027].forEach(yr => {
+        const yb = document.createElement('button');
+        yb.type = 'button';
+        yb.className = 't-tab' + (yr === activeYear ? ' active' : '');
+        yb.textContent = String(yr);
+        yb.addEventListener('click', () => {
+          sfx.click();
+          const p = `${yr}-${String(activeMonth).padStart(2, '0')}`;
+          window.MonthlyRuntime.setPreviewPeriod(p === calPeriod ? null : p);
+          this.renderHub();
+          this.renderTeacherModal();
+        });
+        yrWrap.appendChild(yb);
+      });
+
+      const mGrid = $('monthSimGrid');
+      for (let m = 1; m <= 12; m++) {
+        const th = window.MonthlyEngine.MONTH_THEMES[m];
+        const p = `${activeYear}-${String(m).padStart(2, '0')}`;
+        const mb = document.createElement('button');
+        mb.type = 'button';
+        mb.className = 'month-sim-btn' + (m === activeMonth ? ' active' : '');
+        mb.innerHTML = `<span>${th.icon}</span><span>${tr(th.monthName)}</span>`;
+        mb.addEventListener('click', () => {
+          sfx.click();
+          window.MonthlyRuntime.setPreviewPeriod(p === calPeriod ? null : p);
+          this.renderHub();
+          this.renderTeacherModal();
+        });
+        mGrid.appendChild(mb);
+      }
+
+      $('btnPlaySimMonth').addEventListener('click', () => {
+        this.closeTeacherModal();
+        this.openModuleLevels('monthly');
+      });
+      $('btnResetSimMonth').addEventListener('click', () => {
+        sfx.click();
+        window.MonthlyRuntime.setPreviewPeriod(null);
+        this.renderHub();
+        this.renderTeacherModal();
+      });
+      return;
+    }
 
     if (this.teacherTab === 'report') {
       const evs = Telemetry.events;
@@ -920,7 +1084,28 @@ function initApp() {
   $('btnTeacherMode').addEventListener('click', () => AppNav.openTeacherModal('report'));
   $('teacherCloseBtn').addEventListener('click', () => AppNav.closeTeacherModal());
   $('tTabReport').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'report'; AppNav.renderTeacherModal(); });
+  if ($('tTabMonthly')) {
+    $('tTabMonthly').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'monthly'; AppNav.renderTeacherModal(); });
+  }
   $('tTabCustom').addEventListener('click', () => { sfx.click(); AppNav.teacherTab = 'custom'; AppNav.renderTeacherModal(); });
+
+  // Reto del Mes en Hub (voz + abrir selector de niveles + botón rápido al simulador)
+  if ($('mcSpeakBtn')) {
+    $('mcSpeakBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      const mMeta = window.MonthlyRuntime.getActivePack().meta;
+      TTS.speak(`${tr(mMeta.title)}. ${tr(mMeta.desc)}`, $('mcSpeakBtn'), $('monthlyBannerCard'));
+    });
+  }
+  if ($('mcInfoArea')) {
+    $('mcInfoArea').addEventListener('click', () => AppNav.openModuleLevels('monthly'));
+  }
+  if ($('mcOpenSimBtn')) {
+    $('mcOpenSimBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      AppNav.openTeacherModal('monthly');
+    });
+  }
 
   // Nivel personalizado en Hub
   $('hubCustomPlayBtn').addEventListener('click', () => Practice.start('custom', 'custom', false));
