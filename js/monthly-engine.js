@@ -49,9 +49,9 @@
       monthName: tri('Enero', 'Urtarrila', 'January'),
       themeTitle: tri('Expedición Polar de Enero', 'Urtarrileko Espedizio Polarra', 'January Polar Expedition'),
       themeDesc: tri(
-        'Retos de invierno recién renovados: suministros en el hielo, trineos y cálculo polar en Bajo, Medio y Alto.',
-        'Berritutako neguko erronkak: izotzeko hornidurak, larak eta kalkulu polarra Maila Baxu, Ertain eta Altuan.',
-        'Freshly renewed winter challenges: ice supplies, sleds, and polar math across Low, Medium, and High levels.'
+        'Retos de invierno recién renovados: suministros en el hielo, trineos y cálculo polar en 3 colores.',
+        'Berritutako neguko erronkak: izotzeko hornidurak, larak eta kalkulu polarra 3 koloretan.',
+        'Freshly renewed winter challenges: ice supplies, sleds, and polar math across 3 colors.'
       ),
       badgeIco: '❄️',
       favItem: 'estrella',
@@ -79,9 +79,9 @@
       monthName: tri('Marzo', 'Martxoa', 'March'),
       themeTitle: tri('Despertar de Primavera', 'Udaberriaren Esnatzea', 'Spring Garden Awakening'),
       themeDesc: tri(
-        'Huertos escolares, cestas de manzanas y series florales adaptadas por niveles.',
-        'Eskola-baratzeak, sagar-saskiak eta lore-segidak mailaka egokituta.',
-        'School gardens, apple baskets, and spring color patterns tailored to all three levels.'
+        'Huertos escolares, cestas de manzanas y series florales diferenciadas por colores.',
+        'Eskola-baratzeak, sagar-saskiak eta lore-segidak koloreka bereizita.',
+        'School gardens, apple baskets, and spring patterns differentiated by color.'
       ),
       badgeIco: '🌱',
       favItem: 'manzana',
@@ -109,9 +109,9 @@
       monthName: tri('Mayo', 'Maiatza', 'May'),
       themeTitle: tri('Excursión a la Naturaleza', 'Naturarako Txangoa', 'Nature Field Trip'),
       themeDesc: tri(
-        'Autobuses de excursión, meriendas compartidas y exploración al aire libre en tres niveles.',
-        'Txangoko autobusak, askari partekatuak eta naturako esplorazioa hiru mailatan.',
-        'Field-trip buses, shared snacks, and outdoor math adventures across three levels.'
+        'Autobuses de excursión, meriendas compartidas y exploración al aire libre en tres colores.',
+        'Txangoko autobusak, askari partekatuak eta naturako esplorazioa hiru koloretan.',
+        'Field-trip buses, shared snacks, and outdoor math adventures across three colors.'
       ),
       badgeIco: '🦋',
       favItem: 'manzana',
@@ -214,9 +214,9 @@
       monthName: tri('Diciembre', 'Abendua', 'December'),
       themeTitle: tri('Luces de Invierno y Estrellas', 'Neguko Argiak eta Izarrak', 'Winter Lights & Stars'),
       themeDesc: tri(
-        'Guirnaldas luminosas, cajas de regalo iguales y cuentos de invierno en tres niveles.',
-        'Argi-girlandak, opari-kutxa berdinak eta neguko ipuinak hiru mailatan.',
-        'Glowing garlands, equal gift boxes, and winter story challenges in three levels.'
+        'Guirnaldas luminosas, cajas de regalo iguales y cuentos de invierno en tres colores.',
+        'Argi-girlandak, opari-kutxa berdinak eta neguko ipuinak hiru koloretan.',
+        'Glowing garlands, equal gift boxes, and winter story challenges in three colors.'
       ),
       badgeIco: '🌟',
       favItem: 'estrella',

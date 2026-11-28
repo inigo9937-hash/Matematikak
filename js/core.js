@@ -197,7 +197,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' zein zenbaki ')
         .replace(/=\s*\?/g, ' berdin zenbat ')
         .replace(/\+/g, ' gehi ')
-        .replace(/[−-]/g, ' ken ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' ken ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' bider ')
         .replace(/÷/g, ' zati ')
         .replace(/=/g, ' berdin ')
@@ -210,7 +211,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' what number ')
         .replace(/=\s*\?/g, ' equals how much ')
         .replace(/\+/g, ' plus ')
-        .replace(/[−-]/g, ' minus ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' minus ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' times ')
         .replace(/÷/g, ' divided by ')
         .replace(/=/g, ' equals ')
@@ -223,7 +225,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' qué número ')
         .replace(/=\s*\?/g, ' igual a cuánto ')
         .replace(/\+/g, ' más ')
-        .replace(/[−-]/g, ' menos ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' menos ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' por ')
         .replace(/÷/g, ' dividido entre ')
         .replace(/=/g, ' igual a ')
@@ -569,7 +572,7 @@ const BADGES_CATALOG = [
   {
     id: 'pattern_artist', ico: '🎨',
     name: L('Artista de patrones', 'Patroien artista', 'Pattern Artist'),
-    desc: L('Supera un nivel de Series con Colores.', 'Gainditu Kolore-Segiden maila bat.', 'Complete a Color Patterns level.')
+    desc: L('Supera una partida de Series con Colores.', 'Gainditu Kolore-Segiden partida bat.', 'Complete a Color Patterns round.')
   },
   {
     id: 'visual_thinker', ico: '🧮',
@@ -579,7 +582,7 @@ const BADGES_CATALOG = [
   {
     id: 'problem_detective', ico: '🧩',
     name: L('Detective de problemas', 'Problemen detektibea', 'Problem Detective'),
-    desc: L('Supera un nivel de Problemas Matemáticos.', 'Gainditu Problema Matematikoen maila bat.', 'Complete a Word Problems level.')
+    desc: L('Supera una partida de Problemas Matemáticos.', 'Gainditu Problema Matematikoen partida bat.', 'Complete a Word Problems round.')
   },
   {
     id: 'pitagoras_hero', ico: '🛰️',

@@ -917,19 +917,52 @@ body.easy-read .b10-col { background: #ffffff !important; }
 .filter-label { font-size: var(--fs-xs); font-weight: 800; padding: 0 0.35rem; }
 .lvl-filter-btn {
   cursor: pointer;
-  border: 2px solid transparent;
-  background: rgba(255, 255, 255, 0.07);
+  border: 2.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text-main);
   font-weight: 800;
   font-size: var(--fs-xs);
-  padding: 0.34rem 0.82rem;
+  padding: 0.34rem 0.78rem;
   border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   transition: all 0.15s;
 }
-.lvl-filter-btn.active[data-filter="all"] { background: #4ff0e0; color: #052028; }
-.lvl-filter-btn.active[data-filter="bajo"] { background: #4ade80; color: #052612; }
-.lvl-filter-btn.active[data-filter="medio"] { background: #38bdf8; color: #042033; }
-.lvl-filter-btn.active[data-filter="alto"] { background: #c084fc; color: #210738; }
+.lvl-filter-btn[data-filter="bajo"] { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
+.lvl-filter-btn[data-filter="medio"] { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.18); }
+.lvl-filter-btn[data-filter="alto"] { border-color: #a855f7; background: rgba(168, 85, 247, 0.18); }
+.lvl-filter-btn.active[data-filter="all"] { background: #4ff0e0; color: #052028; border-color: #4ff0e0; }
+.lvl-filter-btn.active[data-filter="bajo"] { background: #22c55e; color: #052612; box-shadow: 0 0 12px rgba(34, 197, 94, 0.55); transform: scale(1.07); }
+.lvl-filter-btn.active[data-filter="medio"] { background: #0ea5e9; color: #042033; box-shadow: 0 0 12px rgba(14, 165, 233, 0.55); transform: scale(1.07); }
+.lvl-filter-btn.active[data-filter="alto"] { background: #a855f7; color: #ffffff; box-shadow: 0 0 12px rgba(168, 85, 247, 0.55); transform: scale(1.07); }
+
+/* Distintivos inclusivos solo por color (Verde · Azul · Morado) */
+.color-swatch-dot {
+  display: inline-block;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.color-swatch-dot.bajo { background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 0 8px rgba(74, 222, 128, 0.55); }
+.color-swatch-dot.medio { background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+.color-swatch-dot.alto { background: linear-gradient(135deg, #c084fc, #7e22ce); box-shadow: 0 0 8px rgba(192, 132, 252, 0.55); }
+
+.color-medallion {
+  display: inline-block;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 3.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.color-medallion.bajo { background: radial-gradient(circle at 32% 30%, #86efac, #22c55e 58%, #15803d); }
+.color-medallion.medio { background: radial-gradient(circle at 32% 30%, #7dd3fc, #0ea5e9 58%, #0369a1); }
+.color-medallion.alto { background: radial-gradient(circle at 32% 30%, #e9d5ff, #a855f7 58%, #6b21a8); }
 
 .hub-section-title {
   width: min(100%, 72rem);
@@ -1036,12 +1069,24 @@ body.easy-read .b10-col { background: #ffffff !important; }
   font-size: 0.75rem;
   transition: transform 0.12s;
 }
-.lvl-pill:hover { transform: scale(1.05); }
-.lvl-pill.bajo { border-color: var(--lvl-bajo); }
-.lvl-pill.medio { border-color: var(--lvl-medio); }
-.lvl-pill.alto { border-color: var(--lvl-alto); }
-.lvl-pill .p-stars { font-size: 0.68rem; color: var(--amber); }
-.lvl-pill.dimmed { opacity: 0.35; }
+.lvl-pill:hover { transform: scale(1.06); }
+.lvl-pill.bajo {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.28), rgba(21, 128, 61, 0.2));
+}
+.lvl-pill.medio {
+  border-color: #0ea5e9;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.28), rgba(3, 105, 161, 0.2));
+}
+.lvl-pill.alto {
+  border-color: #a855f7;
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.28), rgba(107, 33, 168, 0.2));
+}
+body.easy-read .lvl-pill.bajo { background: #dcfce7 !important; color: #14532d !important; border-color: #16a34a !important; }
+body.easy-read .lvl-pill.medio { background: #e0f2fe !important; color: #0c4a6e !important; border-color: #0284c7 !important; }
+body.easy-read .lvl-pill.alto { background: #f3e8ff !important; color: #581c87 !important; border-color: #9333ea !important; }
+.lvl-pill .p-stars { font-size: 0.72rem; color: var(--amber); }
+.lvl-pill.dimmed { opacity: 0.28; }
 
 .special-banner {
   width: min(100%, 72rem);
@@ -1105,9 +1150,21 @@ body.easy-read .b10-col { background: #ffffff !important; }
   transition: transform 0.15s;
 }
 .lp-card:hover { transform: translateY(-4px) scale(1.02); }
-.lp-card.bajo { border-color: var(--lvl-bajo); }
-.lp-card.medio { border-color: var(--lvl-medio); }
-.lp-card.alto { border-color: var(--lvl-alto); }
+.lp-card.bajo {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.22), var(--panel));
+}
+.lp-card.medio {
+  border-color: #0ea5e9;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.22), var(--panel));
+}
+.lp-card.alto {
+  border-color: #a855f7;
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.22), var(--panel));
+}
+body.easy-read .lp-card.bajo { background: #f0fdf4 !important; border-color: #16a34a !important; }
+body.easy-read .lp-card.medio { background: #f0f9ff !important; border-color: #0284c7 !important; }
+body.easy-read .lp-card.alto { background: #faf5ff !important; border-color: #9333ea !important; }
 .lp-card .lp-badge { font-size: 1.9rem; }
 .lp-card .lp-name { font-weight: 900; font-size: var(--fs-med); color: var(--amber); }
 .lp-card .lp-sub { font-size: 0.76rem; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -1992,9 +2049,12 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
 .rank-btn .name { font-weight: 900; font-size: var(--fs-med); color: var(--amber); }
 .rank-btn .sub { letter-spacing: 0.08em; font-weight: 800; font-size: 0.8rem; }
 .rank-btn .desc { opacity: 0.92; line-height: 1.35; font-size: var(--fs-xs); }
-.rank-btn.cadete { border-color: var(--ok); } .rank-btn.cadete .sub { color: var(--ok); }
-.rank-btn.ingeniero { border-color: #60a5fa; } .rank-btn.ingeniero .sub { color: #60a5fa; }
-.rank-btn.comandante { border-color: #f472b6; } .rank-btn.comandante .sub { color: #f472b6; }
+.rank-btn.cadete { border-color: #22c55e; background: linear-gradient(180deg, rgba(34, 197, 94, 0.2), var(--panel)); }
+.rank-btn.cadete .sub { color: #4ade80; }
+.rank-btn.ingeniero { border-color: #0ea5e9; background: linear-gradient(180deg, rgba(14, 165, 233, 0.2), var(--panel)); }
+.rank-btn.ingeniero .sub { color: #38bdf8; }
+.rank-btn.comandante { border-color: #a855f7; background: linear-gradient(180deg, rgba(168, 85, 247, 0.2), var(--panel)); }
+.rank-btn.comandante .sub { color: #c084fc; }
 
 #controlRoom { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.8rem 1.4rem; overflow-y: auto; }
 #missionMsg {
@@ -2552,21 +2612,21 @@ body.easy-read .url-preview-code {
       </div>
     </section>
 
-    <div class="level-filter-bar" role="group" aria-label="Filtro rápido de nivel">
-      <span id="hubFilterLbl" class="filter-label">🎯 Nivel rápido:</span>
-      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">Todos</button>
-      <button id="fltBajo" class="lvl-filter-btn" data-filter="bajo" type="button">🌱 Bajo</button>
-      <button id="fltMedio" class="lvl-filter-btn" data-filter="medio" type="button">⭐ Medio</button>
-      <button id="fltAlto" class="lvl-filter-btn" data-filter="alto" type="button">🚀 Alto</button>
+    <div class="level-filter-bar" role="group" aria-label="Filtro por color">
+      <span id="hubFilterLbl" class="filter-label">🎨 Color:</span>
+      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈 Todos</button>
+      <button id="fltBajo" class="lvl-filter-btn bajo" data-filter="bajo" type="button" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></button>
+      <button id="fltMedio" class="lvl-filter-btn medio" data-filter="medio" type="button" aria-label="Color azul"><span class="color-swatch-dot medio" aria-hidden="true"></span></button>
+      <button id="fltAlto" class="lvl-filter-btn alto" data-filter="alto" type="button" aria-label="Color morado"><span class="color-swatch-dot alto" aria-hidden="true"></span></button>
     </div>
 
     <!-- Banner de Adaptación Curricular Personalizada (visible cuando el docente la activa) -->
     <div id="hubCustomBanner" class="custom-level-banner hidden">
       <div>
         <span id="hubCustomTag" class="special-tag">👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA</span>
-        <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Nivel personalizado</div>
+        <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Adaptación personalizada</div>
       </div>
-      <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar nivel personalizado</button>
+      <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar adaptación personalizada</button>
     </div>
 
     <!-- Tarjeta Destacada del Reto del Mes (renovada automáticamente por el Reloj de GitHub Actions) -->
@@ -2585,14 +2645,14 @@ body.easy-read .url-preview-code {
       <div id="mcLvlsRow" class="monthly-lvls-row"></div>
     </div>
 
-    <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
+    <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE</div>
     <div id="modulesCatalogGrid" class="hub-grid"></div>
 
     <div id="hubSecMission" class="hub-section-title">🛸 MISIÓN ESPECIAL GAMIFICADA</div>
     <div id="crBannerCard" class="special-banner">
       <div class="special-info">
         <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
-          <span id="crCardBadge" class="special-tag" style="margin-bottom:0;">⭐ JUEGO INTEGRADO · 3 NIVELES</span>
+          <span id="crCardBadge" class="special-tag" style="margin-bottom:0;">⭐ JUEGO INTEGRADO · 3 COLORES</span>
           <button id="crSpeakCardBtn" class="card-speak-btn" type="button" title="Escuchar descripción">🔊</button>
         </div>
         <h2 id="crCardTitle">🛰️ Sala de Control — Estación Pitágoras-6</h2>
@@ -2604,7 +2664,7 @@ body.easy-read .url-preview-code {
     </div>
   </main>
 
-  <!-- ================= VISTA 2: SELECTOR DE NIVEL (BAJO · MEDIO · ALTO) ================= -->
+  <!-- ================= VISTA 2: SELECTOR DE COLOR INCLUSIVO ================= -->
   <section id="levelSelectView" class="view hidden">
     <div class="level-picker-box">
       <div id="lvlModIcon" class="lp-icon">🍎</div>
@@ -2634,9 +2694,9 @@ body.easy-read .url-preview-code {
     <div id="prPlayArea" class="practice-wrap">
       <div class="pr-hud">
         <div class="pr-meta">
-          <button id="prExitLevelsBtn" class="home-btn" type="button" title="Cambiar nivel">⬅️</button>
+          <button id="prExitLevelsBtn" class="home-btn" type="button" title="Cambiar color">⬅️</button>
           <span id="prModTag" class="pr-tag">🍎 Módulo</span>
-          <span id="prLvlTag" class="pr-lvl-tag bajo">🌱 Nivel Bajo</span>
+          <span id="prLvlTag" class="pr-lvl-tag bajo" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></span>
         </div>
         <div id="prProgressDots" class="pr-progress-dots"></div>
         <div class="pr-stats">
@@ -2715,9 +2775,9 @@ body.easy-read .url-preview-code {
 
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-top:0.35rem;">
         <button id="prBtnRepeat" class="btn gold" type="button">🔁 Repetir</button>
-        <button id="prBtnNextLvl" class="btn hidden" type="button">⬆️ Siguiente nivel</button>
+        <button id="prBtnNextLvl" class="btn hidden" type="button">🎨 Siguiente color ➡️</button>
         <button id="prBtnReport" class="btn secondary" type="button">📊 Informe de sesión</button>
-        <button id="prBtnLevels" class="btn secondary" type="button">🎚️ Cambiar nivel</button>
+        <button id="prBtnLevels" class="btn secondary" type="button">🎨 Cambiar color</button>
         <button id="prBtnHome" class="btn secondary" type="button">🏠 Menú principal</button>
       </div>
     </div>
@@ -3127,7 +3187,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' zein zenbaki ')
         .replace(/=\s*\?/g, ' berdin zenbat ')
         .replace(/\+/g, ' gehi ')
-        .replace(/[−-]/g, ' ken ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' ken ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' bider ')
         .replace(/÷/g, ' zati ')
         .replace(/=/g, ' berdin ')
@@ -3140,7 +3201,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' what number ')
         .replace(/=\s*\?/g, ' equals how much ')
         .replace(/\+/g, ' plus ')
-        .replace(/[−-]/g, ' minus ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' minus ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' times ')
         .replace(/÷/g, ' divided by ')
         .replace(/=/g, ' equals ')
@@ -3153,7 +3215,8 @@ const TTS = {
         .replace(/\[\s*\?\s*\]/g, ' qué número ')
         .replace(/=\s*\?/g, ' igual a cuánto ')
         .replace(/\+/g, ' más ')
-        .replace(/[−-]/g, ' menos ')
+        .replace(/−|-(?![a-zA-ZáéíóúñÁÉÍÓÚÑ])/g, ' menos ')
+        .replace(/-/g, ' ')
         .replace(/[×*]/g, ' por ')
         .replace(/÷/g, ' dividido entre ')
         .replace(/=/g, ' igual a ')
@@ -3499,7 +3562,7 @@ const BADGES_CATALOG = [
   {
     id: 'pattern_artist', ico: '🎨',
     name: L('Artista de patrones', 'Patroien artista', 'Pattern Artist'),
-    desc: L('Supera un nivel de Series con Colores.', 'Gainditu Kolore-Segiden maila bat.', 'Complete a Color Patterns level.')
+    desc: L('Supera una partida de Series con Colores.', 'Gainditu Kolore-Segiden partida bat.', 'Complete a Color Patterns round.')
   },
   {
     id: 'visual_thinker', ico: '🧮',
@@ -3509,7 +3572,7 @@ const BADGES_CATALOG = [
   {
     id: 'problem_detective', ico: '🧩',
     name: L('Detective de problemas', 'Problemen detektibea', 'Problem Detective'),
-    desc: L('Supera un nivel de Problemas Matemáticos.', 'Gainditu Problema Matematikoen maila bat.', 'Complete a Word Problems level.')
+    desc: L('Supera una partida de Problemas Matemáticos.', 'Gainditu Problema Matematikoen partida bat.', 'Complete a Word Problems round.')
   },
   {
     id: 'pitagoras_hero', ico: '🛰️',
@@ -4275,9 +4338,9 @@ function getTokenLabel(token) {
       monthName: tri('Enero', 'Urtarrila', 'January'),
       themeTitle: tri('Expedición Polar de Enero', 'Urtarrileko Espedizio Polarra', 'January Polar Expedition'),
       themeDesc: tri(
-        'Retos de invierno recién renovados: suministros en el hielo, trineos y cálculo polar en Bajo, Medio y Alto.',
-        'Berritutako neguko erronkak: izotzeko hornidurak, larak eta kalkulu polarra Maila Baxu, Ertain eta Altuan.',
-        'Freshly renewed winter challenges: ice supplies, sleds, and polar math across Low, Medium, and High levels.'
+        'Retos de invierno recién renovados: suministros en el hielo, trineos y cálculo polar en 3 colores.',
+        'Berritutako neguko erronkak: izotzeko hornidurak, larak eta kalkulu polarra 3 koloretan.',
+        'Freshly renewed winter challenges: ice supplies, sleds, and polar math across 3 colors.'
       ),
       badgeIco: '❄️',
       favItem: 'estrella',
@@ -4305,9 +4368,9 @@ function getTokenLabel(token) {
       monthName: tri('Marzo', 'Martxoa', 'March'),
       themeTitle: tri('Despertar de Primavera', 'Udaberriaren Esnatzea', 'Spring Garden Awakening'),
       themeDesc: tri(
-        'Huertos escolares, cestas de manzanas y series florales adaptadas por niveles.',
-        'Eskola-baratzeak, sagar-saskiak eta lore-segidak mailaka egokituta.',
-        'School gardens, apple baskets, and spring color patterns tailored to all three levels.'
+        'Huertos escolares, cestas de manzanas y series florales diferenciadas por colores.',
+        'Eskola-baratzeak, sagar-saskiak eta lore-segidak koloreka bereizita.',
+        'School gardens, apple baskets, and spring patterns differentiated by color.'
       ),
       badgeIco: '🌱',
       favItem: 'manzana',
@@ -4335,9 +4398,9 @@ function getTokenLabel(token) {
       monthName: tri('Mayo', 'Maiatza', 'May'),
       themeTitle: tri('Excursión a la Naturaleza', 'Naturarako Txangoa', 'Nature Field Trip'),
       themeDesc: tri(
-        'Autobuses de excursión, meriendas compartidas y exploración al aire libre en tres niveles.',
-        'Txangoko autobusak, askari partekatuak eta naturako esplorazioa hiru mailatan.',
-        'Field-trip buses, shared snacks, and outdoor math adventures across three levels.'
+        'Autobuses de excursión, meriendas compartidas y exploración al aire libre en tres colores.',
+        'Txangoko autobusak, askari partekatuak eta naturako esplorazioa hiru koloretan.',
+        'Field-trip buses, shared snacks, and outdoor math adventures across three colors.'
       ),
       badgeIco: '🦋',
       favItem: 'manzana',
@@ -4440,9 +4503,9 @@ function getTokenLabel(token) {
       monthName: tri('Diciembre', 'Abendua', 'December'),
       themeTitle: tri('Luces de Invierno y Estrellas', 'Neguko Argiak eta Izarrak', 'Winter Lights & Stars'),
       themeDesc: tri(
-        'Guirnaldas luminosas, cajas de regalo iguales y cuentos de invierno en tres niveles.',
-        'Argi-girlandak, opari-kutxa berdinak eta neguko ipuinak hiru mailatan.',
-        'Glowing garlands, equal gift boxes, and winter story challenges in three levels.'
+        'Guirnaldas luminosas, cajas de regalo iguales y cuentos de invierno en tres colores.',
+        'Argi-girlandak, opari-kutxa berdinak eta neguko ipuinak hiru koloretan.',
+        'Glowing garlands, equal gift boxes, and winter story challenges in three colors.'
       ),
       badgeIco: '🌟',
       favItem: 'estrella',
@@ -10032,12 +10095,24 @@ window.MistakeBank = MistakeBank;
    ========================================================================== */
 
 const PR_UI = {
+  colorSpeech: {
+    bajo:   L('Color verde', 'Kolore berdea', 'Green'),
+    medio:  L('Color azul', 'Kolore urdina', 'Blue'),
+    alto:   L('Color morado', 'Kolore morea', 'Purple')
+  },
   lvlNames: {
-    bajo:   L('🌱 Nivel Bajo', '🌱 Maila Baxua', '🌱 Low Level'),
-    medio:  L('⭐ Nivel Medio', '⭐ Maila Ertaina', '⭐ Medium Level'),
-    alto:   L('🚀 Nivel Alto', '🚀 Maila Altua', '🚀 High Level'),
+    bajo:   L('🟢', '🟢', '🟢'),
+    medio:  L('🔵', '🔵', '🔵'),
+    alto:   L('🟣', '🟣', '🟣'),
     custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena', '👩‍🏫 Custom Plan'),
     review: L('🐥 Con Pato Ventura', '🐥 Pato Venturarekin', '🐥 With Pato Ventura')
+  },
+  renderColorBadge(lvl) {
+    if (lvl === 'bajo' || lvl === 'medio' || lvl === 'alto') {
+      const lbl = tr(this.colorSpeech[lvl]);
+      return `<span class="color-swatch-dot ${lvl}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
+    }
+    return tr(this.lvlNames[lvl] || this.lvlNames.medio);
   },
   revExactTag: L('🔁 Repaso: Los mismos', '🔁 Berrikuspena: Berdinak', '🔁 Review: Exact same'),
   revSimTag:   L('✨ Repaso: Parecidos', '✨ Berrikuspena: Antzekoak', '✨ Review: Similar ones'),
@@ -10085,9 +10160,9 @@ const PR_UI = {
   sumWin2:      L('¡MUY BUEN TRABAJO! 🌟', 'OSO LAN ONA! 🌟', 'GREAT WORK! 🌟'),
   sumWin1:      L('¡BUEN AVANCE! 👍', 'AURRERAPEN ONA! 👍', 'GOOD PROGRESS! 👍'),
   sumTry:       L('¡BUEN ENTRENAMIENTO! 💪', 'ENTRENAMENDU ONA! 💪', 'GREAT PRACTICE! 💪'),
-  sumSub:       L('Has resuelto <b style="color:var(--amber)">{ok} de {tot}</b> actividades en <b>{mod}</b> ({lvl}).',
-                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean ({lvl}).',
-                  'You solved <b style="color:var(--amber)">{ok} out of {tot}</b> activities in <b>{mod}</b> ({lvl}).'),
+  sumSub:       L('Has resuelto <b style="color:var(--amber)">{ok} de {tot}</b> actividades en <b>{mod}</b> {lvl}',
+                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean {lvl}',
+                  'You solved <b style="color:var(--amber)">{ok} out of {tot}</b> activities in <b>{mod}</b> {lvl}'),
   lblHits:      L('✅ Resueltas', '✅ Ebatziak', '✅ Solved'),
   lblStreak:    L('🔥 Mejor racha', '🔥 Bolada onena', '🔥 Best streak'),
   lblScore:     L('⭐ Puntos', '⭐ Puntuak', '⭐ Score'),
@@ -10099,8 +10174,8 @@ const PR_UI = {
   revCorrect:   L('Correcta', 'Zuzena', 'Correct'),
   btnReport:    L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'),
   btnRepeat:    L('🔁 Repetir', '🔁 Errepikatu', '🔁 Play again'),
-  btnNextLvl:   L('⬆️ Siguiente nivel', '⬆️ Hurrengo maila', '⬆️ Next level'),
-  btnLevels:    L('🎚️ Cambiar nivel', '🎚️ Aldatu maila', '🎚️ Change level'),
+  btnNextLvl:   L('🎨 Siguiente color ➡️', '🎨 Hurrengo kolorea ➡️', '🎨 Next color ➡️'),
+  btnLevels:    L('🎨 Cambiar color', '🎨 Aldatu kolorea', '🎨 Change color'),
   btnHome:      L('🏠 Menú principal', '🏠 Menu nagusia', '🏠 Main menu')
 };
 
@@ -10420,7 +10495,7 @@ const Practice = {
     }
     const lvlEl = $('prLvlTag');
     lvlEl.className = `pr-lvl-tag ${(this.level === 'custom' || this.level === 'review') ? 'medio' : this.level}`;
-    lvlEl.textContent = tr(PR_UI.lvlNames[this.level] || PR_UI.lvlNames.medio);
+    lvlEl.innerHTML = PR_UI.renderColorBadge(this.level);
     this.renderPatoCompanion();
 
     $('prScoreVal').textContent = this.score;
@@ -11324,7 +11399,7 @@ const Practice = {
       ok: hits,
       tot: this.TOTAL_Q,
       mod: modTitle,
-      lvl: tr(PR_UI.lvlNames[this.level] || PR_UI.lvlNames.medio)
+      lvl: PR_UI.renderColorBadge(this.level)
     });
 
     $('prSumHits').textContent = `${hits}/${this.TOTAL_Q}`;
@@ -11433,9 +11508,9 @@ const ControlRoom = (() => {
     sub:          L('La estación espacial <b style="color:var(--amber)">Pitágoras-6</b> ha sufrido una tormenta de plasma y <b>6 sistemas están averiados</b>. Cada reparación es un reto matemático. Tienes <b>3 puntos de casco 🛡️</b>… ¡no los pierdas todos!',
                     '<b style="color:var(--amber)">Pitagoras-6</b> espazio-estazioak plasma-ekaitz bat jasan du eta <b>6 sistema matxuratuta daude</b>. Konponketa bakoitza matematika-erronka bat da. <b>3 kroska-puntu 🛡️</b> dituzu… ez galdu denak!',
                     'Space station <b style="color:var(--amber)">Pythagoras-6</b> was hit by a plasma storm and <b>6 systems are damaged</b>. Each repair is a math challenge. You have <b>3 hull points 🛡️</b>… don’t lose them all!'),
-    choose:       L('Elige tu rango de misión (Nivel Bajo · Medio · Alto):',
-                    'Aukeratu zure misio-maila (Baxua · Ertaina · Altua):',
-                    'Choose your mission rank (Low · Medium · High Level):'),
+    choose:       L('🎨 Elige el color de tu misión espacial:',
+                    '🎨 Aukeratu zure espazio-misioaren kolorea:',
+                    '🎨 Pick your space mission color:'),
     powersInfo:   L('🔋 Gana energía al acertar y gástala en comodines: ✂️ 50/50 · 🧊 Congelar · 🎲 Doble o nada<br>⚡ 3 aciertos seguidos = <b>MODO SOBRECARGA</b> (puntos ×2)',
                     '🔋 Irabazi energia asmatzean eta erabili komodinetan: ✂️ 50/50 · 🧊 Izoztu · 🎲 Bikoitza ala ezer ez<br>⚡ 3 asmatze jarraian = <b>GAINKARGA MODUA</b> (puntuak ×2)',
                     '🔋 Earn energy on right answers and spend it on power-ups: ✂️ 50/50 · 🧊 Freeze · 🎲 Double or nothing<br>⚡ 3 in a row = <b>OVERCHARGE MODE</b> (score ×2)'),
@@ -11512,30 +11587,30 @@ const ControlRoom = (() => {
   const RANKS = {
     cadete: {
       lvlKey: 'bajo',
-      label: L('CADETE · NIVEL BAJO 🎓', 'KADETEA · MAILA BAXUA 🎓', 'CADET · LOW LEVEL 🎓'),
+      label: L('🟢 CADETE 🎓', '🟢 KADETEA 🎓', '🟢 CADET 🎓'),
       time: 45, scanner: true, emoji: '🎓',
       name: L('CADETE', 'KADETEA', 'CADET'),
-      sub: L('NIVEL BAJO · CALIBRACIÓN', 'MAILA BAXUA · KALIBRAZIOA', 'LOW LEVEL · CALIBRATION'),
+      sub: L('CALIBRACIÓN', 'KALIBRAZIOA', 'CALIBRATION'),
       desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye <b>Escáner Visual</b> ilimitado 🔍',
               'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. <b>Eskaner Bisuala</b> mugagabea 🔍',
               'Order of operations, visual fraction bars, and mental math. Includes unlimited <b>Visual Scanner</b> 🔍')
     },
     ingeniero: {
       lvlKey: 'medio',
-      label: L('INGENIERO · NIVEL MEDIO 🛠️', 'INGENIARIA · MAILA ERTAINA 🛠️', 'ENGINEER · MEDIUM LEVEL 🛠️'),
+      label: L('🔵 INGENIERO 🛠️', '🔵 INGENIARIA 🛠️', '🔵 ENGINEER 🛠️'),
       time: 35, scanner: false, emoji: '🛠️',
       name: L('INGENIERO', 'INGENIARIA', 'ENGINEER'),
-      sub: L('NIVEL MEDIO · OPTIMIZACIÓN', 'MAILA ERTAINA · OPTIMIZAZIOA', 'MEDIUM LEVEL · OPTIMIZATION'),
+      sub: L('OPTIMIZACIÓN', 'OPTIMIZAZIOA', 'OPTIMIZATION'),
       desc: L('Porcentajes aplicados, decimales, fracción‑decimal‑%, áreas… y <b>retos de estimación</b> contrarreloj 📏',
               'Ehuneko aplikatuak, hamartarrak, zatiki‑hamartar‑%, azalerak… eta <b>estimazio-erronkak</b> erlojuaren kontra 📏',
               'Applied percentages, decimals, fraction‑decimal‑%, area… and timed <b>estimation challenges</b> 📏')
     },
     comandante: {
       lvlKey: 'alto',
-      label: L('COMANDANTE · NIVEL ALTO 🚨', 'KOMANDANTEA · MAILA ALTUA 🚨', 'COMMANDER · HIGH LEVEL 🚨'),
+      label: L('🟣 COMANDANTE 🚨', '🟣 KOMANDANTEA 🚨', '🟣 COMMANDER 🚨'),
       time: 35, scanner: false, emoji: '🚨',
       name: L('COMANDANTE', 'KOMANDANTEA', 'COMMANDER'),
-      sub: L('NIVEL ALTO · CRISIS', 'MAILA ALTUA · KRISIA', 'HIGH LEVEL · CRISIS'),
+      sub: L('MISIÓN ESTELAR', 'IZAR-MISIOA', 'STAR MISSION'),
       desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y <b>Modo Sabotaje</b> 🤖',
               'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta <b>Sabotaje Modua</b> 🤖',
               'Balance equations, proportionality, volume, extra-info traps, and <b>Sabotage Mode</b> 🤖')
@@ -12062,7 +12137,7 @@ const ControlRoom = (() => {
     $('stPowers').innerHTML = tr(CR_UI.powersInfo);
     document.querySelectorAll('.rank-btn').forEach(b => {
       const r = RANKS[b.dataset.rank];
-      b.innerHTML = `<span class="emoji">${r.emoji}</span><span class="name">${tr(r.name)}</span>
+      b.innerHTML = `<span class="color-medallion ${r.lvlKey}"></span><span class="name">${r.emoji} ${tr(r.name)}</span>
         <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
     });
     if ($('crPatoLobby') && typeof PatoVentura !== 'undefined') {
@@ -12783,14 +12858,16 @@ const APP_TXT = {
   heroTitle:     L('✨ MATEMATIKAK · AULA INCLUSIVA ✨',
                    '✨ MATEMATIKAK · GELA INKLUSIBOA ✨',
                    '✨ MATEMATIKAK · INCLUSIVE MATH LAB ✨'),
-  heroSub:       L('Elige un juego en <b>Nivel Bajo</b>, <b>Medio</b> o <b>Alto</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o entra en <b>Sala de Control</b>.',
-                   'Aukeratu joko bat <b>Maila Baxuan</b>, <b>Ertainean</b> edo <b>Altuan</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
-                   'Pick any game at <b>Low</b>, <b>Medium</b>, or <b>High</b> level with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
-  filterLabel:   L('🎯 Nivel rápido:', '🎯 Maila azkarra:', '🎯 Quick level:'),
-  filterAll:     L('Todos', 'Denak', 'All'),
-  filterBajo:    L('🌱 Bajo', '🌱 Baxua', '🌱 Low'),
-  filterMedio:   L('⭐ Medio', '⭐ Ertaina', '⭐ Medium'),
-  filterAlto:    L('🚀 Alto', '🚀 Altua', '🚀 High'),
+  heroSub:       L('Elige cualquier juego por su <b>color (🟢 · 🔵 · 🟣)</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
+                   'Aukeratu edozein joko bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
+                   'Pick any game by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
+  filterLabel:   L('🎨 Color:', '🎨 Kolorea:', '🎨 Color:'),
+  filterAll:     L('🌈 Todos', '🌈 Denak', '🌈 All'),
+  colorSpeech: {
+    bajo:  L('Color verde', 'Kolore berdea', 'Green'),
+    medio: L('Color azul', 'Kolore urdina', 'Blue'),
+    alto:  L('Color morado', 'Kolore morea', 'Purple')
+  },
 
   secMonthly:    L('📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA (GITHUB CLOCK)',
                    '📅 HILEKO ERRONKA · BERRITZE AUTOMATIKOA (GITHUB CLOCK)',
@@ -12798,21 +12875,21 @@ const APP_TXT = {
   mcAutoTag:     L('🕰️ MES ACTIVO · {p}', '🕰️ HILABETE AKTIBOA · {p}', '🕰️ ACTIVE MONTH · {p}'),
   mcSimTag:      L('🧪 SIMULANDO MES · {p}', '🧪 HILABETEA SIMULATZEN · {p}', '🧪 PREVIEWING MONTH · {p}'),
   mcMedalUnlocked: L('✅ Medalla mensual conseguida:', '✅ Hileko domina lortuta:', '✅ Monthly medal earned:'),
-  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier nivel para ganar:', '🏅 Lortu ≥2⭐ edozein mailatan irabazteko:', '🏅 Earn ≥2⭐ on any level to unlock:'),
+  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier color para ganar:', '🏅 Lortu ≥2⭐ edozein koloretan irabazteko:', '🏅 Earn ≥2⭐ on any color to unlock:'),
   mcLvlDescs: {
-    bajo:  L('8 retos suaves del mes con imágenes, series, sumas/restas iniciales, pictogramas y voz 🔊.',
-             'Hileko 8 erronka leun irudi, segida, hasierako eragiketa, piktograma eta ahotsarekin 🔊.',
-             '8 starter monthly activities with pictures, patterns, basic math, pictograms, and voice 🔊.'),
-    medio: L('8 retos intermedios del mes: saltos, llevadas en Base 10, tablas, repartos y compras en €.',
-             'Hileko 8 erronka ertain: jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
-             '8 intermediate monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
-    alto:  L('8 retos avanzados del mes: 3 cifras, división con resto, doble patrón y problemas multietapa.',
-             'Hileko 8 erronka aurreratu: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
-             '8 advanced monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
+    bajo:  L('8 retos del mes con imágenes, series, sumas/restas visuales, pictogramas y voz 🔊.',
+             'Hileko 8 erronka irudi, segida, eragiketa bisual, piktograma eta ahotsarekin 🔊.',
+             '8 monthly activities with pictures, patterns, visual math, pictograms, and voice 🔊.'),
+    medio: L('8 retos del mes con saltos numéricos, llevadas en Base 10, tablas, repartos y compras en €.',
+             'Hileko 8 erronka: zenbaki-jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
+             '8 monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
+    alto:  L('8 retos del mes con 3 cifras, división con resto, doble patrón y problemas de varios pasos.',
+             'Hileko 8 erronka: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
+             '8 monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
   },
-  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)',
-                   '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)',
-                   '📚 LEARNING MODULES (LOW · MEDIUM · HIGH)'),
+  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE',
+                   '📚 IKASKUNTZA-MODULUAK',
+                   '📚 LEARNING MODULES'),
   secMission:    L('🛸 MISIÓN ESPECIAL GAMIFICADA',
                    '🛸 MISIO BEREZI GAMIFIKATUA',
                    '🛸 SPECIAL GAMIFIED MISSION'),
@@ -12820,13 +12897,13 @@ const APP_TXT = {
   customTag:     L('👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA',
                    '👩‍🏫 EGOKITZAPEN PERTSONALIZATUA AKTIBO',
                    '👩‍🏫 CUSTOM TEACHER PLAN ACTIVE'),
-  customPlay:    L('▶️ Jugar nivel personalizado ({n} retos)',
-                   '▶️ Jokatu maila pertsonalizatua ({n} erronka)',
+  customPlay:    L('▶️ Jugar adaptación personalizada ({n} retos)',
+                   '▶️ Jokatu egokitzapen pertsonalizatua ({n} erronka)',
                    '▶️ Play custom plan ({n} challenges)'),
 
-  crBadge:       L('⭐ JUEGO INTEGRADO · 3 NIVELES',
-                   '⭐ JOKO INTEGRATUA · 3 MAILA',
-                   '⭐ INTEGRATED GAME · 3 LEVELS'),
+  crBadge:       L('⭐ JUEGO INTEGRADO · 3 COLORES',
+                   '⭐ JOKO INTEGRATUA · 3 KOLORE',
+                   '⭐ INTEGRATED GAME · 3 COLORS'),
   crTitle:       L('🛰️ Sala de Control — Estación Pitágoras-6',
                    '🛰️ Kontrol Gela — Pitagoras-6 Estazioa',
                    '🛰️ Control Room — Pythagoras-6 Station'),
@@ -12835,35 +12912,13 @@ const APP_TXT = {
                    'Repair all 6 damaged station systems using energy power-ups and Overcharge Mode. Includes read-aloud 🔊 and Calm Mode.'),
   crPlayBtn:     L('🚀 Entrar a la Estación', '🚀 Sartu Estaziora', '🚀 Enter Station'),
 
-  lvlChoose:     L('Selecciona el nivel de dificultad (8 actividades por partida):',
-                   'Hautatu zailtasun-maila (8 jarduera partida bakoitzeko):',
-                   'Choose a difficulty level (8 activities per round):'),
+  lvlChoose:     L('🎨 Elige un color para jugar (8 actividades por partida):',
+                   '🎨 Aukeratu kolore bat jolasteko (8 jarduera partida bakoitzeko):',
+                   '🎨 Choose a color to play (8 activities per round):'),
   timedLabel:    L('⏱️ Activar barra de tiempo por pregunta (reto ágil)',
                    '⏱️ Aktibatu galdera bakoitzeko denbora-barra (erronka arina)',
                    '⏱️ Enable timer bar per question (speed challenge)'),
   backToHub:     L('⬅️ Volver a todos los módulos', '⬅️ Itzuli modulu guztietara', '⬅️ Back to all modules'),
-  lvlPills: {
-    bajo:  L('Bajo', 'Baxua', 'Low'),
-    medio: L('Medio', 'Ertaina', 'Medium'),
-    alto:  L('Alto', 'Altua', 'High')
-  },
-  lvlCards: {
-    bajo:  {
-      emoji: '🌱',
-      name: L('NIVEL BAJO', 'MAILA BAXUA', 'LOW LEVEL'),
-      sub:  L('INICIAL · APOYO VISUAL', 'HASIBERRIA · LAGUNTZA BISUALA', 'STARTER · VISUAL SUPPORT')
-    },
-    medio: {
-      emoji: '⭐',
-      name: L('NIVEL MEDIO', 'MAILA ERTAINA', 'MEDIUM LEVEL'),
-      sub:  L('INTERMEDIO · AFIANZAR', 'ERTAINA · FINKATZEA', 'PRACTICE · BUILD FLUENCY')
-    },
-    alto:  {
-      emoji: '🚀',
-      name: L('NIVEL ALTO', 'MAILA ALTUA', 'HIGH LEVEL'),
-      sub:  L('AVANZADO · RETO', 'AURRERATUA · ERRONKA', 'ADVANCED · CHALLENGE')
-    }
-  },
   badgeUnlocked: L('🏅 ¡Insignia desbloqueada!', '🏅 Domina desblokeatuta!', '🏅 Badge unlocked!')
 };
 
@@ -12976,11 +13031,18 @@ const AppNav = {
     $('hubHeroSub').innerHTML = tr(APP_TXT.heroSub);
     $('hubFilterLbl').textContent = tr(APP_TXT.filterLabel);
     $('fltAll').textContent = tr(APP_TXT.filterAll);
-    $('fltBajo').textContent = tr(APP_TXT.filterBajo);
-    $('fltMedio').textContent = tr(APP_TXT.filterMedio);
-    $('fltAlto').textContent = tr(APP_TXT.filterAlto);
+    ['bajo', 'medio', 'alto'].forEach(lk => {
+      const btnId = 'flt' + lk.charAt(0).toUpperCase() + lk.slice(1);
+      const fb = $(btnId);
+      if (fb) {
+        const spkName = tr(APP_TXT.colorSpeech[lk]);
+        fb.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span>`;
+        fb.title = spkName;
+        fb.setAttribute('aria-label', spkName);
+      }
+    });
 
-    document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+    document.querySelectorAll('#hubView .lvl-filter-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
     });
 
@@ -13028,10 +13090,13 @@ const AppNav = {
     ['bajo', 'medio', 'alto'].forEach(lk => {
       const st = Progress.getStars(`monthly_${mMeta.period}`, lk);
       const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+      const spkName = tr(APP_TXT.colorSpeech[lk]);
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
-      pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+      pill.title = spkName;
+      pill.setAttribute('aria-label', `${spkName} (${starsTxt})`);
+      pill.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span><span class="p-stars">${starsTxt}</span>`;
       pill.addEventListener('click', e => {
         e.stopPropagation();
         Practice.start('monthly', lk, false);
@@ -13096,10 +13161,13 @@ const AppNav = {
       ['bajo', 'medio', 'alto'].forEach(lk => {
         const st = Progress.getStars(mod.id, lk);
         const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+        const spkName = tr(APP_TXT.colorSpeech[lk]);
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
-        pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+        pill.title = spkName;
+        pill.setAttribute('aria-label', `${spkName} (${starsTxt})`);
+        pill.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span><span class="p-stars">${starsTxt}</span>`;
         pill.addEventListener('click', e => {
           e.stopPropagation();
           Practice.start(mod.id, lk, false);
@@ -13149,9 +13217,9 @@ const AppNav = {
     $('lvlChoosePrompt').textContent = tr(APP_TXT.lvlChoose);
     if ($('lvlPatoStrip') && typeof PatoVentura !== 'undefined') {
       const pMsg = L(
-        '¡Cuac! Elige el nivel que mejor se adapte a ti hoy 🌱⭐🚀. ¡Yo voy contigo y guardaré cualquier fallo por si luego queremos repasarlo!',
-        'Kuak! Aukeratu gaur zuretzat egokiena den maila 🌱⭐🚀. Zurekin noa eta edozein huts gordeko dut gero berrikusi nahi badugu!',
-        'Quack! Pick the level that feels best today 🌱⭐🚀. I’ll come along and save any tricky ones in case we want to review them later!'
+        '¡Cuac! Elige el color que más te apetezca explorar hoy 🟢🔵🟣. ¡Yo voy contigo y guardaré cualquier fallo por si luego queremos repasarlo!',
+        'Kuak! Aukeratu gaur gehien gustatzen zaizun kolorea 🟢🔵🟣. Zurekin noa eta edozein huts gordeko dut gero berrikusi nahi badugu!',
+        'Quack! Pick whichever color you feel like exploring today 🟢🔵🟣. I’ll come along and save any tricky ones in case we want to review them later!'
       );
       $('lvlPatoStrip').innerHTML = `
         <div class="pato-mini-avatar" id="lvlPatoAv">${PatoVentura.renderSVG('happy')}</div>
@@ -13173,20 +13241,24 @@ const AppNav = {
     const grid = $('lvlCardsGrid');
     grid.innerHTML = '';
     ['bajo', 'medio', 'alto'].forEach(lk => {
-      const meta = APP_TXT.lvlCards[lk];
+      const spkName = tr(APP_TXT.colorSpeech[lk]);
       const st = Progress.getStars(progKey, lk);
       const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
 
       const card = document.createElement('div');
       card.className = `lp-card ${lk}`;
       card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `${spkName}: ${tr(levelDescs[lk])}`);
       card.tabIndex = 0;
 
       const topRow = document.createElement('div');
       topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;';
-      const badgeSpan = document.createElement('span');
-      badgeSpan.className = 'lp-badge';
-      badgeSpan.textContent = meta.emoji;
+      const spacerSpan = document.createElement('span');
+      spacerSpan.style.width = '36px';
+
+      const medSpan = document.createElement('span');
+      medSpan.className = `color-medallion ${lk}`;
+      medSpan.setAttribute('aria-hidden', 'true');
 
       const spk = document.createElement('button');
       spk.type = 'button';
@@ -13195,15 +13267,13 @@ const AppNav = {
       spk.title = tr(APP_TXT.speakCardAria);
       spk.addEventListener('click', e => {
         e.stopPropagation();
-        TTS.speak(`${tr(meta.name)}. ${tr(levelDescs[lk])}`, spk, card);
+        TTS.speak(`${spkName}. ${tr(levelDescs[lk])}`, spk, card);
       });
-      topRow.append(badgeSpan, spk);
+      topRow.append(spacerSpan, medSpan, spk);
 
       const bodyDiv = document.createElement('div');
-      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.32rem;';
+      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.42rem;width:100%;';
       bodyDiv.innerHTML = `
-        <span class="lp-name">${tr(meta.name)}</span>
-        <span class="lp-sub">${tr(meta.sub)}</span>
         <span class="lp-detail">${tr(levelDescs[lk])}</span>
         <span class="lp-stars">${starsStr}</span>
       `;
@@ -13706,9 +13776,9 @@ const AppNav = {
     ));
     $('mkSimTitle').textContent = tr(L('✨ Repasar UNOS PARECIDOS', '✨ Berrikusi ANTZEKOAK', '✨ Practice SIMILAR ONES'));
     $('mkSimDesc').textContent = tr(L(
-      'Pato Ventura crea retos nuevos del mismo tema, nivel y tipo, pero cambiando los números y dibujos.',
-      'Pato Venturak gai, maila eta mota bereko erronka berriak sortzen ditu, zenbakiak eta marrazkiak aldatuz.',
-      'Pato Ventura creates brand-new exercises of the same topic, level, and style with new numbers and pictures.'
+      'Pato Ventura crea retos nuevos del mismo tema, color y tipo, pero cambiando los números y dibujos.',
+      'Pato Venturak gai, kolore eta mota bereko erronka berriak sortzen ditu, zenbakiak eta marrazkiak aldatuz.',
+      'Pato Ventura creates brand-new exercises of the same topic, color, and style with new numbers and pictures.'
     ));
 
     const filtered = MistakeBank.getFiltered({
@@ -13763,19 +13833,26 @@ const AppNav = {
       stTabs.appendChild(b);
     });
 
-    // Pestañas de filtro por nivel
+    // Pestañas de filtro por color
     const lvTabs = $('mkLevelTabs');
     lvTabs.innerHTML = '';
     [
-      { id: 'all', lbl: APP_TXT.filterAll },
-      { id: 'bajo', lbl: APP_TXT.filterBajo },
-      { id: 'medio', lbl: APP_TXT.filterMedio },
-      { id: 'alto', lbl: APP_TXT.filterAlto }
+      { id: 'all', isAll: true },
+      { id: 'bajo', isAll: false },
+      { id: 'medio', isAll: false },
+      { id: 'alto', isAll: false }
     ].forEach(t => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 't-tab' + (this.mistakesLevelFilter === t.id ? ' active' : '');
-      b.textContent = tr(t.lbl);
+      b.className = 'lvl-filter-btn' + (t.isAll ? '' : ` ${t.id}`) + (this.mistakesLevelFilter === t.id ? ' active' : '');
+      if (t.isAll) {
+        b.textContent = tr(APP_TXT.filterAll);
+      } else {
+        const spkName = tr(APP_TXT.colorSpeech[t.id]);
+        b.innerHTML = `<span class="color-swatch-dot ${t.id}" aria-hidden="true"></span>`;
+        b.title = spkName;
+        b.setAttribute('aria-label', spkName);
+      }
       b.addEventListener('click', () => {
         sfx.click();
         this.mistakesLevelFilter = t.id;
@@ -13822,7 +13899,7 @@ const AppNav = {
             ? `🛰️ ${tr(L('Sala de Control', 'Kontrol Gela', 'Control Room'))}`
             : `👩‍🏫 ${tr(L('Adaptación', 'Egokitzapena', 'Custom'))}`;
 
-      const lvlLabel = tr(PR_UI.lvlNames[entry.level] || PR_UI.lvlNames.bajo);
+      const lvlBadgeHtml = PR_UI.renderColorBadge(entry.level);
       const skillLbl = tr(SKILL_NAMES[entry.skillTag] || LL(entry.skillTag));
       const statusTxt = entry.mastered
         ? tr(L('✅ ¡Superado!', '✅ Gaindituta!', '✅ Mastered!'))
@@ -13836,7 +13913,7 @@ const AppNav = {
       topDiv.innerHTML = `
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span class="pr-tag">${modTitle}</span>
-          <span class="pr-lvl-tag ${entry.level}">${lvlLabel}</span>
+          <span class="pr-lvl-tag ${entry.level}">${lvlBadgeHtml}</span>
           <span style="font-size:0.76rem;opacity:0.85;font-weight:700;">· ${skillLbl}</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.4rem;">
@@ -13919,8 +13996,8 @@ function initApp() {
     $('brandLogoBtn').addEventListener('click', () => { sfx.click(); AppNav.goHome(); });
   }
 
-  // Filtro rápido por nivel en el Hub
-  document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+  // Filtro rápido por color en el Hub
+  document.querySelectorAll('#hubView .lvl-filter-btn').forEach(b => {
     b.addEventListener('click', () => {
       sfx.click();
       AppNav.hubLevelFilter = b.dataset.filter;

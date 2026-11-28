@@ -7,12 +7,24 @@
    ========================================================================== */
 
 const PR_UI = {
+  colorSpeech: {
+    bajo:   L('Color verde', 'Kolore berdea', 'Green'),
+    medio:  L('Color azul', 'Kolore urdina', 'Blue'),
+    alto:   L('Color morado', 'Kolore morea', 'Purple')
+  },
   lvlNames: {
-    bajo:   L('🌱 Nivel Bajo', '🌱 Maila Baxua', '🌱 Low Level'),
-    medio:  L('⭐ Nivel Medio', '⭐ Maila Ertaina', '⭐ Medium Level'),
-    alto:   L('🚀 Nivel Alto', '🚀 Maila Altua', '🚀 High Level'),
+    bajo:   L('🟢', '🟢', '🟢'),
+    medio:  L('🔵', '🔵', '🔵'),
+    alto:   L('🟣', '🟣', '🟣'),
     custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena', '👩‍🏫 Custom Plan'),
     review: L('🐥 Con Pato Ventura', '🐥 Pato Venturarekin', '🐥 With Pato Ventura')
+  },
+  renderColorBadge(lvl) {
+    if (lvl === 'bajo' || lvl === 'medio' || lvl === 'alto') {
+      const lbl = tr(this.colorSpeech[lvl]);
+      return `<span class="color-swatch-dot ${lvl}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
+    }
+    return tr(this.lvlNames[lvl] || this.lvlNames.medio);
   },
   revExactTag: L('🔁 Repaso: Los mismos', '🔁 Berrikuspena: Berdinak', '🔁 Review: Exact same'),
   revSimTag:   L('✨ Repaso: Parecidos', '✨ Berrikuspena: Antzekoak', '✨ Review: Similar ones'),
@@ -60,9 +72,9 @@ const PR_UI = {
   sumWin2:      L('¡MUY BUEN TRABAJO! 🌟', 'OSO LAN ONA! 🌟', 'GREAT WORK! 🌟'),
   sumWin1:      L('¡BUEN AVANCE! 👍', 'AURRERAPEN ONA! 👍', 'GOOD PROGRESS! 👍'),
   sumTry:       L('¡BUEN ENTRENAMIENTO! 💪', 'ENTRENAMENDU ONA! 💪', 'GREAT PRACTICE! 💪'),
-  sumSub:       L('Has resuelto <b style="color:var(--amber)">{ok} de {tot}</b> actividades en <b>{mod}</b> ({lvl}).',
-                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean ({lvl}).',
-                  'You solved <b style="color:var(--amber)">{ok} out of {tot}</b> activities in <b>{mod}</b> ({lvl}).'),
+  sumSub:       L('Has resuelto <b style="color:var(--amber)">{ok} de {tot}</b> actividades en <b>{mod}</b> {lvl}',
+                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean {lvl}',
+                  'You solved <b style="color:var(--amber)">{ok} out of {tot}</b> activities in <b>{mod}</b> {lvl}'),
   lblHits:      L('✅ Resueltas', '✅ Ebatziak', '✅ Solved'),
   lblStreak:    L('🔥 Mejor racha', '🔥 Bolada onena', '🔥 Best streak'),
   lblScore:     L('⭐ Puntos', '⭐ Puntuak', '⭐ Score'),
@@ -74,8 +86,8 @@ const PR_UI = {
   revCorrect:   L('Correcta', 'Zuzena', 'Correct'),
   btnReport:    L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'),
   btnRepeat:    L('🔁 Repetir', '🔁 Errepikatu', '🔁 Play again'),
-  btnNextLvl:   L('⬆️ Siguiente nivel', '⬆️ Hurrengo maila', '⬆️ Next level'),
-  btnLevels:    L('🎚️ Cambiar nivel', '🎚️ Aldatu maila', '🎚️ Change level'),
+  btnNextLvl:   L('🎨 Siguiente color ➡️', '🎨 Hurrengo kolorea ➡️', '🎨 Next color ➡️'),
+  btnLevels:    L('🎨 Cambiar color', '🎨 Aldatu kolorea', '🎨 Change color'),
   btnHome:      L('🏠 Menú principal', '🏠 Menu nagusia', '🏠 Main menu')
 };
 
@@ -395,7 +407,7 @@ const Practice = {
     }
     const lvlEl = $('prLvlTag');
     lvlEl.className = `pr-lvl-tag ${(this.level === 'custom' || this.level === 'review') ? 'medio' : this.level}`;
-    lvlEl.textContent = tr(PR_UI.lvlNames[this.level] || PR_UI.lvlNames.medio);
+    lvlEl.innerHTML = PR_UI.renderColorBadge(this.level);
     this.renderPatoCompanion();
 
     $('prScoreVal').textContent = this.score;
@@ -1299,7 +1311,7 @@ const Practice = {
       ok: hits,
       tot: this.TOTAL_Q,
       mod: modTitle,
-      lvl: tr(PR_UI.lvlNames[this.level] || PR_UI.lvlNames.medio)
+      lvl: PR_UI.renderColorBadge(this.level)
     });
 
     $('prSumHits').textContent = `${hits}/${this.TOTAL_Q}`;

@@ -11,9 +11,9 @@ const ControlRoom = (() => {
     sub:          L('La estación espacial <b style="color:var(--amber)">Pitágoras-6</b> ha sufrido una tormenta de plasma y <b>6 sistemas están averiados</b>. Cada reparación es un reto matemático. Tienes <b>3 puntos de casco 🛡️</b>… ¡no los pierdas todos!',
                     '<b style="color:var(--amber)">Pitagoras-6</b> espazio-estazioak plasma-ekaitz bat jasan du eta <b>6 sistema matxuratuta daude</b>. Konponketa bakoitza matematika-erronka bat da. <b>3 kroska-puntu 🛡️</b> dituzu… ez galdu denak!',
                     'Space station <b style="color:var(--amber)">Pythagoras-6</b> was hit by a plasma storm and <b>6 systems are damaged</b>. Each repair is a math challenge. You have <b>3 hull points 🛡️</b>… don’t lose them all!'),
-    choose:       L('Elige tu rango de misión (Nivel Bajo · Medio · Alto):',
-                    'Aukeratu zure misio-maila (Baxua · Ertaina · Altua):',
-                    'Choose your mission rank (Low · Medium · High Level):'),
+    choose:       L('🎨 Elige el color de tu misión espacial:',
+                    '🎨 Aukeratu zure espazio-misioaren kolorea:',
+                    '🎨 Pick your space mission color:'),
     powersInfo:   L('🔋 Gana energía al acertar y gástala en comodines: ✂️ 50/50 · 🧊 Congelar · 🎲 Doble o nada<br>⚡ 3 aciertos seguidos = <b>MODO SOBRECARGA</b> (puntos ×2)',
                     '🔋 Irabazi energia asmatzean eta erabili komodinetan: ✂️ 50/50 · 🧊 Izoztu · 🎲 Bikoitza ala ezer ez<br>⚡ 3 asmatze jarraian = <b>GAINKARGA MODUA</b> (puntuak ×2)',
                     '🔋 Earn energy on right answers and spend it on power-ups: ✂️ 50/50 · 🧊 Freeze · 🎲 Double or nothing<br>⚡ 3 in a row = <b>OVERCHARGE MODE</b> (score ×2)'),
@@ -90,30 +90,30 @@ const ControlRoom = (() => {
   const RANKS = {
     cadete: {
       lvlKey: 'bajo',
-      label: L('CADETE · NIVEL BAJO 🎓', 'KADETEA · MAILA BAXUA 🎓', 'CADET · LOW LEVEL 🎓'),
+      label: L('🟢 CADETE 🎓', '🟢 KADETEA 🎓', '🟢 CADET 🎓'),
       time: 45, scanner: true, emoji: '🎓',
       name: L('CADETE', 'KADETEA', 'CADET'),
-      sub: L('NIVEL BAJO · CALIBRACIÓN', 'MAILA BAXUA · KALIBRAZIOA', 'LOW LEVEL · CALIBRATION'),
+      sub: L('CALIBRACIÓN', 'KALIBRAZIOA', 'CALIBRATION'),
       desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye <b>Escáner Visual</b> ilimitado 🔍',
               'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. <b>Eskaner Bisuala</b> mugagabea 🔍',
               'Order of operations, visual fraction bars, and mental math. Includes unlimited <b>Visual Scanner</b> 🔍')
     },
     ingeniero: {
       lvlKey: 'medio',
-      label: L('INGENIERO · NIVEL MEDIO 🛠️', 'INGENIARIA · MAILA ERTAINA 🛠️', 'ENGINEER · MEDIUM LEVEL 🛠️'),
+      label: L('🔵 INGENIERO 🛠️', '🔵 INGENIARIA 🛠️', '🔵 ENGINEER 🛠️'),
       time: 35, scanner: false, emoji: '🛠️',
       name: L('INGENIERO', 'INGENIARIA', 'ENGINEER'),
-      sub: L('NIVEL MEDIO · OPTIMIZACIÓN', 'MAILA ERTAINA · OPTIMIZAZIOA', 'MEDIUM LEVEL · OPTIMIZATION'),
+      sub: L('OPTIMIZACIÓN', 'OPTIMIZAZIOA', 'OPTIMIZATION'),
       desc: L('Porcentajes aplicados, decimales, fracción‑decimal‑%, áreas… y <b>retos de estimación</b> contrarreloj 📏',
               'Ehuneko aplikatuak, hamartarrak, zatiki‑hamartar‑%, azalerak… eta <b>estimazio-erronkak</b> erlojuaren kontra 📏',
               'Applied percentages, decimals, fraction‑decimal‑%, area… and timed <b>estimation challenges</b> 📏')
     },
     comandante: {
       lvlKey: 'alto',
-      label: L('COMANDANTE · NIVEL ALTO 🚨', 'KOMANDANTEA · MAILA ALTUA 🚨', 'COMMANDER · HIGH LEVEL 🚨'),
+      label: L('🟣 COMANDANTE 🚨', '🟣 KOMANDANTEA 🚨', '🟣 COMMANDER 🚨'),
       time: 35, scanner: false, emoji: '🚨',
       name: L('COMANDANTE', 'KOMANDANTEA', 'COMMANDER'),
-      sub: L('NIVEL ALTO · CRISIS', 'MAILA ALTUA · KRISIA', 'HIGH LEVEL · CRISIS'),
+      sub: L('MISIÓN ESTELAR', 'IZAR-MISIOA', 'STAR MISSION'),
       desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y <b>Modo Sabotaje</b> 🤖',
               'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta <b>Sabotaje Modua</b> 🤖',
               'Balance equations, proportionality, volume, extra-info traps, and <b>Sabotage Mode</b> 🤖')
@@ -640,7 +640,7 @@ const ControlRoom = (() => {
     $('stPowers').innerHTML = tr(CR_UI.powersInfo);
     document.querySelectorAll('.rank-btn').forEach(b => {
       const r = RANKS[b.dataset.rank];
-      b.innerHTML = `<span class="emoji">${r.emoji}</span><span class="name">${tr(r.name)}</span>
+      b.innerHTML = `<span class="color-medallion ${r.lvlKey}"></span><span class="name">${r.emoji} ${tr(r.name)}</span>
         <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
     });
     if ($('crPatoLobby') && typeof PatoVentura !== 'undefined') {

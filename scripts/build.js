@@ -101,21 +101,21 @@ ${css}
       </div>
     </section>
 
-    <div class="level-filter-bar" role="group" aria-label="Filtro rápido de nivel">
-      <span id="hubFilterLbl" class="filter-label">🎯 Nivel rápido:</span>
-      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">Todos</button>
-      <button id="fltBajo" class="lvl-filter-btn" data-filter="bajo" type="button">🌱 Bajo</button>
-      <button id="fltMedio" class="lvl-filter-btn" data-filter="medio" type="button">⭐ Medio</button>
-      <button id="fltAlto" class="lvl-filter-btn" data-filter="alto" type="button">🚀 Alto</button>
+    <div class="level-filter-bar" role="group" aria-label="Filtro por color">
+      <span id="hubFilterLbl" class="filter-label">🎨 Color:</span>
+      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈 Todos</button>
+      <button id="fltBajo" class="lvl-filter-btn bajo" data-filter="bajo" type="button" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></button>
+      <button id="fltMedio" class="lvl-filter-btn medio" data-filter="medio" type="button" aria-label="Color azul"><span class="color-swatch-dot medio" aria-hidden="true"></span></button>
+      <button id="fltAlto" class="lvl-filter-btn alto" data-filter="alto" type="button" aria-label="Color morado"><span class="color-swatch-dot alto" aria-hidden="true"></span></button>
     </div>
 
     <!-- Banner de Adaptación Curricular Personalizada (visible cuando el docente la activa) -->
     <div id="hubCustomBanner" class="custom-level-banner hidden">
       <div>
         <span id="hubCustomTag" class="special-tag">👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA</span>
-        <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Nivel personalizado</div>
+        <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Adaptación personalizada</div>
       </div>
-      <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar nivel personalizado</button>
+      <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar adaptación personalizada</button>
     </div>
 
     <!-- Tarjeta Destacada del Reto del Mes (renovada automáticamente por el Reloj de GitHub Actions) -->
@@ -134,14 +134,14 @@ ${css}
       <div id="mcLvlsRow" class="monthly-lvls-row"></div>
     </div>
 
-    <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
+    <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE</div>
     <div id="modulesCatalogGrid" class="hub-grid"></div>
 
     <div id="hubSecMission" class="hub-section-title">🛸 MISIÓN ESPECIAL GAMIFICADA</div>
     <div id="crBannerCard" class="special-banner">
       <div class="special-info">
         <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
-          <span id="crCardBadge" class="special-tag" style="margin-bottom:0;">⭐ JUEGO INTEGRADO · 3 NIVELES</span>
+          <span id="crCardBadge" class="special-tag" style="margin-bottom:0;">⭐ JUEGO INTEGRADO · 3 COLORES</span>
           <button id="crSpeakCardBtn" class="card-speak-btn" type="button" title="Escuchar descripción">🔊</button>
         </div>
         <h2 id="crCardTitle">🛰️ Sala de Control — Estación Pitágoras-6</h2>
@@ -153,7 +153,7 @@ ${css}
     </div>
   </main>
 
-  <!-- ================= VISTA 2: SELECTOR DE NIVEL (BAJO · MEDIO · ALTO) ================= -->
+  <!-- ================= VISTA 2: SELECTOR DE COLOR INCLUSIVO ================= -->
   <section id="levelSelectView" class="view hidden">
     <div class="level-picker-box">
       <div id="lvlModIcon" class="lp-icon">🍎</div>
@@ -183,9 +183,9 @@ ${css}
     <div id="prPlayArea" class="practice-wrap">
       <div class="pr-hud">
         <div class="pr-meta">
-          <button id="prExitLevelsBtn" class="home-btn" type="button" title="Cambiar nivel">⬅️</button>
+          <button id="prExitLevelsBtn" class="home-btn" type="button" title="Cambiar color">⬅️</button>
           <span id="prModTag" class="pr-tag">🍎 Módulo</span>
-          <span id="prLvlTag" class="pr-lvl-tag bajo">🌱 Nivel Bajo</span>
+          <span id="prLvlTag" class="pr-lvl-tag bajo" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></span>
         </div>
         <div id="prProgressDots" class="pr-progress-dots"></div>
         <div class="pr-stats">
@@ -264,9 +264,9 @@ ${css}
 
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-top:0.35rem;">
         <button id="prBtnRepeat" class="btn gold" type="button">🔁 Repetir</button>
-        <button id="prBtnNextLvl" class="btn hidden" type="button">⬆️ Siguiente nivel</button>
+        <button id="prBtnNextLvl" class="btn hidden" type="button">🎨 Siguiente color ➡️</button>
         <button id="prBtnReport" class="btn secondary" type="button">📊 Informe de sesión</button>
-        <button id="prBtnLevels" class="btn secondary" type="button">🎚️ Cambiar nivel</button>
+        <button id="prBtnLevels" class="btn secondary" type="button">🎨 Cambiar color</button>
         <button id="prBtnHome" class="btn secondary" type="button">🏠 Menú principal</button>
       </div>
     </div>

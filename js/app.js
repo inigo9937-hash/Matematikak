@@ -190,14 +190,16 @@ const APP_TXT = {
   heroTitle:     L('✨ MATEMATIKAK · AULA INCLUSIVA ✨',
                    '✨ MATEMATIKAK · GELA INKLUSIBOA ✨',
                    '✨ MATEMATIKAK · INCLUSIVE MATH LAB ✨'),
-  heroSub:       L('Elige un juego en <b>Nivel Bajo</b>, <b>Medio</b> o <b>Alto</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o entra en <b>Sala de Control</b>.',
-                   'Aukeratu joko bat <b>Maila Baxuan</b>, <b>Ertainean</b> edo <b>Altuan</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
-                   'Pick any game at <b>Low</b>, <b>Medium</b>, or <b>High</b> level with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
-  filterLabel:   L('🎯 Nivel rápido:', '🎯 Maila azkarra:', '🎯 Quick level:'),
-  filterAll:     L('Todos', 'Denak', 'All'),
-  filterBajo:    L('🌱 Bajo', '🌱 Baxua', '🌱 Low'),
-  filterMedio:   L('⭐ Medio', '⭐ Ertaina', '⭐ Medium'),
-  filterAlto:    L('🚀 Alto', '🚀 Altua', '🚀 High'),
+  heroSub:       L('Elige cualquier juego por su <b>color (🟢 · 🔵 · 🟣)</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
+                   'Aukeratu edozein joko bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
+                   'Pick any game by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
+  filterLabel:   L('🎨 Color:', '🎨 Kolorea:', '🎨 Color:'),
+  filterAll:     L('🌈 Todos', '🌈 Denak', '🌈 All'),
+  colorSpeech: {
+    bajo:  L('Color verde', 'Kolore berdea', 'Green'),
+    medio: L('Color azul', 'Kolore urdina', 'Blue'),
+    alto:  L('Color morado', 'Kolore morea', 'Purple')
+  },
 
   secMonthly:    L('📅 RETO DEL MES · RENOVACIÓN AUTOMÁTICA (GITHUB CLOCK)',
                    '📅 HILEKO ERRONKA · BERRITZE AUTOMATIKOA (GITHUB CLOCK)',
@@ -205,21 +207,21 @@ const APP_TXT = {
   mcAutoTag:     L('🕰️ MES ACTIVO · {p}', '🕰️ HILABETE AKTIBOA · {p}', '🕰️ ACTIVE MONTH · {p}'),
   mcSimTag:      L('🧪 SIMULANDO MES · {p}', '🧪 HILABETEA SIMULATZEN · {p}', '🧪 PREVIEWING MONTH · {p}'),
   mcMedalUnlocked: L('✅ Medalla mensual conseguida:', '✅ Hileko domina lortuta:', '✅ Monthly medal earned:'),
-  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier nivel para ganar:', '🏅 Lortu ≥2⭐ edozein mailatan irabazteko:', '🏅 Earn ≥2⭐ on any level to unlock:'),
+  mcMedalLocked:   L('🏅 Consigue ≥2⭐ en cualquier color para ganar:', '🏅 Lortu ≥2⭐ edozein koloretan irabazteko:', '🏅 Earn ≥2⭐ on any color to unlock:'),
   mcLvlDescs: {
-    bajo:  L('8 retos suaves del mes con imágenes, series, sumas/restas iniciales, pictogramas y voz 🔊.',
-             'Hileko 8 erronka leun irudi, segida, hasierako eragiketa, piktograma eta ahotsarekin 🔊.',
-             '8 starter monthly activities with pictures, patterns, basic math, pictograms, and voice 🔊.'),
-    medio: L('8 retos intermedios del mes: saltos, llevadas en Base 10, tablas, repartos y compras en €.',
-             'Hileko 8 erronka ertain: jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
-             '8 intermediate monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
-    alto:  L('8 retos avanzados del mes: 3 cifras, división con resto, doble patrón y problemas multietapa.',
-             'Hileko 8 erronka aurreratu: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
-             '8 advanced monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
+    bajo:  L('8 retos del mes con imágenes, series, sumas/restas visuales, pictogramas y voz 🔊.',
+             'Hileko 8 erronka irudi, segida, eragiketa bisual, piktograma eta ahotsarekin 🔊.',
+             '8 monthly activities with pictures, patterns, visual math, pictograms, and voice 🔊.'),
+    medio: L('8 retos del mes con saltos numéricos, llevadas en Base 10, tablas, repartos y compras en €.',
+             'Hileko 8 erronka: zenbaki-jauziak, Oinarri 10, taulak, banaketak eta erosketak €-tan.',
+             '8 monthly challenges: skip-counting, Base-10 regrouping, tables, and € shopping.'),
+    alto:  L('8 retos del mes con 3 cifras, división con resto, doble patrón y problemas de varios pasos.',
+             'Hileko 8 erronka: 3 zifra, hondardun zatiketa, eredu bikoitza eta urrats anitzak.',
+             '8 monthly challenges: 3-digit math, remainders, dual patterns, and multi-step stories.')
   },
-  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)',
-                   '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)',
-                   '📚 LEARNING MODULES (LOW · MEDIUM · HIGH)'),
+  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE',
+                   '📚 IKASKUNTZA-MODULUAK',
+                   '📚 LEARNING MODULES'),
   secMission:    L('🛸 MISIÓN ESPECIAL GAMIFICADA',
                    '🛸 MISIO BEREZI GAMIFIKATUA',
                    '🛸 SPECIAL GAMIFIED MISSION'),
@@ -227,13 +229,13 @@ const APP_TXT = {
   customTag:     L('👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA',
                    '👩‍🏫 EGOKITZAPEN PERTSONALIZATUA AKTIBO',
                    '👩‍🏫 CUSTOM TEACHER PLAN ACTIVE'),
-  customPlay:    L('▶️ Jugar nivel personalizado ({n} retos)',
-                   '▶️ Jokatu maila pertsonalizatua ({n} erronka)',
+  customPlay:    L('▶️ Jugar adaptación personalizada ({n} retos)',
+                   '▶️ Jokatu egokitzapen pertsonalizatua ({n} erronka)',
                    '▶️ Play custom plan ({n} challenges)'),
 
-  crBadge:       L('⭐ JUEGO INTEGRADO · 3 NIVELES',
-                   '⭐ JOKO INTEGRATUA · 3 MAILA',
-                   '⭐ INTEGRATED GAME · 3 LEVELS'),
+  crBadge:       L('⭐ JUEGO INTEGRADO · 3 COLORES',
+                   '⭐ JOKO INTEGRATUA · 3 KOLORE',
+                   '⭐ INTEGRATED GAME · 3 COLORS'),
   crTitle:       L('🛰️ Sala de Control — Estación Pitágoras-6',
                    '🛰️ Kontrol Gela — Pitagoras-6 Estazioa',
                    '🛰️ Control Room — Pythagoras-6 Station'),
@@ -242,35 +244,13 @@ const APP_TXT = {
                    'Repair all 6 damaged station systems using energy power-ups and Overcharge Mode. Includes read-aloud 🔊 and Calm Mode.'),
   crPlayBtn:     L('🚀 Entrar a la Estación', '🚀 Sartu Estaziora', '🚀 Enter Station'),
 
-  lvlChoose:     L('Selecciona el nivel de dificultad (8 actividades por partida):',
-                   'Hautatu zailtasun-maila (8 jarduera partida bakoitzeko):',
-                   'Choose a difficulty level (8 activities per round):'),
+  lvlChoose:     L('🎨 Elige un color para jugar (8 actividades por partida):',
+                   '🎨 Aukeratu kolore bat jolasteko (8 jarduera partida bakoitzeko):',
+                   '🎨 Choose a color to play (8 activities per round):'),
   timedLabel:    L('⏱️ Activar barra de tiempo por pregunta (reto ágil)',
                    '⏱️ Aktibatu galdera bakoitzeko denbora-barra (erronka arina)',
                    '⏱️ Enable timer bar per question (speed challenge)'),
   backToHub:     L('⬅️ Volver a todos los módulos', '⬅️ Itzuli modulu guztietara', '⬅️ Back to all modules'),
-  lvlPills: {
-    bajo:  L('Bajo', 'Baxua', 'Low'),
-    medio: L('Medio', 'Ertaina', 'Medium'),
-    alto:  L('Alto', 'Altua', 'High')
-  },
-  lvlCards: {
-    bajo:  {
-      emoji: '🌱',
-      name: L('NIVEL BAJO', 'MAILA BAXUA', 'LOW LEVEL'),
-      sub:  L('INICIAL · APOYO VISUAL', 'HASIBERRIA · LAGUNTZA BISUALA', 'STARTER · VISUAL SUPPORT')
-    },
-    medio: {
-      emoji: '⭐',
-      name: L('NIVEL MEDIO', 'MAILA ERTAINA', 'MEDIUM LEVEL'),
-      sub:  L('INTERMEDIO · AFIANZAR', 'ERTAINA · FINKATZEA', 'PRACTICE · BUILD FLUENCY')
-    },
-    alto:  {
-      emoji: '🚀',
-      name: L('NIVEL ALTO', 'MAILA ALTUA', 'HIGH LEVEL'),
-      sub:  L('AVANZADO · RETO', 'AURRERATUA · ERRONKA', 'ADVANCED · CHALLENGE')
-    }
-  },
   badgeUnlocked: L('🏅 ¡Insignia desbloqueada!', '🏅 Domina desblokeatuta!', '🏅 Badge unlocked!')
 };
 
@@ -383,11 +363,18 @@ const AppNav = {
     $('hubHeroSub').innerHTML = tr(APP_TXT.heroSub);
     $('hubFilterLbl').textContent = tr(APP_TXT.filterLabel);
     $('fltAll').textContent = tr(APP_TXT.filterAll);
-    $('fltBajo').textContent = tr(APP_TXT.filterBajo);
-    $('fltMedio').textContent = tr(APP_TXT.filterMedio);
-    $('fltAlto').textContent = tr(APP_TXT.filterAlto);
+    ['bajo', 'medio', 'alto'].forEach(lk => {
+      const btnId = 'flt' + lk.charAt(0).toUpperCase() + lk.slice(1);
+      const fb = $(btnId);
+      if (fb) {
+        const spkName = tr(APP_TXT.colorSpeech[lk]);
+        fb.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span>`;
+        fb.title = spkName;
+        fb.setAttribute('aria-label', spkName);
+      }
+    });
 
-    document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+    document.querySelectorAll('#hubView .lvl-filter-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
     });
 
@@ -435,10 +422,13 @@ const AppNav = {
     ['bajo', 'medio', 'alto'].forEach(lk => {
       const st = Progress.getStars(`monthly_${mMeta.period}`, lk);
       const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+      const spkName = tr(APP_TXT.colorSpeech[lk]);
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
-      pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+      pill.title = spkName;
+      pill.setAttribute('aria-label', `${spkName} (${starsTxt})`);
+      pill.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span><span class="p-stars">${starsTxt}</span>`;
       pill.addEventListener('click', e => {
         e.stopPropagation();
         Practice.start('monthly', lk, false);
@@ -503,10 +493,13 @@ const AppNav = {
       ['bajo', 'medio', 'alto'].forEach(lk => {
         const st = Progress.getStars(mod.id, lk);
         const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+        const spkName = tr(APP_TXT.colorSpeech[lk]);
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
-        pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+        pill.title = spkName;
+        pill.setAttribute('aria-label', `${spkName} (${starsTxt})`);
+        pill.innerHTML = `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span><span class="p-stars">${starsTxt}</span>`;
         pill.addEventListener('click', e => {
           e.stopPropagation();
           Practice.start(mod.id, lk, false);
@@ -556,9 +549,9 @@ const AppNav = {
     $('lvlChoosePrompt').textContent = tr(APP_TXT.lvlChoose);
     if ($('lvlPatoStrip') && typeof PatoVentura !== 'undefined') {
       const pMsg = L(
-        '¡Cuac! Elige el nivel que mejor se adapte a ti hoy 🌱⭐🚀. ¡Yo voy contigo y guardaré cualquier fallo por si luego queremos repasarlo!',
-        'Kuak! Aukeratu gaur zuretzat egokiena den maila 🌱⭐🚀. Zurekin noa eta edozein huts gordeko dut gero berrikusi nahi badugu!',
-        'Quack! Pick the level that feels best today 🌱⭐🚀. I’ll come along and save any tricky ones in case we want to review them later!'
+        '¡Cuac! Elige el color que más te apetezca explorar hoy 🟢🔵🟣. ¡Yo voy contigo y guardaré cualquier fallo por si luego queremos repasarlo!',
+        'Kuak! Aukeratu gaur gehien gustatzen zaizun kolorea 🟢🔵🟣. Zurekin noa eta edozein huts gordeko dut gero berrikusi nahi badugu!',
+        'Quack! Pick whichever color you feel like exploring today 🟢🔵🟣. I’ll come along and save any tricky ones in case we want to review them later!'
       );
       $('lvlPatoStrip').innerHTML = `
         <div class="pato-mini-avatar" id="lvlPatoAv">${PatoVentura.renderSVG('happy')}</div>
@@ -580,20 +573,24 @@ const AppNav = {
     const grid = $('lvlCardsGrid');
     grid.innerHTML = '';
     ['bajo', 'medio', 'alto'].forEach(lk => {
-      const meta = APP_TXT.lvlCards[lk];
+      const spkName = tr(APP_TXT.colorSpeech[lk]);
       const st = Progress.getStars(progKey, lk);
       const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
 
       const card = document.createElement('div');
       card.className = `lp-card ${lk}`;
       card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `${spkName}: ${tr(levelDescs[lk])}`);
       card.tabIndex = 0;
 
       const topRow = document.createElement('div');
       topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;';
-      const badgeSpan = document.createElement('span');
-      badgeSpan.className = 'lp-badge';
-      badgeSpan.textContent = meta.emoji;
+      const spacerSpan = document.createElement('span');
+      spacerSpan.style.width = '36px';
+
+      const medSpan = document.createElement('span');
+      medSpan.className = `color-medallion ${lk}`;
+      medSpan.setAttribute('aria-hidden', 'true');
 
       const spk = document.createElement('button');
       spk.type = 'button';
@@ -602,15 +599,13 @@ const AppNav = {
       spk.title = tr(APP_TXT.speakCardAria);
       spk.addEventListener('click', e => {
         e.stopPropagation();
-        TTS.speak(`${tr(meta.name)}. ${tr(levelDescs[lk])}`, spk, card);
+        TTS.speak(`${spkName}. ${tr(levelDescs[lk])}`, spk, card);
       });
-      topRow.append(badgeSpan, spk);
+      topRow.append(spacerSpan, medSpan, spk);
 
       const bodyDiv = document.createElement('div');
-      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.32rem;';
+      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.42rem;width:100%;';
       bodyDiv.innerHTML = `
-        <span class="lp-name">${tr(meta.name)}</span>
-        <span class="lp-sub">${tr(meta.sub)}</span>
         <span class="lp-detail">${tr(levelDescs[lk])}</span>
         <span class="lp-stars">${starsStr}</span>
       `;
@@ -1113,9 +1108,9 @@ const AppNav = {
     ));
     $('mkSimTitle').textContent = tr(L('✨ Repasar UNOS PARECIDOS', '✨ Berrikusi ANTZEKOAK', '✨ Practice SIMILAR ONES'));
     $('mkSimDesc').textContent = tr(L(
-      'Pato Ventura crea retos nuevos del mismo tema, nivel y tipo, pero cambiando los números y dibujos.',
-      'Pato Venturak gai, maila eta mota bereko erronka berriak sortzen ditu, zenbakiak eta marrazkiak aldatuz.',
-      'Pato Ventura creates brand-new exercises of the same topic, level, and style with new numbers and pictures.'
+      'Pato Ventura crea retos nuevos del mismo tema, color y tipo, pero cambiando los números y dibujos.',
+      'Pato Venturak gai, kolore eta mota bereko erronka berriak sortzen ditu, zenbakiak eta marrazkiak aldatuz.',
+      'Pato Ventura creates brand-new exercises of the same topic, color, and style with new numbers and pictures.'
     ));
 
     const filtered = MistakeBank.getFiltered({
@@ -1170,19 +1165,26 @@ const AppNav = {
       stTabs.appendChild(b);
     });
 
-    // Pestañas de filtro por nivel
+    // Pestañas de filtro por color
     const lvTabs = $('mkLevelTabs');
     lvTabs.innerHTML = '';
     [
-      { id: 'all', lbl: APP_TXT.filterAll },
-      { id: 'bajo', lbl: APP_TXT.filterBajo },
-      { id: 'medio', lbl: APP_TXT.filterMedio },
-      { id: 'alto', lbl: APP_TXT.filterAlto }
+      { id: 'all', isAll: true },
+      { id: 'bajo', isAll: false },
+      { id: 'medio', isAll: false },
+      { id: 'alto', isAll: false }
     ].forEach(t => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 't-tab' + (this.mistakesLevelFilter === t.id ? ' active' : '');
-      b.textContent = tr(t.lbl);
+      b.className = 'lvl-filter-btn' + (t.isAll ? '' : ` ${t.id}`) + (this.mistakesLevelFilter === t.id ? ' active' : '');
+      if (t.isAll) {
+        b.textContent = tr(APP_TXT.filterAll);
+      } else {
+        const spkName = tr(APP_TXT.colorSpeech[t.id]);
+        b.innerHTML = `<span class="color-swatch-dot ${t.id}" aria-hidden="true"></span>`;
+        b.title = spkName;
+        b.setAttribute('aria-label', spkName);
+      }
       b.addEventListener('click', () => {
         sfx.click();
         this.mistakesLevelFilter = t.id;
@@ -1229,7 +1231,7 @@ const AppNav = {
             ? `🛰️ ${tr(L('Sala de Control', 'Kontrol Gela', 'Control Room'))}`
             : `👩‍🏫 ${tr(L('Adaptación', 'Egokitzapena', 'Custom'))}`;
 
-      const lvlLabel = tr(PR_UI.lvlNames[entry.level] || PR_UI.lvlNames.bajo);
+      const lvlBadgeHtml = PR_UI.renderColorBadge(entry.level);
       const skillLbl = tr(SKILL_NAMES[entry.skillTag] || LL(entry.skillTag));
       const statusTxt = entry.mastered
         ? tr(L('✅ ¡Superado!', '✅ Gaindituta!', '✅ Mastered!'))
@@ -1243,7 +1245,7 @@ const AppNav = {
       topDiv.innerHTML = `
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span class="pr-tag">${modTitle}</span>
-          <span class="pr-lvl-tag ${entry.level}">${lvlLabel}</span>
+          <span class="pr-lvl-tag ${entry.level}">${lvlBadgeHtml}</span>
           <span style="font-size:0.76rem;opacity:0.85;font-weight:700;">· ${skillLbl}</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.4rem;">
@@ -1326,8 +1328,8 @@ function initApp() {
     $('brandLogoBtn').addEventListener('click', () => { sfx.click(); AppNav.goHome(); });
   }
 
-  // Filtro rápido por nivel en el Hub
-  document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+  // Filtro rápido por color en el Hub
+  document.querySelectorAll('#hubView .lvl-filter-btn').forEach(b => {
     b.addEventListener('click', () => {
       sfx.click();
       AppNav.hubLevelFilter = b.dataset.filter;
