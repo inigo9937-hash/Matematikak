@@ -21,15 +21,22 @@ const jsCombined = jsFiles
   .map(f => `/* === ${f} === */\n` + fs.readFileSync(path.join(ROOT, f), 'utf8'))
   .join('\n\n');
 
+const FAVICON_SVG = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#58CC02"/><path d="M29 13 C25 5, 32 3, 34 9 C36 4, 43 6, 38 13 Z" fill="#FFB800"/><path d="M32 11 C46 11, 52 20, 51 34 C51 47, 44 55, 32 55 C20 55, 13 47, 13 34 C12 20, 18 11, 32 11 Z" fill="#FFD93D"/><path d="M14 44 Q32 52 50 44 L49 51 Q32 58 15 51 Z" fill="#2EC4B6"/><path d="M23 48 Q32 53 41 48 L32 58 Z" fill="#1FA397"/><ellipse cx="23.5" cy="28" rx="6.2" ry="7.2" fill="#FFF"/><ellipse cx="40.5" cy="28" rx="6.2" ry="7.2" fill="#FFF"/><ellipse cx="24.5" cy="28.5" rx="3.4" ry="4.2" fill="#1E293B"/><ellipse cx="39.5" cy="28.5" rx="3.4" ry="4.2" fill="#1E293B"/><circle cx="26" cy="26.5" r="1.4" fill="#FFF"/><circle cx="41" cy="26.5" r="1.4" fill="#FFF"/><path d="M21 36.5 C21 31.5, 43 31.5, 43 36.5 C43 41.5, 38 44, 32 44 C26 44, 21 41.5, 21 36.5 Z" fill="#FF922B"/><path d="M24 38 Q32 42 40 38" stroke="#D9480F" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`);
+
 const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#58CC02" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>Matematikak · ES · EU · EN · Aula Inclusiva y Sala de Control</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${FAVICON_SVG}" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<title>matematikak · Viaje de Números | Zenbaki Bidaia</title>
 <style>
 ${css}
 </style>
@@ -44,11 +51,18 @@ ${css}
   <!-- ================= BARRA SUPERIOR GLOBAL + VOZ + ACCESIBILIDAD + IDIOMAS ================= -->
   <header id="topBar">
     <div class="brand-group">
-      <button id="topAvatarBtn" class="avatar-chip" type="button" title="Avatar / Tienda">
-        <span id="topAvatarIcon">👩‍🚀</span>
+      <button id="brandLogoBtn" class="duo-brand" type="button" title="matematikak · Viaje de Números">
+        <span id="brandPatoMark" class="duo-brand-owl" aria-hidden="true"></span>
+        <span class="duo-brand-copy">
+          <span class="duo-wordmark">matematikak</span>
+          <span id="brandSubTxt" class="duo-brand-sub">Viaje de Números</span>
+        </span>
       </button>
-      <span id="brandLogoBtn" class="brand-logo" style="cursor:pointer;">🧮 MATEMATIKAK</span>
+      <a id="sisterAppLink" class="sister-app-pill" href="https://castillo-a44o.onrender.com/" rel="noopener" title="Abrir HitzBidaia · Viaje de Palabras">🦆 hitzbidaia · Palabras</a>
       <button id="btnGoHome" class="home-btn hidden" type="button">🏠 Menú</button>
+      <button id="topAvatarBtn" class="avatar-chip" type="button" title="Avatar / Tienda">
+        <span id="topAvatarIcon">🦆</span>
+      </button>
       <button id="btnOpenShop" class="star-pill" type="button" title="Tienda de Recompensas Simbólicas">
         <span>⭐ <span id="topCoinsCount">0</span></span>
         <span id="topShopLbl">Tienda</span>
@@ -56,7 +70,7 @@ ${css}
         <span style="opacity:0.88;">🏆 <span id="topStarsCount">0/90</span></span>
       </button>
       <button id="btnMistakesNav" class="mistakes-top-pill" type="button" title="Apartado de Errores con Pato Ventura (URL)">
-        <span>🐥</span>
+        <span>🦆</span>
         <span id="topMistakesLbl">Errores</span>
         <span id="topMistakesCount" class="mistakes-badge-num">0</span>
       </button>
@@ -66,6 +80,7 @@ ${css}
       <button id="btnAutoRead" class="ctrl-btn" type="button" aria-pressed="false" title="Leer en voz alta automáticamente cada pregunta (para personas que no saben leer)">🔊 Voz auto</button>
       <button id="btnCalmMode" class="ctrl-btn" type="button" aria-pressed="false" title="Modo Calma / Sin presión">🌿 Calma</button>
       <button id="btnEasyRead" class="ctrl-btn" type="button" aria-pressed="false" title="Lectura fácil y fondo crema">📖 Lectura fácil</button>
+      <button id="btnDarkMode" class="ctrl-btn" type="button" aria-pressed="false" title="Modo Noche / Día">🌙 Noche</button>
       <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Adaptaciones Personalizadas">👩‍🏫 Aula</button>
       <div class="lang-bar-group" role="group" aria-label="Idioma / Hizkuntza / Language">
         <button class="lang-btn active" data-lang="es" type="button">ES</button>
@@ -78,7 +93,7 @@ ${css}
   <!-- ================= VISTA 1: HUB PRINCIPAL ================= -->
   <main id="hubView" class="view">
     <section class="hub-hero">
-      <h1 id="hubHeroTitle">✨ MATEMATIKAK · AULA INCLUSIVA ✨</h1>
+      <h1 id="hubHeroTitle">🦆 matematikak · Viaje de Números</h1>
       <p id="hubHeroSub"></p>
     </section>
 
@@ -130,9 +145,9 @@ ${css}
           <button id="mcSpeakBtn" class="card-speak-btn" type="button" title="Escuchar Reto del Mes">🔊</button>
           <button id="mcOpenSimBtn" class="ctrl-btn" type="button" style="padding:0.2rem 0.55rem;font-size:0.75rem;" title="Ver Reloj Mensual / Simular otro mes">📅 Probar meses</button>
         </div>
-        <h2 id="mcTitle" style="font-size:clamp(1.15rem,2.4vw,1.55rem);color:var(--amber);margin-bottom:0.25rem;">🔭 Reto del Mes</h2>
+        <h2 id="mcTitle" style="font-size:clamp(1.15rem,2.4vw,1.55rem);color:#ffffff;margin-bottom:0.25rem;">🔭 Reto del Mes</h2>
         <p id="mcDesc" style="margin-bottom:0.35rem;"></p>
-        <div id="mcMedalInfo" style="font-size:var(--fs-xs);color:var(--cyan);"></div>
+        <div id="mcMedalInfo" style="font-size:var(--fs-xs);color:#ffe066;font-weight:700;"></div>
       </div>
       <div id="mcLvlsRow" class="monthly-lvls-row"></div>
     </div>
@@ -373,11 +388,11 @@ ${css}
           <button id="mkPatoAvatarBtn" class="pato-big-avatar" type="button" title="Pato Ventura"></button>
           <div class="pato-hub-speech">
             <div class="pato-name-row">
-              <span class="pato-name-badge">🐥 Pato Ventura</span>
-              <span id="mkHeroBadge" class="special-tag" style="margin-bottom:0;">📓 APARTADO DE ERRORES · GUARDADO EN LA URL</span>
+              <span class="pato-name-badge">🦆 Pato Ventura</span>
+              <span id="mkHeroBadge" class="special-tag" style="margin-bottom:0;background:var(--duo-yellow-tint);color:#7c5200;">📓 APARTADO DE ERRORES · GUARDADO EN LA URL</span>
               <button id="mkHeroSpeakBtn" class="card-speak-btn" type="button" title="Escuchar explicación">🔊</button>
             </div>
-            <h2 id="mkHeroTitle" style="font-size:clamp(1.2rem,2.5vw,1.65rem);color:var(--amber);">🐥 Cuaderno de Errores y Repaso con Pato Ventura</h2>
+            <h2 id="mkHeroTitle" style="font-size:clamp(1.2rem,2.5vw,1.65rem);color:var(--text-strong);">🦆 Cuaderno de Errores y Repaso con Pato Ventura</h2>
             <p id="mkHeroDesc" class="pato-hub-msg"></p>
           </div>
         </div>
@@ -386,7 +401,7 @@ ${css}
           <div class="mistake-mode-card exact">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
-                <strong id="mkExactTitle" style="color:var(--cyan);font-size:1.05rem;">🔁 Repasar LOS MISMOS</strong>
+                <strong id="mkExactTitle" style="color:var(--sky);font-size:1.05rem;">🔁 Repasar LOS MISMOS</strong>
                 <button id="mkExactSpeakBtn" class="card-speak-btn" type="button">🔊</button>
               </div>
               <p id="mkExactDesc" style="font-size:var(--fs-xs);opacity:0.92;margin-top:0.25rem;line-height:1.4;"></p>
@@ -397,7 +412,7 @@ ${css}
           <div class="mistake-mode-card similar">
             <div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
-                <strong id="mkSimTitle" style="color:#d8b4fe;font-size:1.05rem;">✨ Repasar UNOS PARECIDOS</strong>
+                <strong id="mkSimTitle" style="color:var(--violet);font-size:1.05rem;">✨ Repasar UNOS PARECIDOS</strong>
                 <button id="mkSimSpeakBtn" class="card-speak-btn" type="button">🔊</button>
               </div>
               <p id="mkSimDesc" style="font-size:var(--fs-xs);opacity:0.92;margin-top:0.25rem;line-height:1.4;"></p>

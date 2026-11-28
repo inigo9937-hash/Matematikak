@@ -6,8 +6,9 @@
    ========================================================================== */
 
 const PatoVentura = {
+  _uid: 0,
   name: L('Pato Ventura', 'Pato Ventura', 'Pato Ventura'),
-  roleTag: L('🐥 Tu compañero de aventura', '🐥 Zure abentura-laguna', '🐥 Your learning adventure buddy'),
+  roleTag: L('🦆 Viaje de Números · hitzbidaia', '🦆 Zenbaki Bidaia · hitzbidaia', '🦆 Number Journey · hitzbidaia'),
 
   /* Sonido suave y simpático de "Cuac" al tocar a Pato Ventura */
   quack() {
@@ -20,107 +21,174 @@ const PatoVentura = {
     tone(590, 0.11, 'triangle', 0.14, 0.11, 440);
   },
 
-  /* Ilustración SVG vectorial de Pato Ventura (pato amarillo expresivo con pañuelo explorador) */
+  /* Insignia compacta oficial de Pato Ventura (idéntica a HitzBidaia) */
+  renderMarkSVG(size = 34) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M29 14 C25 5, 32 3, 34 10 C36 4, 43 6, 38 14 Z" fill="#FFB800"/>
+      <path d="M32 12 C46 12, 52 21, 51 34 C51 47, 44 55, 32 55 C20 55, 13 47, 13 34 C12 21, 18 12, 32 12 Z" fill="#FFD93D"/>
+      <ellipse cx="26" cy="20" rx="8" ry="3.5" transform="rotate(-14 26 20)" fill="#FFF2A6" opacity="0.7"/>
+      <path d="M14 44 Q32 52 50 44 L49 51 Q32 58 15 51 Z" fill="#2EC4B6"/>
+      <path d="M23 48 Q32 53 41 48 L32 59 Z" fill="#1FA397"/>
+      <ellipse cx="23.5" cy="29" rx="6.2" ry="7.2" fill="#FFFFFF"/>
+      <ellipse cx="40.5" cy="29" rx="6.2" ry="7.2" fill="#FFFFFF"/>
+      <ellipse cx="24.5" cy="29.5" rx="3.4" ry="4.2" fill="#1E293B"/>
+      <ellipse cx="39.5" cy="29.5" rx="3.4" ry="4.2" fill="#1E293B"/>
+      <circle cx="26" cy="27.5" r="1.4" fill="#FFFFFF"/>
+      <circle cx="41" cy="27.5" r="1.4" fill="#FFFFFF"/>
+      <ellipse cx="16.5" cy="35.5" rx="3.2" ry="2" fill="#FF7B9C" opacity="0.5"/>
+      <ellipse cx="47.5" cy="35.5" rx="3.2" ry="2" fill="#FF7B9C" opacity="0.5"/>
+      <path d="M21 37 C21 32, 43 32, 43 37 C43 42, 38 44.5, 32 44.5 C26 44.5, 21 42, 21 37 Z" fill="#FF922B"/>
+      <path d="M24 38.5 Q32 42.5 40 38.5" stroke="#D9480F" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </svg>`;
+  },
+
+  /* Ilustración SVG vectorial oficial de Pato Ventura (unificada con HitzBidaia · Viaje de Palabras) */
   renderSVG(mood = 'wave', extraClass = '') {
+    const id = ++this._uid;
+    const bodyId = `pvb_${id}`;
+    const wingId = `pvw_${id}`;
+    const billId = `pvk_${id}`;
+    const scarfId = `pvs_${id}`;
     const isCalm = (typeof AccessConfig !== 'undefined') && (AccessConfig.calmMode || AccessConfig.easyRead);
     const animCls = isCalm ? 'pato-svg static' : 'pato-svg';
+    const celebrating = mood === 'celebrate' || mood === 'excited';
+    const openBill = celebrating;
+
+    const leftWing = celebrating
+      ? `<path d="M46 106 C19 92, 13 66, 29 58 C42 52, 53 74, 53 100 Z" fill="url(#${wingId})"/>`
+      : `<path d="M45 100 C22 109, 20 135, 37 143 C48 148, 56 134, 52 115 Z" fill="url(#${wingId})"/>`;
+
+    const rightWing = (celebrating || mood === 'wave')
+      ? `<path d="M134 106 C161 92, 167 66, 151 58 C138 52, 127 74, 127 100 Z" fill="url(#${wingId})"/>`
+      : (mood === 'detective' || mood === 'think')
+        ? `<path d="M134 114 C150 105, 148 86, 131 85 C120 85, 117 98, 124 110 Z" fill="url(#${wingId})"/>`
+        : `<path d="M135 100 C158 109, 160 135, 143 143 C132 148, 124 134, 128 115 Z" fill="url(#${wingId})"/>`;
+
+    const eyes = celebrating ? `
+      <g>
+        <path d="M55 64 Q69 47 83 64" stroke="#1E293B" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+        <path d="M97 64 Q111 47 125 64" stroke="#1E293B" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+        <path d="M58 46 Q69 40 79 45" stroke="#D99B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M101 45 Q111 40 122 46" stroke="#D99B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      </g>
+    ` : (mood === 'detective' || mood === 'think') ? `
+      <g>
+        <ellipse cx="69" cy="62" rx="14.5" ry="16" fill="#FFFFFF"/>
+        <ellipse cx="111" cy="62" rx="14.5" ry="16" fill="#FFFFFF"/>
+        <ellipse cx="74" cy="57" rx="7.8" ry="9" fill="#1E293B"/>
+        <ellipse cx="116" cy="57" rx="7.8" ry="9" fill="#1E293B"/>
+        <circle cx="77" cy="53.5" r="3" fill="#FFFFFF"/>
+        <circle cx="119" cy="53.5" r="3" fill="#FFFFFF"/>
+        <path d="M56 44 Q69 42 81 45" stroke="#C98A00" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <path d="M99 42 Q112 35 124 41" stroke="#C98A00" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      </g>
+    ` : `
+      <g>
+        <ellipse cx="69" cy="62" rx="14.5" ry="16.5" fill="#FFFFFF"/>
+        <ellipse cx="71" cy="63" rx="8.2" ry="9.8" fill="#1E293B"/>
+        <circle cx="74.5" cy="58.5" r="3.4" fill="#FFFFFF"/>
+        <circle cx="67.5" cy="68.5" r="1.6" fill="#FFFFFF"/>
+        <ellipse cx="111" cy="62" rx="14.5" ry="16.5" fill="#FFFFFF"/>
+        <ellipse cx="109" cy="63" rx="8.2" ry="9.8" fill="#1E293B"/>
+        <circle cx="112.5" cy="58.5" r="3.4" fill="#FFFFFF"/>
+        <circle cx="105.5" cy="68.5" r="1.6" fill="#FFFFFF"/>
+        <path d="M57 44 Q69 38 80 43" stroke="#D99B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M100 43 Q111 38 123 44" stroke="#D99B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      </g>
+    `;
+
+    const bill = openBill ? `
+      <g>
+        <path d="M71 83 Q90 103 109 83 Z" fill="#C92A2A"/>
+        <ellipse cx="90" cy="91.5" rx="9" ry="4.5" fill="#FF8787"/>
+        <path d="M70 83 Q90 104 110 83" stroke="#F76707" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M64 79 C64 68, 116 68, 116 79 C116 85.5, 103 88, 90 88 C77 88, 64 85.5, 64 79 Z" fill="url(#${billId})"/>
+        <ellipse cx="83" cy="74.5" rx="9" ry="2.6" fill="#FFD09B" opacity="0.55"/>
+        <circle cx="83" cy="76.5" r="1.6" fill="#C84B0A" opacity="0.65"/>
+        <circle cx="97" cy="76.5" r="1.6" fill="#C84B0A" opacity="0.65"/>
+      </g>
+    ` : `
+      <g>
+        <path d="M65 80 C65 69, 115 69, 115 80 C115 89.5, 103 94, 90 94 C77 94, 65 89.5, 65 80 Z" fill="url(#${billId})"/>
+        <ellipse cx="83" cy="75.5" rx="9.5" ry="2.6" fill="#FFD09B" opacity="0.55"/>
+        <circle cx="83.5" cy="77" r="1.6" fill="#C84B0A" opacity="0.6"/>
+        <circle cx="96.5" cy="77" r="1.6" fill="#C84B0A" opacity="0.6"/>
+        <path d="M72 83.5 Q90 92 108 83.5" stroke="#C84B0A" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+      </g>
+    `;
 
     const spaceHelmet = mood === 'space' ? `
-      <circle cx="60" cy="48" r="34" fill="rgba(186,230,253,0.18)" stroke="#7dd3fc" stroke-width="2.6"/>
-      <path d="M38 30 Q48 20 64 22" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
-    ` : '';
-
-    const sparkles = mood === 'celebrate' ? `
-      <polygon points="16,24 19,30 25,31 20,35 22,41 16,38 10,41 12,35 7,31 13,30" fill="#fde047" stroke="#f59e0b" stroke-width="1.2"/>
-      <polygon points="104,20 106.5,25 112,26 108,30 109,35 104,32.5 99,35 100,30 96,26 101.5,25" fill="#4ff0e0" stroke="#0284c7" stroke-width="1.1"/>
-      <circle cx="24" cy="14" r="3" fill="#f472b6"/>
-      <circle cx="96" cy="12" r="3" fill="#4ade80"/>
-    ` : '';
-
-    const encourageBadge = mood === 'encourage' ? `
-      <g transform="translate(88, 20)">
-        <circle cx="12" cy="12" r="12" fill="rgba(250,204,21,0.22)" stroke="#fde047" stroke-width="1.6"/>
-        <path d="M12 18 C12 18 5 13.5 5 9.2 C5 6.8 7 5.2 9.2 5.2 C10.7 5.2 11.6 6.1 12 7 C12.4 6.1 13.3 5.2 14.8 5.2 C17 5.2 19 6.8 19 9.2 C19 13.5 12 18 12 18Z" fill="#fb7185"/>
-      </g>
-    ` : '';
-
-    const detectiveProp = mood === 'detective' ? `
-      <g transform="translate(84, 54) rotate(-15)">
-        <circle cx="12" cy="12" r="9.5" fill="rgba(125,211,252,0.45)" stroke="#0284c7" stroke-width="3"/>
-        <line x1="19" y1="19" x2="27" y2="27" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
-      </g>
+      <circle cx="90" cy="64" r="52" fill="rgba(186,230,253,0.18)" stroke="#1CB0F6" stroke-width="4"/>
+      <path d="M56 36 Q74 20 100 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
     ` : '';
 
     const notebookProp = mood === 'notebook' ? `
-      <g transform="translate(80, 60) rotate(-8)">
-        <rect x="0" y="0" width="24" height="28" rx="3.5" fill="#fef08a" stroke="#ca8a04" stroke-width="2.2"/>
-        <rect x="0" y="0" width="5.5" height="28" rx="2" fill="#0284c7"/>
-        <line x1="9" y1="8" x2="20" y2="8" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
-        <line x1="9" y1="14" x2="20" y2="14" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
-        <path d="M10 21 L13 24 L20 17" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(124, 94) rotate(-8)">
+        <rect x="0" y="0" width="34" height="40" rx="5" fill="#FFF5D3" stroke="#E0A800" stroke-width="3"/>
+        <rect x="0" y="0" width="8" height="40" rx="3" fill="#1CB0F6"/>
+        <line x1="13" y1="12" x2="28" y2="12" stroke="#996C00" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="13" y1="20" x2="28" y2="20" stroke="#996C00" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M14 29 L18 33 L28 23" fill="none" stroke="#58CC02" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     ` : '';
 
-    let leftWing = `<ellipse cx="29" cy="77" rx="11" ry="17" transform="rotate(18 29 77)" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>`;
-    let rightWing = `<ellipse cx="91" cy="77" rx="11" ry="17" transform="rotate(-18 91 77)" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>`;
+    const encourageBadge = mood === 'encourage' ? `
+      <g transform="translate(132, 22)">
+        <circle cx="18" cy="18" r="17" fill="#FFDFE0" stroke="#FF4B4B" stroke-width="2.5"/>
+        <path d="M18 27 C18 27 8 20.5 8 14 C8 10.5 11 8.5 14 8.5 C16.2 8.5 17.4 9.8 18 11 C18.6 9.8 19.8 8.5 22 8.5 C25 8.5 28 10.5 28 14 C28 20.5 18 27 18 27Z" fill="#FF4B4B"/>
+      </g>
+    ` : '';
 
-    if (mood === 'wave') {
-      rightWing = `<ellipse cx="95" cy="63" rx="10.5" ry="17" transform="rotate(-48 95 63)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>`;
-    } else if (mood === 'celebrate') {
-      leftWing = `<ellipse cx="24" cy="58" rx="10.5" ry="17" transform="rotate(52 24 58)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>`;
-      rightWing = `<ellipse cx="96" cy="58" rx="10.5" ry="17" transform="rotate(-52 96 58)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>`;
-    } else if (mood === 'encourage') {
-      leftWing = `<ellipse cx="36" cy="77" rx="11" ry="16" transform="rotate(-24 36 77)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>`;
-    }
-
-    const eyes = mood === 'celebrate' ? `
-      <path d="M43 44 Q48 38 53 44" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M67 44 Q72 38 77 44" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-    ` : `
-      <circle cx="48" cy="44" r="4.6" fill="#0f172a"/>
-      <circle cx="46.4" cy="42.3" r="1.7" fill="#ffffff"/>
-      <circle cx="72" cy="44" r="4.6" fill="#0f172a"/>
-      <circle cx="70.4" cy="42.3" r="1.7" fill="#ffffff"/>
-      ${mood === 'encourage' ? `
-        <path d="M42 37 Q48 34 53 37" fill="none" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
-        <path d="M67 37 Q72 34 78 37" fill="none" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
-      ` : ''}
-    `;
-
-    const beak = mood === 'celebrate' ? `
-      <path d="M47 53 Q60 48 73 53 Q74 60 60 61 Q46 60 47 53 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2.2"/>
-      <path d="M51 58 Q60 67 69 58 Z" fill="#ea580c" stroke="#c2410c" stroke-width="2"/>
-    ` : `
-      <path d="M46 53 Q60 48 74 53 C76 58, 70 63, 60 63 C50 63, 44 58, 46 53 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2.2"/>
-      <path d="M50 56 Q60 60.5 70 56" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
-    `;
-
-    return `<svg class="${animCls} ${extraClass}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pato Ventura">
-      ${sparkles}
-      <!-- Patitas naranjas -->
-      <path d="M41 103 L33 112 L43 111 L48 113 L51 103 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M79 103 L69 103 L72 113 L77 111 L87 112 Z" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
-      <!-- Cuerpo amarillo de Pato Ventura -->
-      <ellipse cx="60" cy="80" rx="31" ry="26" fill="#fde047" stroke="#ca8a04" stroke-width="2.8"/>
-      <ellipse cx="60" cy="83" rx="20" ry="17" fill="#fef9c3"/>
-      ${leftWing}
-      ${rightWing}
-      <!-- Pañuelo celeste de explorador ("Ventura") -->
-      <path d="M37 63 Q60 73 83 63 L79 71 Q60 80 41 71 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round"/>
-      <polygon points="60,72 67,83 56,82" fill="#0ea5e9" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/>
-      <circle cx="60" cy="71" r="4.2" fill="#fde047" stroke="#b45309" stroke-width="1.6"/>
-      <!-- Penacho amarillo y cabeza -->
-      <path d="M55 20 Q52 9 58 13 Q61 6 64 14 Q70 10 66 20 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.2" stroke-linejoin="round"/>
-      <circle cx="60" cy="45" r="25" fill="#fde047" stroke="#ca8a04" stroke-width="2.8"/>
-      <!-- Mejillas sonrosadas -->
-      <ellipse cx="40" cy="51" rx="5.2" ry="3.4" fill="#fb7185" opacity="0.42"/>
-      <ellipse cx="80" cy="51" rx="5.2" ry="3.4" fill="#fb7185" opacity="0.42"/>
-      ${eyes}
-      ${beak}
-      ${spaceHelmet}
-      ${encourageBadge}
-      ${detectiveProp}
-      ${notebookProp}
+    return `<svg class="${animCls} ${extraClass}" viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pato Ventura">
+      <defs>
+        <linearGradient id="${bodyId}" x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stop-color="#FFE45E"/>
+          <stop offset="55%" stop-color="#FFD230"/>
+          <stop offset="100%" stop-color="#FFB800"/>
+        </linearGradient>
+        <linearGradient id="${wingId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFD43B"/>
+          <stop offset="100%" stop-color="#F5A600"/>
+        </linearGradient>
+        <linearGradient id="${billId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFA94D"/>
+          <stop offset="100%" stop-color="#F76707"/>
+        </linearGradient>
+        <linearGradient id="${scarfId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38D9C0"/>
+          <stop offset="100%" stop-color="#1CA89C"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="90" cy="176" rx="44" ry="8" fill="#2C3A57" opacity="0.12"/>
+      <g>
+        <path d="M55 164 Q50 175 63 175 Q69 172 75 175 Q83 174 79 164 L75 151 L63 151 Z" fill="#FF922B"/>
+        <path d="M56 171 Q67 176 79 171" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M101 164 Q97 174 105 175 Q111 172 117 175 Q130 175 125 164 L117 151 L105 151 Z" fill="#FF922B"/>
+        <path d="M101 171 Q113 176 124 171" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M132 126 Q160 116 155 98 Q143 106 135 104 Q146 93 139 87 Q127 98 122 114 Z" fill="#F5B200"/>
+        ${leftWing}
+        ${rightWing}
+        <path d="M83 28 C75 11, 88 4, 93 19 C98 5, 113 10, 103 27 C110 19, 118 25, 107 32 Z" fill="#FFC517"/>
+        <path d="M90 24 C121 24, 137 44, 135 72 C134 89, 145 107, 143 129 C141 153, 119 164, 90 164 C61 164, 39 153, 37 129 C35 107, 46 89, 45 72 C43 44, 59 24, 90 24 Z" fill="url(#${bodyId})"/>
+        <ellipse cx="73" cy="39" rx="22" ry="8.5" transform="rotate(-14 73 39)" fill="#FFF4B5" opacity="0.7"/>
+        <ellipse cx="90" cy="135" rx="34" ry="23" fill="#FFF7CE" opacity="0.92"/>
+        <g>
+          <path d="M133 102 Q151 107 156 121 Q143 122 131 110 Z" fill="#2EC4B6"/>
+          <path d="M133 106 Q146 116 144 127 Q135 123 129 112 Z" fill="#1FA397"/>
+          <path d="M46 97 Q90 113 134 97 L137 107 Q90 124 43 107 Z" fill="url(#${scarfId})"/>
+          <path d="M62 106 Q90 118 118 106 L90 135 Z" fill="#25B5A8"/>
+          <path d="M65 107 L90 132 L115 107" stroke="#188C82" stroke-width="2" stroke-linejoin="round" fill="none" opacity="0.55"/>
+          <circle cx="133" cy="104" r="6.5" fill="#1BA397"/>
+          <path d="M90 111.5 L92 116 L96.8 116.7 L93.3 120 L94.2 124.7 L90 122.4 L85.8 124.7 L86.7 120 L83.2 116.7 L88 116 Z" fill="#FFE066"/>
+        </g>
+        ${eyes}
+        <ellipse cx="50" cy="78" rx="8.5" ry="5" fill="#FF7B9C" opacity="${celebrating ? 0.62 : 0.45}"/>
+        <ellipse cx="130" cy="78" rx="8.5" ry="5" fill="#FF7B9C" opacity="${celebrating ? 0.62 : 0.45}"/>
+        ${bill}
+        ${spaceHelmet}
+        ${notebookProp}
+        ${encourageBadge}
+      </g>
     </svg>`;
   },
 
