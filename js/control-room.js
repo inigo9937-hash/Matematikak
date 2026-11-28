@@ -537,6 +537,7 @@ const ControlRoom = (() => {
     $('chSabotage').textContent = tr(CR_UI.sabotage);
     $('chRewardTag').textContent = tr(REWARDS[S.curModule.reward].desc);
     $('chQuestion').textContent = tr(S.current.text);
+    if ($('crTtsBtn')) $('crTtsBtn').textContent = tr(L('🗣️ Leer reto', '🗣️ Irakurri erronka'));
     $('chVisual').innerHTML = S.current.visual ? tr(S.current.visual) : '';
     document.querySelectorAll('#chOptions .opt').forEach(b => {
       b.textContent = tr(S.current.options[+b.dataset.index]);
@@ -550,7 +551,10 @@ const ControlRoom = (() => {
     if (!f) return;
     fb.className = f.kind;
     fb.id = 'chFeedback';
-    if (f.kind === 'good') {
+    if (f.kind === 'retry') {
+      fb.innerHTML = tr(L('🌱 Intento de entrenamiento: ¡esa opción no repara el sistema! Prueba otra.',
+                          '🌱 Entrenamendu-saiakera: aukera horrek ez du sistema konpontzen! Saiatu beste batekin.'));
+    } else if (f.kind === 'good') {
       let html = fill(CR_UI.fbRepaired, { p: f.pts });
       if (f.mults.length) html += `<small>${f.mults.map(k => tr(CR_UI['mult' + k])).join(' · ')}</small>`;
       if (f.enteredOC) html += `<small>${tr(CR_UI.fbOCEnter)}</small>`;
@@ -571,8 +575,8 @@ const ControlRoom = (() => {
     $('hEnergy').textContent = S.energy;
     $('hHull').textContent = '💙'.repeat(S.hull) + '🖤'.repeat(3 - S.hull);
     $('hFixed').textContent = `${S.modules.filter(m => m.fixed).length}/6`;
-    document.body.classList.toggle('alarm', S.hull === 1 && S.phase !== 'end');
-    const oc = S.streak >= 3;
+    document.body.classList.toggle('alarm', !AccessConfig.calmMode && S.hull === 1 && S.phase !== 'end');
+    const oc = !AccessConfig.calmMode && S.streak >= 3;
     document.body.classList.toggle('overcharge', oc);
     $('overchargeBadge').classList.toggle('hidden', !oc);
   }
@@ -639,6 +643,7 @@ const ControlRoom = (() => {
 
   function tick() {
     if (!S.active) { clearInterval(S.timer); return; }
+    if (AccessConfig.calmMode) return;
     if (S.frozen > 0) {
       S.frozen -= 0.1;
       if (S.frozen <= 0) $('challengeBox').classList.remove('frozen');
@@ -666,6 +671,15 @@ const ControlRoom = (() => {
 
   function answer(btn, i) {
     if (S.phase !== 'challenge') return;
+    TTS.stop();
+    if (i !== S.current.answerIndex && AccessConfig.calmMode) {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      sfx.softRetry();
+      S.lastFb = { kind: 'retry' };
+      renderFeedback();
+      return;
+    }
     clearInterval(S.timer);
     S.phase = 'resolve';
     lockOptions();
@@ -675,11 +689,19 @@ const ControlRoom = (() => {
 
   function onCorrect(btn) {
     btn.classList.add('correct');
+    Telemetry.recordAttempt({
+      skillTag: 'sala_control',
+      okFirstTry: true,
+      okEventually: true,
+      hintsUsed: S.hintShown ? 1 : 0,
+      durationMs: Math.max(1000, Math.round((S.timeMax - S.timeLeft) * 1000))
+    });
     S.streak++; S.best = Math.max(S.best, S.streak);
-    const enteredOC = S.streak === 3;
+    if (S.streak >= 5) Rewards.unlockBadge('streak_5');
+    const enteredOC = !AccessConfig.calmMode && S.streak === 3;
     let pts = 10 + 2 * Math.min(S.streak, 5);
     const mults = [];
-    if (S.streak >= 3) { pts *= 2; mults.push('OC'); }
+    if (!AccessConfig.calmMode && S.streak >= 3) { pts *= 2; mults.push('OC'); }
     if (S.curModule.reward === 'x2') { pts *= 2; mults.push('Mod'); }
     if (S.doubleArmed) { pts *= 2; mults.push('Bet'); }
     S.score += pts;
@@ -697,6 +719,13 @@ const ControlRoom = (() => {
   function onWrong(btn, givenLabel) {
     if (btn) btn.classList.add('wrong');
     revealCorrect();
+    Telemetry.recordAttempt({
+      skillTag: 'sala_control',
+      okFirstTry: false,
+      okEventually: false,
+      hintsUsed: S.hintShown ? 1 : 0,
+      durationMs: Math.max(1000, Math.round((S.timeMax - S.timeLeft) * 1000))
+    });
     S.streak = 0; S.hull--;
     let betLost = null;
     if (S.doubleArmed) { betLost = Math.min(15, S.score); S.score -= betLost; }
@@ -755,6 +784,7 @@ const ControlRoom = (() => {
       bonus = S.hull * 25;
       S.score += bonus;
       Progress.setStars('sala_control', RANKS[S.rank].lvlKey, Math.max(1, S.hull));
+      Rewards.unlockBadge('pitagoras_hero');
       AppNav.refreshTopStars();
     }
     S.endState = { victory, fixed, bonus, hull: S.hull };
@@ -819,6 +849,14 @@ const ControlRoom = (() => {
     });
     $('crBackHubStart').addEventListener('click', () => AppNav.goHome());
     $('crBackHubEnd').addEventListener('click', () => AppNav.goHome());
+    if ($('crTtsBtn')) {
+      $('crTtsBtn').addEventListener('click', () => {
+        if (S.current) TTS.speak(tr(S.current.text), $('crTtsBtn'));
+      });
+    }
+    if ($('crReportBtn')) {
+      $('crReportBtn').addEventListener('click', () => AppNav.openReportModal());
+    }
 
     $('scannerBtn').addEventListener('click', () => {
       if (S.phase !== 'challenge') return;
