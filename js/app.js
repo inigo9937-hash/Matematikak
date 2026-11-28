@@ -193,8 +193,8 @@ const APP_TXT = {
   heroSub:       L('Elige cualquier juego por su <b>color (🟢 · 🔵 · 🟣)</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
                    'Aukeratu edozein joko bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
                    'Pick any game by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
-  filterLabel:   L('🎨 Color:', '🎨 Kolorea:', '🎨 Color:'),
-  filterAll:     L('🌈 Todos', '🌈 Denak', '🌈 All'),
+  filterLabel:   L('🎨', '🎨', '🎨'),
+  filterAll:     L('🌈', '🌈', '🌈'),
   colorSpeech: {
     bajo:  L('Color verde', 'Kolore berdea', 'Green'),
     medio: L('Color azul', 'Kolore urdina', 'Blue'),
@@ -584,13 +584,7 @@ const AppNav = {
       card.tabIndex = 0;
 
       const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;';
-      const spacerSpan = document.createElement('span');
-      spacerSpan.style.width = '36px';
-
-      const medSpan = document.createElement('span');
-      medSpan.className = `color-medallion ${lk}`;
-      medSpan.setAttribute('aria-hidden', 'true');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;width:100%;';
 
       const spk = document.createElement('button');
       spk.type = 'button';
@@ -601,14 +595,19 @@ const AppNav = {
         e.stopPropagation();
         TTS.speak(`${spkName}. ${tr(levelDescs[lk])}`, spk, card);
       });
-      topRow.append(spacerSpan, medSpan, spk);
+      topRow.appendChild(spk);
+
+      const medSpan = document.createElement('span');
+      medSpan.className = `color-medallion ${lk}`;
+      medSpan.setAttribute('aria-hidden', 'true');
 
       const bodyDiv = document.createElement('div');
-      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.42rem;width:100%;';
-      bodyDiv.innerHTML = `
-        <span class="lp-detail">${tr(levelDescs[lk])}</span>
-        <span class="lp-stars">${starsStr}</span>
-      `;
+      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.55rem;width:100%;padding:0.2rem 0 0.35rem;';
+      bodyDiv.appendChild(medSpan);
+      const starsEl = document.createElement('span');
+      starsEl.className = 'lp-stars';
+      starsEl.textContent = starsStr;
+      bodyDiv.appendChild(starsEl);
 
       const launch = () => {
         const timed = !AccessConfig.calmMode && $('lvlTimedCheck').checked;
@@ -797,7 +796,7 @@ const AppNav = {
                                          '👩‍🏫 Teacher Space · Progress & Monthly Clock'));
     $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'));
     $('tTabMonthly').textContent = tr(L('📅 Reloj Mensual', '📅 Hileko Erlojua', '📅 Monthly Clock'));
-    $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)', '🔐 Custom level (PIN)'));
+    $('tTabCustom').textContent = tr(L('🔐 Adaptación (PIN)', '🔐 Egokitzapena (PIN)', '🔐 Custom plan (PIN)'));
 
     $('tTabReport').classList.toggle('active', this.teacherTab === 'report');
     $('tTabMonthly').classList.toggle('active', this.teacherTab === 'monthly');
@@ -1017,7 +1016,7 @@ const AppNav = {
         <textarea id="custLinesTa" class="teacher-textarea" rows="6"></textarea>
         <label style="display:flex;align-items:center;gap:0.5rem;font-weight:800;font-size:0.9rem;cursor:pointer;">
           <input type="checkbox" id="custEnableChk" ${CustomLevels.active ? 'checked' : ''} style="width:1.15rem;height:1.15rem;accent-color:var(--cyan);" />
-          <span>${tr(L('Mostrar este nivel destacado en el Menú Principal', 'Erakutsi maila hau nabarmenduta Menu Nagusian', 'Pin this custom plan on the Main Menu'))}</span>
+          <span>${tr(L('Mostrar esta adaptación destacada en el Menú Principal', 'Erakutsi egokitzapen hau nabarmenduta Menu Nagusian', 'Pin this custom plan on the Main Menu'))}</span>
         </label>
       </div>
       <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.8rem;">
@@ -1044,7 +1043,7 @@ const AppNav = {
     });
 
     const saveForm = () => {
-      CustomLevels.title = $('custTitleInp').value.trim() || tr(L('Nivel personalizado', 'Maila pertsonalizatua', 'Custom plan'));
+      CustomLevels.title = $('custTitleInp').value.trim() || tr(L('Adaptación personalizada', 'Egokitzapen pertsonalizatua', 'Custom plan'));
       CustomLevels.rawLines = $('custLinesTa').value.trim();
       CustomLevels.active = $('custEnableChk').checked;
       CustomLevels.save();

@@ -26,6 +26,9 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>Matematikak · ES · EU · EN · Aula Inclusiva y Sala de Control</title>
 <style>
 ${css}
@@ -63,7 +66,7 @@ ${css}
       <button id="btnAutoRead" class="ctrl-btn" type="button" aria-pressed="false" title="Leer en voz alta automáticamente cada pregunta (para personas que no saben leer)">🔊 Voz auto</button>
       <button id="btnCalmMode" class="ctrl-btn" type="button" aria-pressed="false" title="Modo Calma / Sin presión">🌿 Calma</button>
       <button id="btnEasyRead" class="ctrl-btn" type="button" aria-pressed="false" title="Lectura fácil y fondo crema">📖 Lectura fácil</button>
-      <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Niveles Personalizados">👩‍🏫 Aula</button>
+      <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Adaptaciones Personalizadas">👩‍🏫 Aula</button>
       <div class="lang-bar-group" role="group" aria-label="Idioma / Hizkuntza / Language">
         <button class="lang-btn active" data-lang="es" type="button">ES</button>
         <button class="lang-btn" data-lang="eu" type="button">EU</button>
@@ -102,8 +105,8 @@ ${css}
     </section>
 
     <div class="level-filter-bar" role="group" aria-label="Filtro por color">
-      <span id="hubFilterLbl" class="filter-label">🎨 Color:</span>
-      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈 Todos</button>
+      <span id="hubFilterLbl" class="filter-label">🎨</span>
+      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈</button>
       <button id="fltBajo" class="lvl-filter-btn bajo" data-filter="bajo" type="button" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></button>
       <button id="fltMedio" class="lvl-filter-btn medio" data-filter="medio" type="button" aria-label="Color azul"><span class="color-swatch-dot medio" aria-hidden="true"></span></button>
       <button id="fltAlto" class="lvl-filter-btn alto" data-filter="alto" type="button" aria-label="Color morado"><span class="color-swatch-dot alto" aria-hidden="true"></span></button>
@@ -448,7 +451,7 @@ ${css}
   </div>
 </div>
 
-<!-- ================= MODAL DOCENTE / SEGUIMIENTO Y NIVEL PERSONALIZADO ================= -->
+<!-- ================= MODAL DOCENTE / SEGUIMIENTO Y ADAPTACIONES ================= -->
 <div id="teacherModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-header">
@@ -458,7 +461,7 @@ ${css}
     <div class="teacher-tabs">
       <button id="tTabReport" class="t-tab active" type="button">📊 Informe de sesión</button>
       <button id="tTabMonthly" class="t-tab" type="button">📅 Reloj Mensual</button>
-      <button id="tTabCustom" class="t-tab" type="button">🔐 Nivel personalizado</button>
+      <button id="tTabCustom" class="t-tab" type="button">🔐 Adaptación (PIN)</button>
     </div>
     <div id="teacherBody"></div>
   </div>

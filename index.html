@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>Matematikak · ES · EU · EN · Aula Inclusiva y Sala de Control</title>
 <style>
 /* ==========================================================================
@@ -914,55 +917,91 @@ body.easy-read .b10-col { background: #ffffff !important; }
   padding: 0.4rem 0.65rem;
   border-radius: 999px;
 }
-.filter-label { font-size: var(--fs-xs); font-weight: 800; padding: 0 0.35rem; }
+.filter-label { font-size: 1.15rem; font-weight: 800; padding: 0 0.25rem; }
 .lvl-filter-btn {
   cursor: pointer;
-  border: 2.5px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
+  border: 2.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--text-main);
   font-weight: 800;
-  font-size: var(--fs-xs);
-  padding: 0.34rem 0.78rem;
+  font-size: 1.05rem;
+  min-width: 2.35rem;
+  height: 2.35rem;
+  padding: 0 0.55rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   transition: all 0.15s;
 }
-.lvl-filter-btn[data-filter="bajo"] { border-color: #22c55e; background: rgba(34, 197, 94, 0.18); }
-.lvl-filter-btn[data-filter="medio"] { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.18); }
-.lvl-filter-btn[data-filter="alto"] { border-color: #a855f7; background: rgba(168, 85, 247, 0.18); }
-.lvl-filter-btn.active[data-filter="all"] { background: #4ff0e0; color: #052028; border-color: #4ff0e0; }
-.lvl-filter-btn.active[data-filter="bajo"] { background: #22c55e; color: #052612; box-shadow: 0 0 12px rgba(34, 197, 94, 0.55); transform: scale(1.07); }
-.lvl-filter-btn.active[data-filter="medio"] { background: #0ea5e9; color: #042033; box-shadow: 0 0 12px rgba(14, 165, 233, 0.55); transform: scale(1.07); }
-.lvl-filter-btn.active[data-filter="alto"] { background: #a855f7; color: #ffffff; box-shadow: 0 0 12px rgba(168, 85, 247, 0.55); transform: scale(1.07); }
+.lvl-filter-btn.bajo,
+.lvl-filter-btn[data-filter="bajo"] {
+  width: 2.35rem; padding: 0; border-radius: 50%;
+  border-color: #86efac;
+  background: radial-gradient(circle at 32% 30%, #86efac, #22c55e 60%, #15803d);
+}
+.lvl-filter-btn.medio,
+.lvl-filter-btn[data-filter="medio"] {
+  width: 2.35rem; padding: 0; border-radius: 50%;
+  border-color: #7dd3fc;
+  background: radial-gradient(circle at 32% 30%, #7dd3fc, #0ea5e9 60%, #0369a1);
+}
+.lvl-filter-btn.alto,
+.lvl-filter-btn[data-filter="alto"] {
+  width: 2.35rem; padding: 0; border-radius: 50%;
+  border-color: #e9d5ff;
+  background: radial-gradient(circle at 32% 30%, #e9d5ff, #a855f7 60%, #6b21a8);
+}
+.lvl-filter-btn.active[data-filter="all"],
+.lvl-filter-btn.active:not(.bajo):not(.medio):not(.alto) {
+  background: #4ff0e0; color: #052028; border-color: #ffffff;
+  box-shadow: 0 0 12px rgba(79, 240, 224, 0.6);
+}
+.lvl-filter-btn.active.bajo,
+.lvl-filter-btn.active[data-filter="bajo"] {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px #22c55e, 0 0 16px rgba(34, 197, 94, 0.85);
+  transform: scale(1.14);
+}
+.lvl-filter-btn.active.medio,
+.lvl-filter-btn.active[data-filter="medio"] {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px #0ea5e9, 0 0 16px rgba(14, 165, 233, 0.85);
+  transform: scale(1.14);
+}
+.lvl-filter-btn.active.alto,
+.lvl-filter-btn.active[data-filter="alto"] {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px #a855f7, 0 0 16px rgba(168, 85, 247, 0.85);
+  transform: scale(1.14);
+}
 
 /* Distintivos inclusivos solo por color (Verde · Azul · Morado) */
 .color-swatch-dot {
   display: inline-block;
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.88);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
   flex-shrink: 0;
   vertical-align: middle;
 }
-.color-swatch-dot.bajo { background: linear-gradient(135deg, #4ade80, #16a34a); box-shadow: 0 0 8px rgba(74, 222, 128, 0.55); }
-.color-swatch-dot.medio { background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
-.color-swatch-dot.alto { background: linear-gradient(135deg, #c084fc, #7e22ce); box-shadow: 0 0 8px rgba(192, 132, 252, 0.55); }
+.color-swatch-dot.bajo { background: radial-gradient(circle at 32% 30%, #bbf7d0, #22c55e 60%, #15803d); box-shadow: 0 0 8px rgba(74, 222, 128, 0.6); }
+.color-swatch-dot.medio { background: radial-gradient(circle at 32% 30%, #bae6fd, #0ea5e9 60%, #0369a1); box-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+.color-swatch-dot.alto { background: radial-gradient(circle at 32% 30%, #f3e8ff, #a855f7 60%, #6b21a8); box-shadow: 0 0 8px rgba(192, 132, 252, 0.6); }
 
 .color-medallion {
   display: inline-block;
-  width: 3rem;
-  height: 3rem;
+  width: 4.3rem;
+  height: 4.3rem;
   border-radius: 50%;
-  border: 3.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  border: 4px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
 }
-.color-medallion.bajo { background: radial-gradient(circle at 32% 30%, #86efac, #22c55e 58%, #15803d); }
-.color-medallion.medio { background: radial-gradient(circle at 32% 30%, #7dd3fc, #0ea5e9 58%, #0369a1); }
-.color-medallion.alto { background: radial-gradient(circle at 32% 30%, #e9d5ff, #a855f7 58%, #6b21a8); }
+.color-medallion.bajo { background: radial-gradient(circle at 32% 30%, #bbf7d0, #22c55e 55%, #15803d); box-shadow: 0 0 22px rgba(34, 197, 94, 0.55); }
+.color-medallion.medio { background: radial-gradient(circle at 32% 30%, #bae6fd, #0ea5e9 55%, #0369a1); box-shadow: 0 0 22px rgba(14, 165, 233, 0.55); }
+.color-medallion.alto { background: radial-gradient(circle at 32% 30%, #f3e8ff, #a855f7 55%, #6b21a8); box-shadow: 0 0 22px rgba(168, 85, 247, 0.55); }
 
 .hub-section-title {
   width: min(100%, 72rem);
@@ -1056,37 +1095,38 @@ body.easy-read .b10-col { background: #ffffff !important; }
 
 .lvl-pill {
   cursor: pointer;
-  border-radius: 0.72rem;
-  padding: 0.4rem 0.22rem;
-  border: 2px solid;
-  background: rgba(8, 13, 34, 0.65);
+  border-radius: 0.8rem;
+  padding: 0.5rem 0.25rem;
+  border: 2.5px solid rgba(255, 255, 255, 0.72);
   color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.12rem;
+  justify-content: center;
+  gap: 0.2rem;
   font-weight: 800;
-  font-size: 0.75rem;
-  transition: transform 0.12s;
+  font-size: 0.78rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.14s, box-shadow 0.14s;
 }
-.lvl-pill:hover { transform: scale(1.06); }
+.lvl-pill:hover { transform: translateY(-2px) scale(1.06); }
 .lvl-pill.bajo {
-  border-color: #22c55e;
-  background: linear-gradient(180deg, rgba(34, 197, 94, 0.28), rgba(21, 128, 61, 0.2));
+  border-color: #bbf7d0;
+  background: linear-gradient(180deg, #22c55e, #15803d);
 }
 .lvl-pill.medio {
-  border-color: #0ea5e9;
-  background: linear-gradient(180deg, rgba(14, 165, 233, 0.28), rgba(3, 105, 161, 0.2));
+  border-color: #bae6fd;
+  background: linear-gradient(180deg, #0ea5e9, #0369a1);
 }
 .lvl-pill.alto {
-  border-color: #a855f7;
-  background: linear-gradient(180deg, rgba(168, 85, 247, 0.28), rgba(107, 33, 168, 0.2));
+  border-color: #e9d5ff;
+  background: linear-gradient(180deg, #a855f7, #6b21a8);
 }
-body.easy-read .lvl-pill.bajo { background: #dcfce7 !important; color: #14532d !important; border-color: #16a34a !important; }
-body.easy-read .lvl-pill.medio { background: #e0f2fe !important; color: #0c4a6e !important; border-color: #0284c7 !important; }
-body.easy-read .lvl-pill.alto { background: #f3e8ff !important; color: #581c87 !important; border-color: #9333ea !important; }
-.lvl-pill .p-stars { font-size: 0.72rem; color: var(--amber); }
-.lvl-pill.dimmed { opacity: 0.28; }
+body.easy-read .lvl-pill.bajo { background: linear-gradient(180deg, #22c55e, #15803d) !important; color: #ffffff !important; border-color: #14532d !important; }
+body.easy-read .lvl-pill.medio { background: linear-gradient(180deg, #0ea5e9, #0369a1) !important; color: #ffffff !important; border-color: #0c4a6e !important; }
+body.easy-read .lvl-pill.alto { background: linear-gradient(180deg, #a855f7, #6b21a8) !important; color: #ffffff !important; border-color: #581c87 !important; }
+.lvl-pill .p-stars { font-size: 0.78rem; color: #fef08a; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65); }
+.lvl-pill.dimmed { opacity: 0.22; filter: grayscale(0.35); }
 
 .special-banner {
   width: min(100%, 72rem);
@@ -2574,7 +2614,7 @@ body.easy-read .url-preview-code {
       <button id="btnAutoRead" class="ctrl-btn" type="button" aria-pressed="false" title="Leer en voz alta automáticamente cada pregunta (para personas que no saben leer)">🔊 Voz auto</button>
       <button id="btnCalmMode" class="ctrl-btn" type="button" aria-pressed="false" title="Modo Calma / Sin presión">🌿 Calma</button>
       <button id="btnEasyRead" class="ctrl-btn" type="button" aria-pressed="false" title="Lectura fácil y fondo crema">📖 Lectura fácil</button>
-      <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Niveles Personalizados">👩‍🏫 Aula</button>
+      <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Adaptaciones Personalizadas">👩‍🏫 Aula</button>
       <div class="lang-bar-group" role="group" aria-label="Idioma / Hizkuntza / Language">
         <button class="lang-btn active" data-lang="es" type="button">ES</button>
         <button class="lang-btn" data-lang="eu" type="button">EU</button>
@@ -2613,8 +2653,8 @@ body.easy-read .url-preview-code {
     </section>
 
     <div class="level-filter-bar" role="group" aria-label="Filtro por color">
-      <span id="hubFilterLbl" class="filter-label">🎨 Color:</span>
-      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈 Todos</button>
+      <span id="hubFilterLbl" class="filter-label">🎨</span>
+      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">🌈</button>
       <button id="fltBajo" class="lvl-filter-btn bajo" data-filter="bajo" type="button" aria-label="Color verde"><span class="color-swatch-dot bajo" aria-hidden="true"></span></button>
       <button id="fltMedio" class="lvl-filter-btn medio" data-filter="medio" type="button" aria-label="Color azul"><span class="color-swatch-dot medio" aria-hidden="true"></span></button>
       <button id="fltAlto" class="lvl-filter-btn alto" data-filter="alto" type="button" aria-label="Color morado"><span class="color-swatch-dot alto" aria-hidden="true"></span></button>
@@ -2959,7 +2999,7 @@ body.easy-read .url-preview-code {
   </div>
 </div>
 
-<!-- ================= MODAL DOCENTE / SEGUIMIENTO Y NIVEL PERSONALIZADO ================= -->
+<!-- ================= MODAL DOCENTE / SEGUIMIENTO Y ADAPTACIONES ================= -->
 <div id="teacherModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-header">
@@ -2969,7 +3009,7 @@ body.easy-read .url-preview-code {
     <div class="teacher-tabs">
       <button id="tTabReport" class="t-tab active" type="button">📊 Informe de sesión</button>
       <button id="tTabMonthly" class="t-tab" type="button">📅 Reloj Mensual</button>
-      <button id="tTabCustom" class="t-tab" type="button">🔐 Nivel personalizado</button>
+      <button id="tTabCustom" class="t-tab" type="button">🔐 Adaptación (PIN)</button>
     </div>
     <div id="teacherBody"></div>
   </div>
@@ -11579,7 +11619,7 @@ const ControlRoom = (() => {
                     '…eta beste {n} akats. Ekin hurrengo misioan!',
                     '…and {n} more mistake(s). You’ll get them next mission!'),
     replay:       L('🔁 Volver a jugar', '🔁 Berriro jolastu', '🔁 Play again'),
-    changeRank:   L('🎚️ Cambiar de rango', '🎚️ Maila aldatu', '🎚️ Change rank'),
+    changeRank:   L('🎨 Cambiar color', '🎨 Aldatu kolorea', '🎨 Change color'),
     reportBtn:    L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'),
     backHub:      L('🏠 Volver al Menú Principal', '🏠 Itzuli Menu Nagusira', '🏠 Back to Main Menu')
   };
@@ -11587,33 +11627,27 @@ const ControlRoom = (() => {
   const RANKS = {
     cadete: {
       lvlKey: 'bajo',
-      label: L('🟢 CADETE 🎓', '🟢 KADETEA 🎓', '🟢 CADET 🎓'),
-      time: 45, scanner: true, emoji: '🎓',
-      name: L('CADETE', 'KADETEA', 'CADET'),
-      sub: L('CALIBRACIÓN', 'KALIBRAZIOA', 'CALIBRATION'),
-      desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye <b>Escáner Visual</b> ilimitado 🔍',
-              'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. <b>Eskaner Bisuala</b> mugagabea 🔍',
-              'Order of operations, visual fraction bars, and mental math. Includes unlimited <b>Visual Scanner</b> 🔍')
+      speechColor: L('Color verde', 'Kolore berdea', 'Green'),
+      time: 45, scanner: true,
+      desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye Escáner Visual ilimitado.',
+              'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. Eskaner Bisuala mugagabea.',
+              'Order of operations, visual fraction bars, and mental math. Includes unlimited Visual Scanner.')
     },
     ingeniero: {
       lvlKey: 'medio',
-      label: L('🔵 INGENIERO 🛠️', '🔵 INGENIARIA 🛠️', '🔵 ENGINEER 🛠️'),
-      time: 35, scanner: false, emoji: '🛠️',
-      name: L('INGENIERO', 'INGENIARIA', 'ENGINEER'),
-      sub: L('OPTIMIZACIÓN', 'OPTIMIZAZIOA', 'OPTIMIZATION'),
-      desc: L('Porcentajes aplicados, decimales, fracción‑decimal‑%, áreas… y <b>retos de estimación</b> contrarreloj 📏',
-              'Ehuneko aplikatuak, hamartarrak, zatiki‑hamartar‑%, azalerak… eta <b>estimazio-erronkak</b> erlojuaren kontra 📏',
-              'Applied percentages, decimals, fraction‑decimal‑%, area… and timed <b>estimation challenges</b> 📏')
+      speechColor: L('Color azul', 'Kolore urdina', 'Blue'),
+      time: 35, scanner: false,
+      desc: L('Porcentajes aplicados, decimales, áreas y retos de estimación.',
+              'Ehuneko aplikatuak, hamartarrak, azalerak eta estimazio-erronkak.',
+              'Applied percentages, decimals, area, and estimation challenges.')
     },
     comandante: {
       lvlKey: 'alto',
-      label: L('🟣 COMANDANTE 🚨', '🟣 KOMANDANTEA 🚨', '🟣 COMMANDER 🚨'),
-      time: 35, scanner: false, emoji: '🚨',
-      name: L('COMANDANTE', 'KOMANDANTEA', 'COMMANDER'),
-      sub: L('MISIÓN ESTELAR', 'IZAR-MISIOA', 'STAR MISSION'),
-      desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y <b>Modo Sabotaje</b> 🤖',
-              'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta <b>Sabotaje Modua</b> 🤖',
-              'Balance equations, proportionality, volume, extra-info traps, and <b>Sabotage Mode</b> 🤖')
+      speechColor: L('Color morado', 'Kolore morea', 'Purple'),
+      time: 35, scanner: false,
+      desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y Modo Sabotaje.',
+              'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta Sabotaje Modua.',
+              'Balance equations, proportionality, volume, extra-info traps, and Sabotage Mode.')
     }
   };
 
@@ -12137,8 +12171,33 @@ const ControlRoom = (() => {
     $('stPowers').innerHTML = tr(CR_UI.powersInfo);
     document.querySelectorAll('.rank-btn').forEach(b => {
       const r = RANKS[b.dataset.rank];
-      b.innerHTML = `<span class="color-medallion ${r.lvlKey}"></span><span class="name">${r.emoji} ${tr(r.name)}</span>
-        <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
+      const st = Progress.getStars('sala_control', r.lvlKey);
+      const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+      const spkName = tr(r.speechColor);
+      b.setAttribute('aria-label', `${spkName}: ${tr(r.desc)}`);
+      b.innerHTML = '';
+
+      const topRow = document.createElement('span');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;width:100%;';
+      const spkBtn = document.createElement('span');
+      spkBtn.className = 'card-speak-btn';
+      spkBtn.setAttribute('role', 'button');
+      spkBtn.textContent = '🔊';
+      spkBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        TTS.speak(`${spkName}. ${tr(r.desc)}`, spkBtn, b);
+      });
+      topRow.appendChild(spkBtn);
+
+      const med = document.createElement('span');
+      med.className = `color-medallion ${r.lvlKey}`;
+      med.setAttribute('aria-hidden', 'true');
+
+      const starsSpan = document.createElement('span');
+      starsSpan.style.cssText = 'font-size:1.15rem;margin-top:0.35rem;';
+      starsSpan.textContent = starsStr;
+
+      b.append(topRow, med, starsSpan);
     });
     if ($('crPatoLobby') && typeof PatoVentura !== 'undefined') {
       const msg = L(
@@ -12185,7 +12244,8 @@ const ControlRoom = (() => {
   }
 
   function renderMissionMsg() {
-    $('missionMsg').innerHTML = fill(CR_UI.missionMsg, { r: tr(RANKS[S.rank].label) });
+    const lk = RANKS[S.rank].lvlKey;
+    $('missionMsg').innerHTML = fill(CR_UI.missionMsg, { r: `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span>` });
   }
 
   function renderModules() {
@@ -12861,8 +12921,8 @@ const APP_TXT = {
   heroSub:       L('Elige cualquier juego por su <b>color (🟢 · 🔵 · 🟣)</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
                    'Aukeratu edozein joko bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
                    'Pick any game by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
-  filterLabel:   L('🎨 Color:', '🎨 Kolorea:', '🎨 Color:'),
-  filterAll:     L('🌈 Todos', '🌈 Denak', '🌈 All'),
+  filterLabel:   L('🎨', '🎨', '🎨'),
+  filterAll:     L('🌈', '🌈', '🌈'),
   colorSpeech: {
     bajo:  L('Color verde', 'Kolore berdea', 'Green'),
     medio: L('Color azul', 'Kolore urdina', 'Blue'),
@@ -13252,13 +13312,7 @@ const AppNav = {
       card.tabIndex = 0;
 
       const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;';
-      const spacerSpan = document.createElement('span');
-      spacerSpan.style.width = '36px';
-
-      const medSpan = document.createElement('span');
-      medSpan.className = `color-medallion ${lk}`;
-      medSpan.setAttribute('aria-hidden', 'true');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;width:100%;';
 
       const spk = document.createElement('button');
       spk.type = 'button';
@@ -13269,14 +13323,19 @@ const AppNav = {
         e.stopPropagation();
         TTS.speak(`${spkName}. ${tr(levelDescs[lk])}`, spk, card);
       });
-      topRow.append(spacerSpan, medSpan, spk);
+      topRow.appendChild(spk);
+
+      const medSpan = document.createElement('span');
+      medSpan.className = `color-medallion ${lk}`;
+      medSpan.setAttribute('aria-hidden', 'true');
 
       const bodyDiv = document.createElement('div');
-      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.42rem;width:100%;';
-      bodyDiv.innerHTML = `
-        <span class="lp-detail">${tr(levelDescs[lk])}</span>
-        <span class="lp-stars">${starsStr}</span>
-      `;
+      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.55rem;width:100%;padding:0.2rem 0 0.35rem;';
+      bodyDiv.appendChild(medSpan);
+      const starsEl = document.createElement('span');
+      starsEl.className = 'lp-stars';
+      starsEl.textContent = starsStr;
+      bodyDiv.appendChild(starsEl);
 
       const launch = () => {
         const timed = !AccessConfig.calmMode && $('lvlTimedCheck').checked;
@@ -13465,7 +13524,7 @@ const AppNav = {
                                          '👩‍🏫 Teacher Space · Progress & Monthly Clock'));
     $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'));
     $('tTabMonthly').textContent = tr(L('📅 Reloj Mensual', '📅 Hileko Erlojua', '📅 Monthly Clock'));
-    $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)', '🔐 Custom level (PIN)'));
+    $('tTabCustom').textContent = tr(L('🔐 Adaptación (PIN)', '🔐 Egokitzapena (PIN)', '🔐 Custom plan (PIN)'));
 
     $('tTabReport').classList.toggle('active', this.teacherTab === 'report');
     $('tTabMonthly').classList.toggle('active', this.teacherTab === 'monthly');
@@ -13685,7 +13744,7 @@ const AppNav = {
         <textarea id="custLinesTa" class="teacher-textarea" rows="6"></textarea>
         <label style="display:flex;align-items:center;gap:0.5rem;font-weight:800;font-size:0.9rem;cursor:pointer;">
           <input type="checkbox" id="custEnableChk" ${CustomLevels.active ? 'checked' : ''} style="width:1.15rem;height:1.15rem;accent-color:var(--cyan);" />
-          <span>${tr(L('Mostrar este nivel destacado en el Menú Principal', 'Erakutsi maila hau nabarmenduta Menu Nagusian', 'Pin this custom plan on the Main Menu'))}</span>
+          <span>${tr(L('Mostrar esta adaptación destacada en el Menú Principal', 'Erakutsi egokitzapen hau nabarmenduta Menu Nagusian', 'Pin this custom plan on the Main Menu'))}</span>
         </label>
       </div>
       <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.8rem;">
@@ -13712,7 +13771,7 @@ const AppNav = {
     });
 
     const saveForm = () => {
-      CustomLevels.title = $('custTitleInp').value.trim() || tr(L('Nivel personalizado', 'Maila pertsonalizatua', 'Custom plan'));
+      CustomLevels.title = $('custTitleInp').value.trim() || tr(L('Adaptación personalizada', 'Egokitzapen pertsonalizatua', 'Custom plan'));
       CustomLevels.rawLines = $('custLinesTa').value.trim();
       CustomLevels.active = $('custEnableChk').checked;
       CustomLevels.save();

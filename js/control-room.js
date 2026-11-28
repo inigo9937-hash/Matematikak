@@ -82,7 +82,7 @@ const ControlRoom = (() => {
                     '…eta beste {n} akats. Ekin hurrengo misioan!',
                     '…and {n} more mistake(s). You’ll get them next mission!'),
     replay:       L('🔁 Volver a jugar', '🔁 Berriro jolastu', '🔁 Play again'),
-    changeRank:   L('🎚️ Cambiar de rango', '🎚️ Maila aldatu', '🎚️ Change rank'),
+    changeRank:   L('🎨 Cambiar color', '🎨 Aldatu kolorea', '🎨 Change color'),
     reportBtn:    L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'),
     backHub:      L('🏠 Volver al Menú Principal', '🏠 Itzuli Menu Nagusira', '🏠 Back to Main Menu')
   };
@@ -90,33 +90,27 @@ const ControlRoom = (() => {
   const RANKS = {
     cadete: {
       lvlKey: 'bajo',
-      label: L('🟢 CADETE 🎓', '🟢 KADETEA 🎓', '🟢 CADET 🎓'),
-      time: 45, scanner: true, emoji: '🎓',
-      name: L('CADETE', 'KADETEA', 'CADET'),
-      sub: L('CALIBRACIÓN', 'KALIBRAZIOA', 'CALIBRATION'),
-      desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye <b>Escáner Visual</b> ilimitado 🔍',
-              'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. <b>Eskaner Bisuala</b> mugagabea 🔍',
-              'Order of operations, visual fraction bars, and mental math. Includes unlimited <b>Visual Scanner</b> 🔍')
+      speechColor: L('Color verde', 'Kolore berdea', 'Green'),
+      time: 45, scanner: true,
+      desc: L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye Escáner Visual ilimitado.',
+              'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. Eskaner Bisuala mugagabea.',
+              'Order of operations, visual fraction bars, and mental math. Includes unlimited Visual Scanner.')
     },
     ingeniero: {
       lvlKey: 'medio',
-      label: L('🔵 INGENIERO 🛠️', '🔵 INGENIARIA 🛠️', '🔵 ENGINEER 🛠️'),
-      time: 35, scanner: false, emoji: '🛠️',
-      name: L('INGENIERO', 'INGENIARIA', 'ENGINEER'),
-      sub: L('OPTIMIZACIÓN', 'OPTIMIZAZIOA', 'OPTIMIZATION'),
-      desc: L('Porcentajes aplicados, decimales, fracción‑decimal‑%, áreas… y <b>retos de estimación</b> contrarreloj 📏',
-              'Ehuneko aplikatuak, hamartarrak, zatiki‑hamartar‑%, azalerak… eta <b>estimazio-erronkak</b> erlojuaren kontra 📏',
-              'Applied percentages, decimals, fraction‑decimal‑%, area… and timed <b>estimation challenges</b> 📏')
+      speechColor: L('Color azul', 'Kolore urdina', 'Blue'),
+      time: 35, scanner: false,
+      desc: L('Porcentajes aplicados, decimales, áreas y retos de estimación.',
+              'Ehuneko aplikatuak, hamartarrak, azalerak eta estimazio-erronkak.',
+              'Applied percentages, decimals, area, and estimation challenges.')
     },
     comandante: {
       lvlKey: 'alto',
-      label: L('🟣 COMANDANTE 🚨', '🟣 KOMANDANTEA 🚨', '🟣 COMMANDER 🚨'),
-      time: 35, scanner: false, emoji: '🚨',
-      name: L('COMANDANTE', 'KOMANDANTEA', 'COMMANDER'),
-      sub: L('MISIÓN ESTELAR', 'IZAR-MISIOA', 'STAR MISSION'),
-      desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y <b>Modo Sabotaje</b> 🤖',
-              'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta <b>Sabotaje Modua</b> 🤖',
-              'Balance equations, proportionality, volume, extra-info traps, and <b>Sabotage Mode</b> 🤖')
+      speechColor: L('Color morado', 'Kolore morea', 'Purple'),
+      time: 35, scanner: false,
+      desc: L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y Modo Sabotaje.',
+              'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta Sabotaje Modua.',
+              'Balance equations, proportionality, volume, extra-info traps, and Sabotage Mode.')
     }
   };
 
@@ -640,8 +634,33 @@ const ControlRoom = (() => {
     $('stPowers').innerHTML = tr(CR_UI.powersInfo);
     document.querySelectorAll('.rank-btn').forEach(b => {
       const r = RANKS[b.dataset.rank];
-      b.innerHTML = `<span class="color-medallion ${r.lvlKey}"></span><span class="name">${r.emoji} ${tr(r.name)}</span>
-        <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
+      const st = Progress.getStars('sala_control', r.lvlKey);
+      const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+      const spkName = tr(r.speechColor);
+      b.setAttribute('aria-label', `${spkName}: ${tr(r.desc)}`);
+      b.innerHTML = '';
+
+      const topRow = document.createElement('span');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;width:100%;';
+      const spkBtn = document.createElement('span');
+      spkBtn.className = 'card-speak-btn';
+      spkBtn.setAttribute('role', 'button');
+      spkBtn.textContent = '🔊';
+      spkBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        TTS.speak(`${spkName}. ${tr(r.desc)}`, spkBtn, b);
+      });
+      topRow.appendChild(spkBtn);
+
+      const med = document.createElement('span');
+      med.className = `color-medallion ${r.lvlKey}`;
+      med.setAttribute('aria-hidden', 'true');
+
+      const starsSpan = document.createElement('span');
+      starsSpan.style.cssText = 'font-size:1.15rem;margin-top:0.35rem;';
+      starsSpan.textContent = starsStr;
+
+      b.append(topRow, med, starsSpan);
     });
     if ($('crPatoLobby') && typeof PatoVentura !== 'undefined') {
       const msg = L(
@@ -688,7 +707,8 @@ const ControlRoom = (() => {
   }
 
   function renderMissionMsg() {
-    $('missionMsg').innerHTML = fill(CR_UI.missionMsg, { r: tr(RANKS[S.rank].label) });
+    const lk = RANKS[S.rank].lvlKey;
+    $('missionMsg').innerHTML = fill(CR_UI.missionMsg, { r: `<span class="color-swatch-dot ${lk}" aria-hidden="true"></span>` });
   }
 
   function renderModules() {
