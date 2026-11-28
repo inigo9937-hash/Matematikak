@@ -643,6 +643,25 @@ const ControlRoom = (() => {
       b.innerHTML = `<span class="emoji">${r.emoji}</span><span class="name">${tr(r.name)}</span>
         <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
     });
+    if ($('crPatoLobby') && typeof PatoVentura !== 'undefined') {
+      const msg = L(
+        '¡Cuac espacial! Soy Pato Ventura con mi casco de copiloto 🐥🛰️. Si algún sistema nos hace fallar, ¡lo guardaré en el Apartado de Errores para entrenarlo después!',
+        'Kuak espaziala! Pato Ventura naiz kopilotu-kaskoarekin 🐥🛰️. Sistemaren batean huts egiten badugu, Akatsen Atalean gordeko dut gero entrenatzeko!',
+        'Space quack! I’m Co-Pilot Pato Ventura in my helmet 🐥🛰️. If any system trips us up, I’ll save it in your Mistake Section to practice later!'
+      );
+      $('crPatoLobby').innerHTML = `
+        <div class="pato-mini-avatar" id="crPatoSvgBtn">${PatoVentura.renderSVG('space')}</div>
+        <div class="pato-mini-text">${tr(msg)}</div>
+        <button type="button" class="card-speak-btn" id="crPatoSpeakBtn" title="🔊">🔊</button>
+      `;
+      const spk = () => {
+        PatoVentura.quack();
+        Rewards.unlockBadge('ventura_friend');
+        TTS.speak(tr(msg), $('crPatoSpeakBtn'), $('crPatoLobby'));
+      };
+      $('crPatoSvgBtn').addEventListener('click', spk);
+      $('crPatoSpeakBtn').addEventListener('click', spk);
+    }
     $('crBackHubStart').textContent = tr(CR_UI.backHub);
     $('crBackHubEnd').textContent = tr(CR_UI.backHub);
     if ($('crReportBtn')) $('crReportBtn').textContent = tr(CR_UI.reportBtn);
@@ -788,7 +807,26 @@ const ControlRoom = (() => {
     S.lastGen = idx;
     guard = 0;
     do { q = pool[idx](); } while (guard++ < 15 && new Set(q.options.map(o => o.es)).size < 3);
+    q.kind = 'choice';
+    q.skillTag = 'sala_control';
+    q._genIdx = idx;
     return q;
+  }
+
+  function generateSimilarQuestion(lvlKey, genIdx, avoidTextEs = '') {
+    const rankKey = lvlKey === 'alto' ? 'comandante' : lvlKey === 'medio' ? 'ingeniero' : 'cadete';
+    const pool = GEN[rankKey] || GEN.cadete;
+    const idx = (typeof genIdx === 'number' && pool[genIdx]) ? genIdx : rand(0, pool.length - 1);
+    let best = null;
+    for (let tries = 0; tries < 14; tries++) {
+      const cand = pool[idx]();
+      cand.kind = 'choice';
+      cand.skillTag = 'sala_control';
+      cand._genIdx = idx;
+      best = cand;
+      if (cand.text.es !== avoidTextEs && new Set(cand.options.map(o => o.es)).size >= 3) break;
+    }
+    return best;
   }
 
   function openChallenge(mod) {
@@ -955,6 +993,18 @@ const ControlRoom = (() => {
       },
       given: givenLabel, correct: correctLabel, explain: S.current.explain
     });
+    if (typeof MistakeBank !== 'undefined') {
+      MistakeBank.recordMistake({
+        modId: 'sala_control',
+        level: RANKS[S.rank].lvlKey,
+        question: S.current,
+        givenLabel,
+        correctLabel
+      });
+      if (typeof AppNav !== 'undefined' && typeof AppNav.refreshTopStars === 'function') {
+        AppNav.refreshTopStars();
+      }
+    }
     S.lastFb = { kind: 'bad', correct: correctLabel, betLost, explain: S.current.explain };
     renderFeedback();
     updateHUD();
@@ -1114,5 +1164,5 @@ const ControlRoom = (() => {
     onLangChange(applyLang);
   }
 
-  return { openLobby, cleanup, initEvents, applyLang };
+  return { openLobby, cleanup, initEvents, applyLang, generateSimilarQuestion };
 })();

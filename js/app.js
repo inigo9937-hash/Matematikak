@@ -278,22 +278,37 @@ const AppNav = {
   currentView: 'hubView',
   selectedModId: null,
   hubLevelFilter: 'all',
+  mistakesStatusFilter: 'all',
+  mistakesLevelFilter: 'all',
   shopTab: 'avatars',
   teacherTab: 'report',
   teacherUnlocked: false,
 
   showView(viewId) {
     const target = viewId === 'crWrapper' ? 'controlRoomView' : viewId;
-    ['hubView', 'levelSelectView', 'practiceView', 'controlRoomView'].forEach(id => {
+    ['hubView', 'levelSelectView', 'practiceView', 'controlRoomView', 'mistakesView'].forEach(id => {
       const el = $(id);
       if (el) el.classList.toggle('hidden', id !== target);
     });
     this.currentView = target;
     $('btnGoHome').classList.toggle('hidden', target === 'hubView');
+    if (typeof MistakeBank !== 'undefined') {
+      MistakeBank.syncURL({ view: target });
+    }
     const activeView = $(target);
     if (activeView && typeof activeView.scrollTo === 'function') {
       activeView.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  },
+
+  openMistakesView() {
+    TTS.stop();
+    Practice.stopTimers();
+    Practice.phase = 'idle';
+    ControlRoom.cleanup();
+    sfx.click();
+    this.showView('mistakesView');
+    this.renderMistakesView();
   },
 
   goHome() {
@@ -326,6 +341,13 @@ const AppNav = {
     $('topAvatarIcon').textContent = Rewards.getAvatarIcon();
     $('topCoinsCount').textContent = Rewards.coins;
     $('topShopLbl').textContent = tr(APP_TXT.shopBtn);
+    if ($('btnMistakesNav') && typeof MistakeBank !== 'undefined') {
+      const pend = MistakeBank.getPendingCount();
+      const tot = MistakeBank.items.length;
+      $('topMistakesLbl').textContent = tr(L('Errores', 'Akatsak', 'Mistakes'));
+      $('topMistakesCount').textContent = String(pend > 0 ? pend : tot);
+      $('btnMistakesNav').classList.toggle('has-pending', pend > 0);
+    }
   },
 
   refreshAccessBar() {
@@ -368,6 +390,25 @@ const AppNav = {
     document.querySelectorAll('.lvl-filter-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
     });
+
+    // Renderizar Tarjeta de Pato Ventura (mascota amarilla) + Acceso al Apartado de Errores
+    if ($('patoHubCard') && typeof PatoVentura !== 'undefined') {
+      const greet = PatoVentura.getHubGreeting();
+      const pending = MistakeBank.getPendingCount();
+      const totalSaved = MistakeBank.items.length;
+      $('patoHubAvatarBtn').innerHTML = PatoVentura.renderSVG(greet.mood);
+      $('patoHubName').textContent = `🐥 ${tr(PatoVentura.name)}`;
+      $('patoHubRole').textContent = tr(PatoVentura.roleTag);
+      $('patoHubMsg').textContent = tr(greet.text);
+      $('patoOpenMistakesBtn').textContent = pending > 0
+        ? tr(L(`📓 Apartado de Errores (${pending} por repasar)`, `📓 Akatsen Atala (${pending} berrikusteko)`, `📓 Mistake Section (${pending} to review)`))
+        : tr(L(`📓 Apartado de Errores (${totalSaved})`, `📓 Akatsen Atala (${totalSaved})`, `📓 Mistake Section (${totalSaved})`));
+
+      $('patoQuickExactBtn').textContent = tr(L('🔁 Los mismos', '🔁 Berdinak', '🔁 Exact same'));
+      $('patoQuickSimBtn').textContent = tr(L('✨ Parecidos', '✨ Antzekoak', '✨ Similar ones'));
+      $('patoQuickExactBtn').disabled = totalSaved === 0;
+      $('patoQuickSimBtn').disabled = totalSaved === 0;
+    }
 
     $('hubSecMonthly').textContent = tr(APP_TXT.secMonthly);
     $('hubSecCurriculum').textContent = tr(APP_TXT.secCurriculum);
@@ -513,6 +554,25 @@ const AppNav = {
     $('lvlModTitle').textContent = tr(modTitle);
     $('lvlModDesc').textContent = tr(modDesc);
     $('lvlChoosePrompt').textContent = tr(APP_TXT.lvlChoose);
+    if ($('lvlPatoStrip') && typeof PatoVentura !== 'undefined') {
+      const pMsg = L(
+        '¡Cuac! Elige el nivel que mejor se adapte a ti hoy 🌱⭐🚀. ¡Yo voy contigo y guardaré cualquier fallo por si luego queremos repasarlo!',
+        'Kuak! Aukeratu gaur zuretzat egokiena den maila 🌱⭐🚀. Zurekin noa eta edozein huts gordeko dut gero berrikusi nahi badugu!',
+        'Quack! Pick the level that feels best today 🌱⭐🚀. I’ll come along and save any tricky ones in case we want to review them later!'
+      );
+      $('lvlPatoStrip').innerHTML = `
+        <div class="pato-mini-avatar" id="lvlPatoAv">${PatoVentura.renderSVG('happy')}</div>
+        <div class="pato-mini-text">${tr(pMsg)}</div>
+        <button type="button" class="card-speak-btn" id="lvlPatoSpk" title="🔊">🔊</button>
+      `;
+      const spkLvl = () => {
+        PatoVentura.quack();
+        Rewards.unlockBadge('ventura_friend');
+        TTS.speak(tr(pMsg), $('lvlPatoSpk'), $('lvlPatoStrip'));
+      };
+      $('lvlPatoAv').addEventListener('click', spkLvl);
+      $('lvlPatoSpk').addEventListener('click', spkLvl);
+    }
     $('lvlTimedText').textContent = tr(APP_TXT.timedLabel);
     $('lvlBackHubBtn').textContent = tr(APP_TXT.backToHub);
     $('lvlTimedRow').classList.toggle('hidden', AccessConfig.calmMode);
@@ -1008,6 +1068,240 @@ const AppNav = {
       this.closeTeacherModal();
       Practice.start('custom', 'custom', false);
     });
+  },
+
+  /* ================= APARTADO DE ERRORES Y REPASO CON PATO VENTURA + URL ================= */
+  renderMistakesView() {
+    this.refreshTopStars();
+    this.refreshAccessBar();
+    if (!$('mistakesView') || typeof MistakeBank === 'undefined') return;
+
+    const pending = MistakeBank.getPendingCount();
+    const mastered = MistakeBank.getMasteredCount();
+    const total = MistakeBank.items.length;
+
+    $('mkPatoAvatarBtn').innerHTML = PatoVentura.renderSVG(pending > 0 ? 'notebook' : 'celebrate');
+    $('mkHeroBadge').textContent = tr(L(
+      '📓 APARTADO DE ERRORES · GUARDADO EN LA URL',
+      '📓 AKATSEN ATALA · URLAN GORDETA',
+      '📓 MISTAKE SECTION · SAVED IN THE URL'
+    ));
+    $('mkHeroTitle').textContent = tr(L(
+      '🐥 Cuaderno de Errores y Repaso con Pato Ventura',
+      '🐥 Akatsen eta Berrikuspenaren Koadernoa Pato Venturarekin',
+      '🐥 Mistake & Review Notebook with Pato Ventura'
+    ));
+
+    const heroMsg = total === 0
+      ? L(
+          '¡Cuac! Todavía no hay ningún error registrado. Cuando juegues en cualquier módulo y falles una pregunta, la guardaré aquí y en la URL para que puedas repasar el mismo ejercicio o practicar unos parecidos.',
+          'Kuak! Oraindik ez dago akatsik erregistratuta. Edozein modulutan huts egitean, hemen eta URLan gordeko dut ariketa bera edo antzekoak berrikusteko.',
+          'Quack! No mistakes recorded yet. Whenever you miss a question in any game, I’ll save it here and in the URL so you can review the exact same exercise or practice similar ones!'
+        )
+      : L(
+          `¡Cuac! Tienes ${pending} ${pending === 1 ? 'reto pendiente' : 'retos pendientes'} y ${mastered} ${mastered === 1 ? 'superado' : 'superados'}. Elige si quieres volver a intentar exactamente los mismos o practicar unos parecidos con números nuevos.`,
+          `Kuak! ${pending} erronka dituzu berrikusteko eta ${mastered} gaindituta. Aukeratu ariketa berberak errepikatu nahi dituzun edo zenbaki berriekin antzekoak praktikatu!`,
+          `Quack! You have ${pending} ${pending === 1 ? 'challenge' : 'challenges'} pending and ${mastered} mastered. Choose whether to retry the exact same ones or practice similar ones with fresh numbers!`
+        );
+    $('mkHeroDesc').textContent = tr(heroMsg);
+
+    $('mkExactTitle').textContent = tr(L('🔁 Repasar LOS MISMOS', '🔁 Berrikusi BERDINAK', '🔁 Review THE EXACT SAME'));
+    $('mkExactDesc').textContent = tr(L(
+      'Vuelve a jugar exactamente las preguntas registradas para entender dónde estuvo el fallo y superarlas.',
+      'Jokatu berriro erregistratutako galdera berberak akatsa ulertu eta gainditzeko.',
+      'Replay the exact saved questions so you can understand what happened and master them.'
+    ));
+    $('mkSimTitle').textContent = tr(L('✨ Repasar UNOS PARECIDOS', '✨ Berrikusi ANTZEKOAK', '✨ Practice SIMILAR ONES'));
+    $('mkSimDesc').textContent = tr(L(
+      'Pato Ventura crea retos nuevos del mismo tema, nivel y tipo, pero cambiando los números y dibujos.',
+      'Pato Venturak gai, maila eta mota bereko erronka berriak sortzen ditu, zenbakiak eta marrazkiak aldatuz.',
+      'Pato Ventura creates brand-new exercises of the same topic, level, and style with new numbers and pictures.'
+    ));
+
+    const filtered = MistakeBank.getFiltered({
+      status: this.mistakesStatusFilter,
+      level: this.mistakesLevelFilter
+    });
+    const playableSet = filtered.length ? filtered : MistakeBank.items;
+
+    $('btnRevPlayExact').textContent = tr(L(
+      `🔁 Repasar los mismos (${playableSet.length})`,
+      `🔁 Berrikusi berdinak (${playableSet.length})`,
+      `🔁 Review exact same (${playableSet.length})`
+    ));
+    $('btnRevPlaySimilar').textContent = tr(L(
+      `✨ Practicar parecidos (${playableSet.length ? Math.max(4, playableSet.length) : 0})`,
+      `✨ Praktikatu antzekoak (${playableSet.length ? Math.max(4, playableSet.length) : 0})`,
+      `✨ Practice similar (${playableSet.length ? Math.max(4, playableSet.length) : 0})`
+    ));
+    $('btnRevPlayExact').disabled = playableSet.length === 0;
+    $('btnRevPlaySimilar').disabled = playableSet.length === 0;
+
+    // URL sincronizada y compartible
+    $('mkUrlLabel').textContent = tr(L(
+      '🔗 Estos errores están sincronizados en la URL (puedes guardarla o compartirla):',
+      '🔗 Akats hauek URLan sinkronizatuta daude (gorde edo partekatu dezakezu):',
+      '🔗 Your mistakes are synced in the URL (bookmark or share this link anytime):'
+    ));
+    $('btnCopyMistakesUrl').textContent = tr(L('🔗 Copiar URL del apartado', '🔗 Kopiatu atalaren URLa', '🔗 Copy section URL'));
+    $('btnCopyExactUrl').textContent = tr(L('🔁 URL: Los mismos', '🔁 URL: Berdinak', '🔁 URL: Exact same'));
+    $('btnCopySimUrl').textContent = tr(L('✨ URL: Parecidos', '✨ URL: Antzekoak', '✨ URL: Similar ones'));
+
+    const shareUrl = MistakeBank.buildShareableURL({ vista: 'errores' });
+    $('mkUrlPreview').textContent = shareUrl;
+
+    // Pestañas de filtro por estado (Todos / Pendientes / Superados)
+    const stTabs = $('mkStatusTabs');
+    stTabs.innerHTML = '';
+    [
+      { id: 'all', lbl: L(`Todos (${total})`, `Denak (${total})`, `All (${total})`) },
+      { id: 'pending', lbl: L(`⏳ Por superar (${pending})`, `⏳ Gainditzeko (${pending})`, `⏳ Pending (${pending})`) },
+      { id: 'mastered', lbl: L(`✅ Superados (${mastered})`, `✅ Gaindituak (${mastered})`, `✅ Mastered (${mastered})`) }
+    ].forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 't-tab' + (this.mistakesStatusFilter === t.id ? ' active' : '');
+      b.textContent = tr(t.lbl);
+      b.addEventListener('click', () => {
+        sfx.click();
+        this.mistakesStatusFilter = t.id;
+        this.renderMistakesView();
+      });
+      stTabs.appendChild(b);
+    });
+
+    // Pestañas de filtro por nivel
+    const lvTabs = $('mkLevelTabs');
+    lvTabs.innerHTML = '';
+    [
+      { id: 'all', lbl: APP_TXT.filterAll },
+      { id: 'bajo', lbl: APP_TXT.filterBajo },
+      { id: 'medio', lbl: APP_TXT.filterMedio },
+      { id: 'alto', lbl: APP_TXT.filterAlto }
+    ].forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 't-tab' + (this.mistakesLevelFilter === t.id ? ' active' : '');
+      b.textContent = tr(t.lbl);
+      b.addEventListener('click', () => {
+        sfx.click();
+        this.mistakesLevelFilter = t.id;
+        this.renderMistakesView();
+      });
+      lvTabs.appendChild(b);
+    });
+
+    $('btnClearMastered').textContent = tr(L('🧹 Limpiar superados', '🧹 Garbitu gaindituak', '🧹 Clear mastered'));
+    $('btnClearMastered').disabled = mastered === 0;
+    $('btnMistakesBackHub').textContent = tr(L('⬅️ Menú principal', '⬅️ Menu nagusia', '⬅️ Main menu'));
+
+    const listEl = $('mistakesListGrid');
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'mistake-card mastered';
+      emptyCard.style.textAlign = 'center';
+      emptyCard.innerHTML = `
+        <div style="font-size:1.1rem;font-weight:900;color:var(--ok);">
+          ${total === 0
+            ? tr(L('🌟 Aún no hay errores registrados. ¡Elige un módulo y empieza tu aventura con Pato Ventura!',
+                   '🌟 Oraindik ez dago akatsik. Aukeratu modulu bat eta hasi abentura Pato Venturarekin!',
+                   '🌟 No mistakes recorded yet. Pick a module and start your adventure with Pato Ventura!'))
+            : tr(L('🎉 No hay ejercicios en este filtro. Prueba la pestaña «Todos».',
+                   '🎉 Ez dago ariketarik iragazki honetan. Probatu «Denak» fitxa.',
+                   '🎉 No exercises match this filter. Try the “All” tab.'))}
+        </div>
+      `;
+      listEl.appendChild(emptyCard);
+      return;
+    }
+
+    filtered.forEach(entry => {
+      const card = document.createElement('div');
+      card.className = 'mistake-card' + (entry.mastered ? ' mastered' : '');
+
+      const modCat = window.MODULES_CATALOG.find(m => m.id === entry.modId);
+      const modTitle = modCat
+        ? `${modCat.icon} ${tr(modCat.title)}`
+        : entry.modId === 'monthly'
+          ? `📅 ${tr(L('Reto del Mes', 'Hileko Erronka', 'Monthly Challenge'))}`
+          : entry.modId === 'sala_control'
+            ? `🛰️ ${tr(L('Sala de Control', 'Kontrol Gela', 'Control Room'))}`
+            : `👩‍🏫 ${tr(L('Adaptación', 'Egokitzapena', 'Custom'))}`;
+
+      const lvlLabel = tr(PR_UI.lvlNames[entry.level] || PR_UI.lvlNames.bajo);
+      const skillLbl = tr(SKILL_NAMES[entry.skillTag] || LL(entry.skillTag));
+      const statusTxt = entry.mastered
+        ? tr(L('✅ ¡Superado!', '✅ Gaindituta!', '✅ Mastered!'))
+        : tr(L('⏳ Por superar', '⏳ Gainditzeko', '⏳ To review'));
+
+      const qTextClean = tr(entry.question.text).replace(/\n/g, ' · ');
+      const explainTxt = entry.question.explain ? tr(entry.question.explain) : '';
+
+      const topDiv = document.createElement('div');
+      topDiv.className = 'mistake-card-top';
+      topDiv.innerHTML = `
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span class="pr-tag">${modTitle}</span>
+          <span class="pr-lvl-tag ${entry.level}">${lvlLabel}</span>
+          <span style="font-size:0.76rem;opacity:0.85;font-weight:700;">· ${skillLbl}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;">
+          <span class="mistake-status-pill ${entry.mastered ? 'mastered' : ''}">${statusTxt}</span>
+        </div>
+      `;
+
+      const spkCard = document.createElement('button');
+      spkCard.type = 'button';
+      spkCard.className = 'card-speak-btn';
+      spkCard.textContent = '🔊';
+      spkCard.addEventListener('click', () => {
+        TTS.speak(`${qTextClean}. ${explainTxt}`, spkCard, card);
+      });
+      topDiv.lastElementChild.appendChild(spkCard);
+
+      const midDiv = document.createElement('div');
+      midDiv.innerHTML = `
+        <div class="mistake-q-title">🔸 ${qTextClean}</div>
+        <div style="font-size:var(--fs-xs);margin-top:0.2rem;">
+          ${tr(PR_UI.revYour)}: <b style="color:#fda4af;">${tr(entry.given)}</b>
+          &nbsp;→&nbsp;
+          ${tr(PR_UI.revCorrect)}: <b style="color:#86efac;">${tr(entry.correct)}</b>
+        </div>
+        ${explainTxt ? `<div style="font-size:var(--fs-xs);color:#bae6fd;margin-top:0.18rem;">💡 ${explainTxt}</div>` : ''}
+      `;
+
+      const actDiv = document.createElement('div');
+      actDiv.className = 'mistake-card-actions';
+
+      const btnOneSame = document.createElement('button');
+      btnOneSame.type = 'button';
+      btnOneSame.className = 'pato-mini-btn';
+      btnOneSame.textContent = tr(L('🔁 Repasar este mismo', '🔁 Berrikusi hau bera', '🔁 Retry this exact one'));
+      btnOneSame.addEventListener('click', () => Practice.startMistakeReview('exact', [entry]));
+
+      const btnOneSim = document.createElement('button');
+      btnOneSim.type = 'button';
+      btnOneSim.className = 'pato-mini-btn';
+      btnOneSim.style.borderColor = '#c084fc';
+      btnOneSim.textContent = tr(L('✨ Practicar 4 parecidos', '✨ Praktikatu 4 antzeko', '✨ Practice 4 similar'));
+      btnOneSim.addEventListener('click', () => Practice.startMistakeReview('similar', [entry], 4));
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 't-tab';
+      btnDel.textContent = '🗑️';
+      btnDel.title = tr(L('Quitar del registro', 'Kendu erregistrotik', 'Remove entry'));
+      btnDel.addEventListener('click', () => {
+        sfx.click();
+        MistakeBank.removeMistake(entry.id);
+        this.renderMistakesView();
+      });
+
+      actDiv.append(btnOneSame, btnOneSim, btnDel);
+      card.append(topDiv, midDiv, actDiv);
+      listEl.appendChild(card);
+    });
   }
 };
 
@@ -1072,6 +1366,90 @@ function initApp() {
 
   // Tienda simbólica (accesible desde estrella o avatar)
   $('btnOpenShop').addEventListener('click', () => AppNav.openShop('avatars'));
+  if ($('btnMistakesNav')) {
+    $('btnMistakesNav').addEventListener('click', () => AppNav.openMistakesView());
+  }
+
+  // Pato Ventura y acceso directo al Apartado de Errores en el Hub
+  if ($('patoHubAvatarBtn')) {
+    const speakPatoHub = () => {
+      PatoVentura.quack();
+      Rewards.unlockBadge('ventura_friend');
+      const greet = PatoVentura.getHubGreeting();
+      TTS.speak(tr(greet.text), $('patoHubSpeakBtn'), $('patoHubCard'));
+    };
+    $('patoHubAvatarBtn').addEventListener('click', speakPatoHub);
+    $('patoHubSpeakBtn').addEventListener('click', speakPatoHub);
+    $('patoOpenMistakesBtn').addEventListener('click', () => AppNav.openMistakesView());
+    $('patoQuickExactBtn').addEventListener('click', () => Practice.startMistakeReview('exact'));
+    $('patoQuickSimBtn').addEventListener('click', () => Practice.startMistakeReview('similar', null, 4));
+  }
+
+  // Controles de la vista dedicada #mistakesView (Apartado de Errores + URL)
+  if ($('mistakesView')) {
+    const speakHero = () => {
+      PatoVentura.quack();
+      Rewards.unlockBadge('ventura_friend');
+      TTS.speak(`${$('mkHeroTitle').textContent}. ${$('mkHeroDesc').textContent}`, $('mkHeroSpeakBtn'), $('mkHeroCard'));
+    };
+    $('mkPatoAvatarBtn').addEventListener('click', speakHero);
+    $('mkHeroSpeakBtn').addEventListener('click', speakHero);
+    $('mkExactSpeakBtn').addEventListener('click', () => {
+      TTS.speak(`${$('mkExactTitle').textContent}. ${$('mkExactDesc').textContent}`, $('mkExactSpeakBtn'));
+    });
+    $('mkSimSpeakBtn').addEventListener('click', () => {
+      TTS.speak(`${$('mkSimTitle').textContent}. ${$('mkSimDesc').textContent}`, $('mkSimSpeakBtn'));
+    });
+
+    $('btnRevPlayExact').addEventListener('click', () => {
+      const filtered = MistakeBank.getFiltered({ status: AppNav.mistakesStatusFilter, level: AppNav.mistakesLevelFilter });
+      Practice.startMistakeReview('exact', filtered.length ? filtered : MistakeBank.items);
+    });
+    $('btnRevPlaySimilar').addEventListener('click', () => {
+      const filtered = MistakeBank.getFiltered({ status: AppNav.mistakesStatusFilter, level: AppNav.mistakesLevelFilter });
+      const src = filtered.length ? filtered : MistakeBank.items;
+      Practice.startMistakeReview('similar', src, Math.max(4, src.length));
+    });
+
+    const copyUrlHelper = async (btnEl, urlStr) => {
+      const okTxt = tr(L('✅ ¡URL copiada!', '✅ URLa kopiatuta!', '✅ URL copied!'));
+      const origTxt = btnEl.textContent;
+      try {
+        await navigator.clipboard.writeText(urlStr);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = urlStr;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        ta.remove();
+      }
+      sfx.ok();
+      btnEl.textContent = okTxt;
+      $('mkUrlPreview').textContent = urlStr;
+      setTimeout(() => { btnEl.textContent = origTxt; }, 1900);
+    };
+
+    $('btnCopyMistakesUrl').addEventListener('click', () => {
+      copyUrlHelper($('btnCopyMistakesUrl'), MistakeBank.buildShareableURL({ vista: 'errores' }));
+    });
+    $('btnCopyExactUrl').addEventListener('click', () => {
+      copyUrlHelper($('btnCopyExactUrl'), MistakeBank.buildShareableURL({ vista: 'errores', jugar: 'mismos' }));
+    });
+    $('btnCopySimUrl').addEventListener('click', () => {
+      copyUrlHelper($('btnCopySimUrl'), MistakeBank.buildShareableURL({ vista: 'errores', jugar: 'parecidos' }));
+    });
+
+    $('btnClearMastered').addEventListener('click', () => {
+      sfx.click();
+      MistakeBank.clearMastered();
+      AppNav.renderMistakesView();
+    });
+    $('btnMistakesBackHub').addEventListener('click', () => {
+      sfx.click();
+      AppNav.goHome();
+    });
+  }
   if ($('topAvatarBtn')) {
     $('topAvatarBtn').addEventListener('click', () => AppNav.openShop('avatars'));
   }
@@ -1131,11 +1509,21 @@ function initApp() {
     Practice.stopTimers();
     Practice.phase = 'idle';
     if (Practice.modId === 'custom') AppNav.goHome();
+    else if (Practice.modId === 'mistakes_exact' || Practice.modId === 'mistakes_similar') AppNav.openMistakesView();
     else AppNav.openModuleLevels(Practice.modId);
   });
 
   $('prBtnReport').addEventListener('click', () => AppNav.openReportModal());
-  $('prBtnRepeat').addEventListener('click', () => Practice.start(Practice.modId, Practice.level, Practice.timedMode));
+  $('prBtnRepeat').addEventListener('click', () => {
+    if (Practice.modId === 'mistakes_exact') {
+      Practice.startMistakeReview('exact', Practice.reviewSourceEntries);
+    } else if (Practice.modId === 'mistakes_similar') {
+      const cnt = Practice.reviewSourceEntries ? Math.max(4, Practice.reviewSourceEntries.length) : 4;
+      Practice.startMistakeReview('similar', Practice.reviewSourceEntries, cnt);
+    } else {
+      Practice.start(Practice.modId, Practice.level, Practice.timedMode);
+    }
+  });
   $('prBtnNextLvl').addEventListener('click', () => {
     const nextLvl = Practice.level === 'bajo' ? 'medio' : 'alto';
     Practice.start(Practice.modId, nextLvl, Practice.timedMode);
@@ -1150,12 +1538,57 @@ function initApp() {
     AppNav.refreshTopStars();
     if (AppNav.currentView === 'hubView') AppNav.renderHub();
     if (AppNav.currentView === 'levelSelectView') AppNav.renderLevelSelect();
+    if (AppNav.currentView === 'mistakesView') AppNav.renderMistakesView();
     if (!$('shopModal').classList.contains('hidden')) AppNav.renderShop();
     if (!$('teacherModal').classList.contains('hidden')) AppNav.renderTeacherModal();
   });
 
-  AppNav.renderHub();
-  ControlRoom.applyLang();
+  MistakeBank.load();
+
+  // Leer estado inicial desde la URL (?errores=..., ?vista=errores / #errores, ?jugar=mismos|parecidos, ?lang=es|eu|en)
+  const applyURLState = () => {
+    try {
+      if (typeof window === 'undefined' || !window.location) return false;
+      const url = new URL(window.location.href);
+      const qLang = url.searchParams.get('lang');
+      if (qLang === 'es' || qLang === 'eu' || qLang === 'en') {
+        setLang(qLang);
+      }
+      const errTok = url.searchParams.get('errores');
+      if (errTok) {
+        MistakeBank.loadFromURLToken(errTok);
+      }
+      const vista = url.searchParams.get('vista');
+      const jugar = url.searchParams.get('jugar');
+      const hash = (window.location.hash || '').toLowerCase();
+
+      if ((jugar === 'mismos' || jugar === 'exact') && MistakeBank.items.length > 0) {
+        AppNav.renderHub();
+        ControlRoom.applyLang();
+        Practice.startMistakeReview('exact');
+        return true;
+      }
+      if ((jugar === 'parecidos' || jugar === 'similar') && MistakeBank.items.length > 0) {
+        AppNav.renderHub();
+        ControlRoom.applyLang();
+        Practice.startMistakeReview('similar', null, Math.max(4, MistakeBank.items.length));
+        return true;
+      }
+      if (vista === 'errores' || vista === 'repaso' || vista === 'mistakes' || hash === '#errores' || hash === '#repaso') {
+        AppNav.renderHub();
+        ControlRoom.applyLang();
+        AppNav.openMistakesView();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  if (!applyURLState()) {
+    AppNav.renderHub();
+    ControlRoom.applyLang();
+    MistakeBank.syncURL({ view: 'hubView' });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

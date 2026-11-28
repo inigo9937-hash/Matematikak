@@ -2136,3 +2136,339 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
   box-shadow: 0 0 10px rgba(79, 240, 224, 0.3);
 }
 
+/* ==========================================================================
+   PATO VENTURA (MASCOTA AMARILLA) + APARTADO DE ERRORES Y REPASO EN LA URL
+   ========================================================================== */
+@keyframes patoBob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+.pato-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: patoBob 3.1s ease-in-out infinite;
+  filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.28));
+}
+.pato-svg.static,
+body.calm-mode .pato-svg,
+body.easy-read .pato-svg {
+  animation: none !important;
+}
+
+.mistakes-top-pill {
+  cursor: pointer;
+  background: rgba(250, 204, 21, 0.14);
+  color: var(--text-main);
+  border: 2px solid #facc15;
+  border-radius: 999px;
+  padding: 0.28rem 0.68rem;
+  font-weight: 900;
+  font-size: var(--fs-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  transition: transform 0.12s, background 0.15s;
+}
+.mistakes-top-pill:hover {
+  transform: scale(1.04);
+  background: rgba(250, 204, 21, 0.26);
+}
+.mistakes-top-pill.has-pending {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.3), rgba(251, 146, 60, 0.25));
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+.mistakes-badge-num {
+  background: #facc15;
+  color: #1e1b08;
+  border-radius: 999px;
+  padding: 0.05rem 0.42rem;
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+/* Tarjeta principal de Pato Ventura + acceso al Apartado de Errores en el Hub */
+.pato-hub-card {
+  width: min(100%, 72rem);
+  background: linear-gradient(135deg, rgba(253, 224, 71, 0.18) 0%, var(--panel2) 48%, var(--panel) 100%);
+  border: 3px solid #facc15;
+  border-radius: var(--radius-lg);
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+.pato-hub-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 1 1 24rem;
+}
+.pato-big-avatar {
+  width: 4.8rem;
+  height: 4.8rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.26) 0%, transparent 72%);
+  border: none;
+  padding: 0;
+}
+.pato-hub-speech {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pato-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.pato-name-badge {
+  background: #fde047;
+  color: #1c1917;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+}
+.pato-role-sub {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--cyan);
+}
+.pato-hub-msg {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.44;
+  color: var(--text-main);
+}
+.pato-hub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: min(100%, 17.5rem);
+}
+.pato-hub-mini-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.pato-mini-btn {
+  flex: 1 1 auto;
+  cursor: pointer;
+  border-radius: 0.8rem;
+  border: 2px solid var(--cyan);
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--text-main);
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 0.42rem 0.62rem;
+  transition: transform 0.12s, background 0.15s;
+}
+.pato-mini-btn:hover:not(:disabled) {
+  transform: scale(1.03);
+  background: rgba(56, 189, 248, 0.28);
+}
+.pato-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Barra viva de acompañamiento de Pato Ventura durante la práctica y resumen */
+.pato-practice-bar {
+  width: 100%;
+  background: linear-gradient(90deg, rgba(253, 224, 71, 0.16), rgba(56, 189, 248, 0.1));
+  border: 2px solid rgba(250, 204, 21, 0.75);
+  border-radius: 1rem;
+  padding: 0.45rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+}
+.pato-avatar-btn {
+  width: 3.35rem;
+  height: 3.35rem;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.pato-bubble {
+  flex: 1;
+  text-align: left;
+}
+.pato-bubble-name {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.02em;
+}
+.pato-bubble-msg {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.36;
+  color: var(--text-main);
+}
+
+/* Mini compañero en Selector de Nivel y Sala de Control */
+.pato-mini-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(253, 224, 71, 0.13);
+  border: 2px solid rgba(250, 204, 21, 0.65);
+  border-radius: 0.95rem;
+  padding: 0.42rem 0.75rem;
+  margin: 0.35rem auto 0.65rem auto;
+  max-width: 40rem;
+  text-align: left;
+}
+.pato-mini-avatar {
+  width: 2.9rem;
+  height: 2.9rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.pato-mini-text {
+  flex: 1;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* Vista dedicada: #mistakesView (Apartado de Errores y Repaso + URL) */
+.mistakes-wrap {
+  width: min(100%, 66rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-bottom: 1.5rem;
+}
+.mistakes-hero-card {
+  background: linear-gradient(135deg, rgba(253, 224, 71, 0.19) 0%, var(--panel2) 55%, var(--panel) 100%);
+  border: 3px solid #facc15;
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+.mistakes-dual-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 0.75rem;
+}
+.mistake-mode-card {
+  background: rgba(15, 23, 42, 0.45);
+  border: 2.5px solid var(--cyan);
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.mistake-mode-card.similar {
+  border-color: #c084fc;
+}
+.mistakes-url-box {
+  background: rgba(56, 189, 248, 0.1);
+  border: 2px dashed var(--cyan);
+  border-radius: 0.95rem;
+  padding: 0.7rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+.url-preview-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  background: rgba(15, 23, 42, 0.55);
+  color: #bae6fd;
+  padding: 0.38rem 0.6rem;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mistakes-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.mistake-card {
+  background: var(--panel);
+  border: 2px solid var(--border-soft);
+  border-left: 6px solid #facc15;
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+.mistake-card.mastered {
+  border-left-color: #4ade80;
+  opacity: 0.92;
+}
+.mistake-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.mistake-status-pill {
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  color: #fde047;
+  border: 1.5px solid #facc15;
+}
+.mistake-status-pill.mastered {
+  background: rgba(74, 222, 128, 0.2);
+  color: #86efac;
+  border-color: #4ade80;
+}
+.mistake-q-title {
+  font-size: var(--fs-med);
+  font-weight: 900;
+  line-height: 1.4;
+}
+.mistake-card-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.15rem;
+}
+
+body.easy-read .pato-hub-card,
+body.easy-read .pato-practice-bar,
+body.easy-read .pato-mini-strip,
+body.easy-read .mistakes-hero-card,
+body.easy-read .mistake-mode-card,
+body.easy-read .mistakes-url-box,
+body.easy-read .mistake-card {
+  background: #fffbeb !important;
+  color: #1e293b !important;
+  border-color: #b45309 !important;
+}
+body.easy-read .pato-bubble-name,
+body.easy-read .mistake-status-pill {
+  color: #92400e !important;
+}
+body.easy-read .url-preview-code {
+  background: #fef3c7 !important;
+  color: #0f172a !important;
+}
+
+

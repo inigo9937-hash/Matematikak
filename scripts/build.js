@@ -12,6 +12,7 @@ const jsFiles = [
   'js/manipulatives.js',
   'js/generators-counting-series.js',
   'js/generators-operations-problems.js',
+  'js/pato-ventura.js',
   'js/practice-engine.js',
   'js/control-room.js',
   'js/app.js'
@@ -49,7 +50,12 @@ ${css}
         <span>⭐ <span id="topCoinsCount">0</span></span>
         <span id="topShopLbl">Tienda</span>
         <span style="opacity:0.45;">|</span>
-        <span style="opacity:0.88;">🏆 <span id="topStarsCount">0/81</span></span>
+        <span style="opacity:0.88;">🏆 <span id="topStarsCount">0/90</span></span>
+      </button>
+      <button id="btnMistakesNav" class="mistakes-top-pill" type="button" title="Apartado de Errores con Pato Ventura (URL)">
+        <span>🐥</span>
+        <span id="topMistakesLbl">Errores</span>
+        <span id="topMistakesCount" class="mistakes-badge-num">0</span>
       </button>
     </div>
 
@@ -71,6 +77,28 @@ ${css}
     <section class="hub-hero">
       <h1 id="hubHeroTitle">✨ MATEMATIKAK · AULA INCLUSIVA ✨</h1>
       <p id="hubHeroSub"></p>
+    </section>
+
+    <!-- Mascota amarilla Pato Ventura + acceso rápido al Apartado de Errores y Repaso -->
+    <section id="patoHubCard" class="pato-hub-card" aria-label="Pato Ventura">
+      <div class="pato-hub-left">
+        <button id="patoHubAvatarBtn" class="pato-big-avatar" type="button" title="Saludar a Pato Ventura"></button>
+        <div class="pato-hub-speech">
+          <div class="pato-name-row">
+            <span id="patoHubName" class="pato-name-badge">🐥 Pato Ventura</span>
+            <span id="patoHubRole" class="pato-role-sub">Tu compañero de aventura</span>
+            <button id="patoHubSpeakBtn" class="card-speak-btn" type="button" title="Escuchar a Pato Ventura">🔊</button>
+          </div>
+          <div id="patoHubMsg" class="pato-hub-msg"></div>
+        </div>
+      </div>
+      <div class="pato-hub-actions">
+        <button id="patoOpenMistakesBtn" class="btn gold" type="button" style="width:100%;">📓 Apartado de Errores (0)</button>
+        <div class="pato-hub-mini-row">
+          <button id="patoQuickExactBtn" class="pato-mini-btn" type="button">🔁 Los mismos</button>
+          <button id="patoQuickSimBtn" class="pato-mini-btn" type="button">✨ Parecidos</button>
+        </div>
+      </div>
     </section>
 
     <div class="level-filter-bar" role="group" aria-label="Filtro rápido de nivel">
@@ -131,7 +159,8 @@ ${css}
       <div id="lvlModIcon" class="lp-icon">🍎</div>
       <h2 id="lvlModTitle" class="lp-title">Módulo</h2>
       <p id="lvlModDesc" class="lp-desc"></p>
-      <p id="lvlChoosePrompt" style="font-weight:800;color:var(--cyan);margin-bottom:0.75rem;"></p>
+      <p id="lvlChoosePrompt" style="font-weight:800;color:var(--cyan);margin-bottom:0.45rem;"></p>
+      <div id="lvlPatoStrip" class="pato-mini-strip"></div>
 
       <div id="lvlCardsGrid" class="lp-cards"></div>
 
@@ -165,6 +194,9 @@ ${css}
           <span class="pr-stat-chip">📋 <span id="prQCounter">1/8</span></span>
         </div>
       </div>
+
+      <!-- Pato Ventura acompaña al alumnado durante cada ejercicio -->
+      <div id="prPatoBar" class="pato-practice-bar"></div>
 
       <div class="pr-card">
         <div id="prTimerWrap" class="hidden" style="width:100%;"><div id="prTimerBar"></div></div>
@@ -217,6 +249,14 @@ ${css}
         <div class="card"><div class="big" id="prSumScore">0</div><div class="lbl" id="prSumScoreLbl">⭐ Puntos</div></div>
       </div>
 
+      <!-- Pato Ventura y botones rápidos de repaso (los mismos o unos parecidos) -->
+      <div id="prSumPatoBox" class="pato-practice-bar" style="max-width:42rem;"></div>
+      <div id="prSumErrActions" class="hidden" style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin:0.2rem 0;">
+        <button id="prBtnRevSame" class="btn gold" type="button">🔁 Repasar los mismos</button>
+        <button id="prBtnRevSimilar" class="btn" type="button">✨ Practicar parecidos</button>
+        <button id="prBtnOpenMistakes" class="btn secondary" type="button">📓 Apartado de Errores (URL)</button>
+      </div>
+
       <div class="review-box">
         <h3 id="prRevTitle">📓 CUADERNO DE REPASO</h3>
         <div id="prRevList"></div>
@@ -257,6 +297,7 @@ ${css}
           <button class="rank-btn comandante" data-rank="comandante" type="button"></button>
         </div>
         <p class="subtitle" style="font-size:var(--fs-xs);opacity:0.9;" id="stPowers"></p>
+        <div id="crPatoLobby" class="pato-mini-strip"></div>
         <div>
           <button id="crBackHubStart" class="btn secondary" type="button">🏠 Volver al Menú Principal</button>
         </div>
@@ -318,6 +359,73 @@ ${css}
           <button class="btn secondary" id="crBackHubEnd" type="button"></button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 5: APARTADO DE ERRORES Y REPASO CON PATO VENTURA + URL ================= -->
+  <section id="mistakesView" class="view hidden">
+    <div class="mistakes-wrap">
+      <div id="mkHeroCard" class="mistakes-hero-card">
+        <div class="pato-hub-left">
+          <button id="mkPatoAvatarBtn" class="pato-big-avatar" type="button" title="Pato Ventura"></button>
+          <div class="pato-hub-speech">
+            <div class="pato-name-row">
+              <span class="pato-name-badge">🐥 Pato Ventura</span>
+              <span id="mkHeroBadge" class="special-tag" style="margin-bottom:0;">📓 APARTADO DE ERRORES · GUARDADO EN LA URL</span>
+              <button id="mkHeroSpeakBtn" class="card-speak-btn" type="button" title="Escuchar explicación">🔊</button>
+            </div>
+            <h2 id="mkHeroTitle" style="font-size:clamp(1.2rem,2.5vw,1.65rem);color:var(--amber);">🐥 Cuaderno de Errores y Repaso con Pato Ventura</h2>
+            <p id="mkHeroDesc" class="pato-hub-msg"></p>
+          </div>
+        </div>
+
+        <div class="mistakes-dual-actions">
+          <div class="mistake-mode-card exact">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                <strong id="mkExactTitle" style="color:var(--cyan);font-size:1.05rem;">🔁 Repasar LOS MISMOS</strong>
+                <button id="mkExactSpeakBtn" class="card-speak-btn" type="button">🔊</button>
+              </div>
+              <p id="mkExactDesc" style="font-size:var(--fs-xs);opacity:0.92;margin-top:0.25rem;line-height:1.4;"></p>
+            </div>
+            <button id="btnRevPlayExact" class="btn gold" type="button" style="width:100%;">🔁 Repasar los mismos</button>
+          </div>
+
+          <div class="mistake-mode-card similar">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+                <strong id="mkSimTitle" style="color:#d8b4fe;font-size:1.05rem;">✨ Repasar UNOS PARECIDOS</strong>
+                <button id="mkSimSpeakBtn" class="card-speak-btn" type="button">🔊</button>
+              </div>
+              <p id="mkSimDesc" style="font-size:var(--fs-xs);opacity:0.92;margin-top:0.25rem;line-height:1.4;"></p>
+            </div>
+            <button id="btnRevPlaySimilar" class="btn" type="button" style="width:100%;">✨ Practicar parecidos</button>
+          </div>
+        </div>
+
+        <div class="mistakes-url-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <span id="mkUrlLabel" style="font-weight:900;font-size:var(--fs-xs);color:var(--cyan);">🔗 Estos errores están sincronizados en la URL:</span>
+            <div style="display:flex;gap:0.38rem;flex-wrap:wrap;">
+              <button id="btnCopyMistakesUrl" class="t-tab active" type="button">🔗 Copiar URL del apartado</button>
+              <button id="btnCopyExactUrl" class="t-tab" type="button">🔁 URL: Los mismos</button>
+              <button id="btnCopySimUrl" class="t-tab" type="button">✨ URL: Parecidos</button>
+            </div>
+          </div>
+          <div id="mkUrlPreview" class="url-preview-code"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="mkStatusTabs"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="mkLevelTabs"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button id="btnClearMastered" class="t-tab" type="button">🧹 Limpiar superados</button>
+          <button id="btnMistakesBackHub" class="t-tab" type="button">⬅️ Menú principal</button>
+        </div>
+      </div>
+
+      <div id="mistakesListGrid" class="mistakes-grid"></div>
     </div>
   </section>
 

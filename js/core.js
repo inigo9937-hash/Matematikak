@@ -516,6 +516,7 @@ const Progress = {
 Progress.load();
 
 const SHOP_AVATARS = [
+  { id: 'pato_ventura', ico: '🐥', cost: 0, name: L('Pato Ventura', 'Pato Ventura', 'Pato Ventura') },
   { id: 'chick',   ico: '🐣', cost: 0,  name: L('Explorador', 'Esploratzailea', 'Explorer') },
   { id: 'fox',     ico: '🦊', cost: 4,  name: L('Zorro Ágil', 'Azeri Bizkorra', 'Clever Fox') },
   { id: 'owl',     ico: '🦉', cost: 6,  name: L('Búho Sabio', 'Hontz Jakintsua', 'Wise Owl') },
@@ -535,6 +536,16 @@ const SHOP_THEMES = [
 ];
 
 const BADGES_CATALOG = [
+  {
+    id: 'ventura_friend', ico: '🐥',
+    name: L('Amigo de Pato Ventura', 'Pato Venturaren laguna', 'Pato Ventura’s Buddy'),
+    desc: L('Saluda o escucha a tu mascota amarilla Pato Ventura.', 'Agurtu edo entzun Pato Ventura maskota horiari.', 'Greet or listen to your yellow mascot Pato Ventura.')
+  },
+  {
+    id: 'mistake_master', ico: '💪',
+    name: L('Superador de errores', 'Akatsen gainditzailea', 'Mistake Overcomer'),
+    desc: L('Supera un reto desde el Apartado de Errores (el mismo o uno parecido).', 'Gainditu erronka bat Akatsen Ataletik (berdina edo antzekoa).', 'Overcome a challenge from the Mistake Section (same or similar).')
+  },
   {
     id: 'first_step', ico: '🌱',
     name: L('Primeros pasos', 'Lehen urratsak', 'First Steps'),
@@ -585,8 +596,8 @@ const BADGES_CATALOG = [
 const REWARDS_KEY = 'matematikak_rewards_v1';
 const Rewards = {
   coins: 0,
-  avatars: ['chick'],
-  currentAvatar: 'chick',
+  avatars: ['pato_ventura', 'chick'],
+  currentAvatar: 'pato_ventura',
   themes: ['cosmos'],
   currentTheme: 'cosmos',
   badges: [],
@@ -596,8 +607,9 @@ const Rewards = {
       const raw = JSON.parse(localStorage.getItem(REWARDS_KEY) || 'null');
       if (raw) {
         this.coins = raw.coins || 0;
-        this.avatars = raw.avatars || ['chick'];
-        this.currentAvatar = raw.currentAvatar || 'chick';
+        this.avatars = raw.avatars || ['pato_ventura', 'chick'];
+        if (!this.avatars.includes('pato_ventura')) this.avatars.unshift('pato_ventura');
+        this.currentAvatar = raw.currentAvatar || 'pato_ventura';
         this.themes = raw.themes || ['cosmos'];
         this.currentTheme = raw.currentTheme || 'cosmos';
         this.badges = raw.badges || [];
@@ -803,6 +815,8 @@ const Telemetry = {
     const scaffoldHits = this.events.filter(e => !e.okFirstTry && e.okEventually).length;
     const fails = this.events.filter(e => !e.okEventually).length;
     const hintCount = this.events.filter(e => e.hintsUsed > 0).length;
+    const mkPend = typeof MistakeBank !== 'undefined' ? MistakeBank.getPendingCount() : 0;
+    const mkMast = typeof MistakeBank !== 'undefined' ? MistakeBank.getMasteredCount() : 0;
 
     const bySkill = {};
     this.events.forEach(e => {
@@ -839,6 +853,7 @@ const Telemetry = {
         `• Solved on 1st try: ${firstHits}${tot ? ` (${Math.round(firstHits / tot * 100)}%)` : ''}`,
         `• Solved with scaffolding / retry: ${scaffoldHits}`,
         `• Not yet mastered: ${fails}`,
+        `• Mistake Section (Pato Ventura): ${mkPend} pending review · ${mkMast} mastered`,
         `• Activities using progressive hints 💡: ${hintCount}`,
         ``,
         `⚠️ DETECTED DIFFICULTIES / AREAS TO REINFORCE:`,
@@ -864,6 +879,7 @@ const Telemetry = {
         `• Aciertos a la primera: ${firstHits}${tot ? ` (${Math.round(firstHits / tot * 100)}%)` : ''}`,
         `• Resueltas con andamiaje / 2.º intento: ${scaffoldHits}`,
         `• No superadas: ${fails}`,
+        `• Apartado de Errores (Pato Ventura): ${mkPend} pendientes · ${mkMast} superados`,
         `• Actividades con pista progresiva 💡: ${hintCount}`,
         ``,
         `⚠️ DIFICULTADES DETECTADAS / ÁREAS A REFORZAR:`,
@@ -888,6 +904,7 @@ const Telemetry = {
       `• Lehen saiakeran asmatuak: ${firstHits}${tot ? ` (%${Math.round(firstHits / tot * 100)})` : ''}`,
       `• Laguntzarekin / 2. saiakeran ebatziak: ${scaffoldHits}`,
       `• Gainditu gabeak: ${fails}`,
+      `• Akatsen Atala (Pato Ventura): ${mkPend} berrikusteko · ${mkMast} gaindituta`,
       `• Pista progresiboarekin 💡: ${hintCount}`,
       ``,
       `⚠️ ANTZEMANDAKO ZAILTASUNAK / INDARTZEKO ARLOAK:`,

@@ -11,8 +11,11 @@ const PR_UI = {
     bajo:   L('🌱 Nivel Bajo', '🌱 Maila Baxua', '🌱 Low Level'),
     medio:  L('⭐ Nivel Medio', '⭐ Maila Ertaina', '⭐ Medium Level'),
     alto:   L('🚀 Nivel Alto', '🚀 Maila Altua', '🚀 High Level'),
-    custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena', '👩‍🏫 Custom Plan')
+    custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena', '👩‍🏫 Custom Plan'),
+    review: L('🐥 Con Pato Ventura', '🐥 Pato Venturarekin', '🐥 With Pato Ventura')
   },
+  revExactTag: L('🔁 Repaso: Los mismos', '🔁 Berrikuspena: Berdinak', '🔁 Review: Exact same'),
+  revSimTag:   L('✨ Repaso: Parecidos', '✨ Berrikuspena: Antzekoak', '✨ Review: Similar ones'),
   ttsQuestion:  L('Escuchar pregunta', 'Entzun galdera', 'Listen to question'),
   ttsOptions:   L('1·2·3 Opciones', '1·2·3 Aukerak', '1·2·3 Choices'),
   ttsOptAria:   L('Escuchar esta opción', 'Entzun aukera hau', 'Listen to this choice'),
@@ -124,6 +127,8 @@ const Practice = {
     this.modId = modId;
     this.level = level;
     this.timedMode = timed && !AccessConfig.calmMode;
+    this.reviewSourceEntries = null;
+    this.sessionRecordedMistakeIds = [];
 
     if (modId === 'custom') {
       this.customQueue = CustomLevels.parseQuestions();
@@ -133,7 +138,12 @@ const Practice = {
       this.TOTAL_Q = this.customQueue.length;
     } else if (modId === 'monthly') {
       this.monthlyPack = window.MonthlyRuntime.getActivePack();
-      this.customQueue = (this.monthlyPack.levels[level] || this.monthlyPack.levels.bajo).slice();
+      this.customQueue = (this.monthlyPack.levels[level] || this.monthlyPack.levels.bajo).map((q, idx) => {
+        const copy = Object.assign({}, q);
+        copy._monthlyPeriod = this.monthlyPack.meta.period;
+        copy._monthlyIdx = idx;
+        return copy;
+      });
       this.TOTAL_Q = this.customQueue.length;
     } else {
       this.TOTAL_Q = 8;
@@ -156,8 +166,42 @@ const Practice = {
     this.nextQuestion();
   },
 
+  startMistakeReview(mode = 'exact', entries = null, minSimilarCount = 0) {
+    this.stopTimers();
+    const queue = MistakeBank.buildReviewQueue(mode, entries, minSimilarCount);
+    if (!queue.length) {
+      AppNav.openMistakesView();
+      return;
+    }
+    this.modId = mode === 'similar' ? 'mistakes_similar' : 'mistakes_exact';
+    this.level = 'review';
+    this.timedMode = false;
+    this.reviewSourceEntries = entries ? entries.slice() : null;
+    this.sessionRecordedMistakeIds = [];
+    this.customQueue = queue;
+    this.TOTAL_Q = queue.length;
+
+    this.qIndex = 0;
+    this.results = Array(this.TOTAL_Q).fill(null);
+    this.score = 0;
+    this.streak = 0;
+    this.bestStreak = 0;
+    this.mistakes = [];
+    this.genQueue = [];
+    this.phase = 'question';
+
+    AppNav.showView('practiceView');
+    MistakeBank.syncURL({ view: 'practiceView', jugar: mode === 'similar' ? 'parecidos' : 'mismos' });
+    $('prSummaryArea').classList.add('hidden');
+    $('prPlayArea').classList.remove('hidden');
+
+    if (typeof PatoVentura !== 'undefined') PatoVentura.quack();
+    else sfx.open();
+    this.nextQuestion();
+  },
+
   pickGenerator() {
-    if (this.modId === 'custom' || this.modId === 'monthly') {
+    if (this.modId === 'custom' || this.modId === 'monthly' || this.modId === 'mistakes_exact' || this.modId === 'mistakes_similar') {
       return this.customQueue[this.qIndex];
     }
     const pool = window.CURRICULUM_GEN[this.modId][this.level];
@@ -165,7 +209,38 @@ const Practice = {
       this.genQueue = shuffle(pool.map((_, i) => i));
     }
     const idx = this.genQueue.pop();
-    return pool[idx]();
+    const q = pool[idx]();
+    q._genIdx = idx;
+    return q;
+  },
+
+  setPatoState(state, ctx = {}) {
+    if (typeof PatoVentura === 'undefined') return;
+    this.patoSpeech = PatoVentura.getPracticeSpeech(state, ctx);
+  },
+
+  renderPatoCompanion() {
+    const bar = $('prPatoBar');
+    if (!bar || typeof PatoVentura === 'undefined') return;
+    const sp = this.patoSpeech || PatoVentura.getPracticeSpeech('question');
+    const txt = tr(sp.text);
+    bar.innerHTML = `
+      <button type="button" class="pato-avatar-btn" id="prPatoAvatarBtn" title="Pato Ventura">
+        ${PatoVentura.renderSVG(sp.mood)}
+      </button>
+      <div class="pato-bubble">
+        <div class="pato-bubble-name">🐥 Pato Ventura</div>
+        <div class="pato-bubble-msg">${txt}</div>
+      </div>
+      <button type="button" class="card-speak-btn" id="prPatoSpeakBtn" title="🔊">🔊</button>
+    `;
+    const speakNow = () => {
+      PatoVentura.quack();
+      Rewards.unlockBadge('ventura_friend');
+      TTS.speak(txt, $('prPatoSpeakBtn'), bar);
+    };
+    $('prPatoAvatarBtn').addEventListener('click', speakNow);
+    $('prPatoSpeakBtn').addEventListener('click', speakNow);
   },
 
   nextQuestion() {
@@ -181,6 +256,7 @@ const Practice = {
     this.eliminatedPaletteColors = [];
     this.wrongTriedIndices = [];
     this.attemptCount = 0;
+    this._recordedCurrentMistake = false;
     this.qStartTime = Date.now();
     this.openDrawer = null;
     this.lastFeedback = null;
@@ -190,7 +266,16 @@ const Practice = {
     this.seriesSlots = [];
     this.activeSlotPos = 0;
 
-    Manipulatives.resetForQuestion(this.level === 'custom' ? 'medio' : this.level, this.current.manipPreset || null);
+    if (this.qIndex === 0 && this.modId === 'mistakes_exact') {
+      this.setPatoState('start_exact');
+    } else if (this.qIndex === 0 && this.modId === 'mistakes_similar') {
+      this.setPatoState('start_similar');
+    } else {
+      this.setPatoState('question');
+    }
+
+    const effLvl = this.current._originLevel || ((this.level === 'custom' || this.level === 'review') ? 'medio' : this.level);
+    Manipulatives.resetForQuestion(effLvl, this.current.manipPreset || null);
 
     if (this.current.kind === 'series') {
       this.current.sequence.forEach((item, seqIdx) => {
@@ -266,6 +351,8 @@ const Practice = {
     } else {
       this.openDrawer = which;
       Telemetry.recordManipUse();
+      this.setPatoState('hint');
+      this.renderPatoCompanion();
     }
     this.renderManipDrawer();
   },
@@ -296,6 +383,10 @@ const Practice = {
 
     if (this.modId === 'custom') {
       $('prModTag').textContent = `👩‍🏫 ${CustomLevels.title}`;
+    } else if (this.modId === 'mistakes_exact') {
+      $('prModTag').textContent = tr(PR_UI.revExactTag);
+    } else if (this.modId === 'mistakes_similar') {
+      $('prModTag').textContent = tr(PR_UI.revSimTag);
     } else if (this.modId === 'monthly' && this.monthlyPack) {
       $('prModTag').textContent = tr(this.monthlyPack.meta.title);
     } else {
@@ -303,8 +394,9 @@ const Practice = {
       $('prModTag').textContent = `${modDef.icon} ${tr(modDef.title)}`;
     }
     const lvlEl = $('prLvlTag');
-    lvlEl.className = `pr-lvl-tag ${this.level === 'custom' ? 'medio' : this.level}`;
+    lvlEl.className = `pr-lvl-tag ${(this.level === 'custom' || this.level === 'review') ? 'medio' : this.level}`;
     lvlEl.textContent = tr(PR_UI.lvlNames[this.level] || PR_UI.lvlNames.medio);
+    this.renderPatoCompanion();
 
     $('prScoreVal').textContent = this.score;
     $('prStreakVal').textContent = this.streak;
@@ -884,6 +976,7 @@ const Practice = {
 
     if (this.hintStep === 0) {
       this.hintStep = 1;
+      this.setPatoState('hint');
       sfx.fifty();
       if (q.kind === 'choice') {
         const candidates = q.options
@@ -911,6 +1004,7 @@ const Practice = {
     }
 
     this.hintStep = 2;
+    this.setPatoState('hint');
     sfx.click();
     if (!this.openDrawer && q.kind !== 'series') {
       const useB10 = q.colStartHint || q.skillTag === 'valor_posicional' || q.skillTag === 'conteo_decenas' || q.skillTag === 'sumas_con_llevada' || q.skillTag === 'restas_con_llevada' || q.skillTag === 'restas_con_ceros';
@@ -970,6 +1064,38 @@ const Practice = {
     this.handleAttempt(ok, L(givenEs, givenEu, givenEn), q.correctLabel, -1);
   },
 
+  recordCurrentMistakeOnce(givenLabel, correctLabel) {
+    if (typeof MistakeBank === 'undefined' || !this.current) return;
+    if (this._recordedCurrentMistake) {
+      // Actualizar solo la última respuesta dada sin duplicar contador
+      const existing = MistakeBank.items.find(x => x.id === this._recordedMistakeId);
+      if (existing && givenLabel) {
+        existing.given = LL(givenLabel);
+        MistakeBank.save();
+      }
+      return;
+    }
+    const entry = MistakeBank.recordMistake({
+      modId: this.modId,
+      level: this.level,
+      question: this.current,
+      givenLabel,
+      correctLabel,
+      monthlyPeriod: this.current._monthlyPeriod || null,
+      monthlyIdx: typeof this.current._monthlyIdx === 'number' ? this.current._monthlyIdx : null
+    });
+    if (entry) {
+      this._recordedCurrentMistake = true;
+      this._recordedMistakeId = entry.id;
+      if (!this.sessionRecordedMistakeIds.includes(entry.id)) {
+        this.sessionRecordedMistakeIds.push(entry.id);
+      }
+      if (typeof AppNav !== 'undefined' && typeof AppNav.refreshTopStars === 'function') {
+        AppNav.refreshTopStars();
+      }
+    }
+  },
+
   handleAttempt(isOk, givenLabel, correctLabel, pickedIdx) {
     this.attemptCount++;
 
@@ -977,6 +1103,9 @@ const Practice = {
       this.finalizeQuestion(true, givenLabel, correctLabel, pickedIdx);
       return;
     }
+
+    // Registrar inmediatamente el fallo en el Apartado de Errores y en la URL
+    this.recordCurrentMistakeOnce(givenLabel, correctLabel);
 
     const remainingOptions = this.current.kind === 'choice'
       ? this.current.options.length - (this.wrongTriedIndices.length + this.eliminatedIndices.length + 1)
@@ -988,6 +1117,7 @@ const Practice = {
       }
       if (!AccessConfig.calmMode) this.streak = 0;
       sfx.softRetry();
+      this.setPatoState('retry');
       this.lastFeedback = { kind: 'retry' };
       this.renderAll();
       return;
@@ -1029,6 +1159,18 @@ const Practice = {
       const pts = (this.attemptCount === 1 ? 10 : 6) + (this.streak >= 3 ? 5 : 0);
       this.score += pts;
       sfx.ok();
+
+      const isReviewMode = (this.modId === 'mistakes_exact' || this.modId === 'mistakes_similar');
+      if (isReviewMode && this.attemptCount === 1 && this.current._mistakeId && typeof MistakeBank !== 'undefined') {
+        MistakeBank.markMastered(this.current._mistakeId);
+        this.setPatoState('mastered');
+        if (typeof AppNav !== 'undefined' && typeof AppNav.refreshTopStars === 'function') {
+          AppNav.refreshTopStars();
+        }
+      } else {
+        this.setPatoState('good', { streak: this.streak });
+      }
+
       if (this.streak >= 3) spawnConfetti(18);
       this.lastFeedback = {
         kind: 'good',
@@ -1041,6 +1183,8 @@ const Practice = {
     } else {
       this.streak = 0;
       sfx.bad();
+      this.recordCurrentMistakeOnce(givenLabel, correctLabel);
+      this.setPatoState('bad');
       this.mistakes.push({
         q: {
           es: this.current.text.es.replace(/\n/g, ' · '),
@@ -1108,7 +1252,7 @@ const Practice = {
     const ratio = hits / Math.max(1, this.TOTAL_Q);
     const stars = ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.35 ? 1 : 0;
 
-    if (this.modId === 'custom') {
+    if (this.modId === 'custom' || this.modId === 'mistakes_exact' || this.modId === 'mistakes_similar') {
       if (stars > 0) Rewards.addCoins(stars);
       Rewards.unlockBadge('first_step');
     } else if (this.modId === 'monthly' && this.monthlyPack) {
@@ -1144,9 +1288,13 @@ const Practice = {
 
     const modTitle = this.modId === 'custom'
       ? CustomLevels.title
-      : (this.modId === 'monthly' && this.monthlyPack)
-        ? tr(this.monthlyPack.meta.title)
-        : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
+      : this.modId === 'mistakes_exact'
+        ? tr(PR_UI.revExactTag)
+        : this.modId === 'mistakes_similar'
+          ? tr(PR_UI.revSimTag)
+          : (this.modId === 'monthly' && this.monthlyPack)
+            ? tr(this.monthlyPack.meta.title)
+            : tr(window.MODULES_CATALOG.find(m => m.id === this.modId).title);
     $('prSumSub').innerHTML = fill(PR_UI.sumSub, {
       ok: hits,
       tot: this.TOTAL_Q,
@@ -1160,6 +1308,56 @@ const Practice = {
     $('prSumStreakLbl').textContent = tr(PR_UI.lblStreak);
     $('prSumScore').textContent = this.score;
     $('prSumScoreLbl').textContent = tr(PR_UI.lblScore);
+
+    // Pato Ventura acompaña en el resumen de ronda y ofrece repasar los mismos o unos parecidos
+    const sumPato = $('prSumPatoBox');
+    if (sumPato && typeof PatoVentura !== 'undefined') {
+      const hasSessionErrs = this.sessionRecordedMistakeIds && this.sessionRecordedMistakeIds.length > 0;
+      const sumMsg = hasSessionErrs
+        ? L(
+            `¡Cuac! Gran esfuerzo 🐥. He guardado ${this.sessionRecordedMistakeIds.length} ${this.sessionRecordedMistakeIds.length === 1 ? 'reto' : 'retos'} en tu Apartado de Errores y en la URL. ¿Quieres repasar ahora los mismos o probar unos parecidos?`,
+            `Kuak! Ahalegin bikaina 🐥. ${this.sessionRecordedMistakeIds.length} erronka gorde ditut Akatsen Atalean eta URLan. Nahi duzu orain berdinak edo antzekoak berrikusi?`,
+            `Quack! Great effort 🐥. I saved ${this.sessionRecordedMistakeIds.length} ${this.sessionRecordedMistakeIds.length === 1 ? 'challenge' : 'challenges'} in your Mistake Section and URL. Want to review the exact same ones or try similar ones right now?`
+          )
+        : L(
+            '¡Cuaaac! ¡Partida completada sin nuevos errores! Estoy súper orgulloso de acompañarte en tu camino.',
+            'Kuaaak! Partida amaituta akats berririk gabe! Oso harro nago zure bidean laguntzeaz.',
+            'Quaaack! Round completed with zero new mistakes! I’m super proud to walk beside you!'
+          );
+      sumPato.innerHTML = `
+        <div class="pato-avatar-btn" id="prSumPatoAv">${PatoVentura.renderSVG(hasSessionErrs ? 'notebook' : 'celebrate')}</div>
+        <div class="pato-bubble">
+          <div class="pato-bubble-name">🐥 Pato Ventura</div>
+          <div class="pato-bubble-msg">${tr(sumMsg)}</div>
+        </div>
+        <button type="button" class="card-speak-btn" id="prSumPatoSpk" title="🔊">🔊</button>
+      `;
+      const spkSum = () => {
+        PatoVentura.quack();
+        TTS.speak(tr(sumMsg), $('prSumPatoSpk'), sumPato);
+      };
+      $('prSumPatoAv').addEventListener('click', spkSum);
+      $('prSumPatoSpk').addEventListener('click', spkSum);
+    }
+
+    const errBox = $('prSumErrActions');
+    if (errBox && typeof MistakeBank !== 'undefined') {
+      const sessionEntries = (this.sessionRecordedMistakeIds || [])
+        .map(id => MistakeBank.items.find(x => x.id === id))
+        .filter(Boolean);
+      const targetEntries = sessionEntries.length ? sessionEntries : MistakeBank.getFiltered({ status: 'pending' });
+      if (targetEntries.length > 0) {
+        errBox.classList.remove('hidden');
+        $('prBtnRevSame').textContent = tr(L('🔁 Repasar los mismos', '🔁 Berrikusi berdinak', '🔁 Review exact same'));
+        $('prBtnRevSimilar').textContent = tr(L('✨ Practicar parecidos', '✨ Praktikatu antzekoak', '✨ Practice similar ones'));
+        $('prBtnOpenMistakes').textContent = tr(L('📓 Apartado de Errores (URL)', '📓 Akatsen Atala (URL)', '📓 Mistake Section (URL)'));
+        $('prBtnRevSame').onclick = () => this.startMistakeReview('exact', targetEntries);
+        $('prBtnRevSimilar').onclick = () => this.startMistakeReview('similar', targetEntries, Math.max(4, targetEntries.length));
+        $('prBtnOpenMistakes').onclick = () => AppNav.openMistakesView();
+      } else {
+        errBox.classList.add('hidden');
+      }
+    }
 
     $('prRevTitle').textContent = tr(PR_UI.revTitle);
     const list = $('prRevList');
@@ -1177,16 +1375,17 @@ const Practice = {
       });
     }
 
+    const isRev = (this.modId === 'mistakes_exact' || this.modId === 'mistakes_similar');
     $('prBtnReport').textContent = tr(PR_UI.btnReport);
     $('prBtnRepeat').textContent = tr(PR_UI.btnRepeat);
     const nextLvlBtn = $('prBtnNextLvl');
-    if (this.modId !== 'custom' && (this.level === 'bajo' || this.level === 'medio')) {
+    if (!isRev && this.modId !== 'custom' && (this.level === 'bajo' || this.level === 'medio')) {
       nextLvlBtn.textContent = tr(PR_UI.btnNextLvl);
       nextLvlBtn.classList.remove('hidden');
     } else {
       nextLvlBtn.classList.add('hidden');
     }
-    $('prBtnLevels').classList.toggle('hidden', this.modId === 'custom');
+    $('prBtnLevels').classList.toggle('hidden', this.modId === 'custom' || isRev);
     $('prBtnLevels').textContent = tr(PR_UI.btnLevels);
     $('prBtnHome').textContent = tr(PR_UI.btnHome);
   }
