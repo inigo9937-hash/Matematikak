@@ -23,7 +23,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Matematikak · Aula Inclusiva y Estación Espacial</title>
+<title>Matematikak · ES · EU · EN · Aula Inclusiva y Sala de Control</title>
 <style>
 ${css}
 </style>
@@ -32,281 +32,306 @@ ${css}
 
 <div class="stars" aria-hidden="true"></div>
 
-<!-- ================= BARRA SUPERIOR GLOBAL + ACCESIBILIDAD + TIENDA + DOCENTE ================= -->
-<header id="appTopBar">
-  <div class="topbar-left">
-    <span class="brand-logo">🧮 MATEMATIKAK</span>
-    <button id="btnGoHome" class="nav-pill-btn hidden" type="button">🏠 Menú</button>
-    <div id="btnOpenShop" class="stars-Wallet" role="button" tabindex="0" title="Tienda de Recompensas Simbólicas">
-      <span id="topAvatarIcon" style="font-size:1.25rem;">👩‍🚀</span>
-      <span>⭐ <span id="topCoinsCount">0</span></span>
-      <span id="topShopLbl" style="font-size:0.78rem;opacity:0.9;">Tienda</span>
-      <span style="opacity:0.45;">|</span>
-      <span style="font-size:0.76rem;color:var(--muted);">🏆 <span id="topStarsCount">0/81</span></span>
-    </div>
-  </div>
-  <div class="topbar-right">
-    <button id="btnCalmMode" class="access-pill" type="button" aria-pressed="false" title="Modo Sin presión / Calma">🌿 Calma</button>
-    <button id="btnEasyRead" class="access-pill" type="button" aria-pressed="false" title="Tipografía de lectura fácil y fondo crema">📖 Lectura fácil</button>
-    <button id="btnTeacherMode" class="access-pill" type="button" title="Espacio Docente: Informe y Niveles Personalizados">👩‍🏫 Aula</button>
-    <div id="langBar" role="group" aria-label="Idioma / Hizkuntza">
-      <button class="lang-btn active" data-lang="es" type="button">ES</button>
-      <button class="lang-btn" data-lang="eu" type="button">EU</button>
-    </div>
-  </div>
-</header>
-
 <!-- ================= CONTENEDOR PRINCIPAL (#app) ================= -->
 <div id="app">
 
-<!-- ================= VISTA 1: HUB PRINCIPAL ================= -->
-<main id="hubView" class="app-view">
-  <section class="hub-hero">
-    <h1 id="hubHeroTitle">✨ MATEMATIKAK · AULA INCLUSIVA ✨</h1>
-    <p id="hubHeroSub"></p>
+  <!-- ================= BARRA SUPERIOR GLOBAL + VOZ + ACCESIBILIDAD + IDIOMAS ================= -->
+  <header id="topBar">
+    <div class="brand-group">
+      <button id="topAvatarBtn" class="avatar-chip" type="button" title="Avatar / Tienda">
+        <span id="topAvatarIcon">👩‍🚀</span>
+      </button>
+      <span id="brandLogoBtn" class="brand-logo" style="cursor:pointer;">🧮 MATEMATIKAK</span>
+      <button id="btnGoHome" class="home-btn hidden" type="button">🏠 Menú</button>
+      <button id="btnOpenShop" class="star-pill" type="button" title="Tienda de Recompensas Simbólicas">
+        <span>⭐ <span id="topCoinsCount">0</span></span>
+        <span id="topShopLbl">Tienda</span>
+        <span style="opacity:0.45;">|</span>
+        <span style="opacity:0.88;">🏆 <span id="topStarsCount">0/81</span></span>
+      </button>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnAutoRead" class="ctrl-btn" type="button" aria-pressed="false" title="Leer en voz alta automáticamente cada pregunta (para personas que no saben leer)">🔊 Voz auto</button>
+      <button id="btnCalmMode" class="ctrl-btn" type="button" aria-pressed="false" title="Modo Calma / Sin presión">🌿 Calma</button>
+      <button id="btnEasyRead" class="ctrl-btn" type="button" aria-pressed="false" title="Lectura fácil y fondo crema">📖 Lectura fácil</button>
+      <button id="btnTeacherMode" class="ctrl-btn" type="button" title="Espacio Docente: Informe y Niveles Personalizados">👩‍🏫 Aula</button>
+      <div class="lang-bar-group" role="group" aria-label="Idioma / Hizkuntza / Language">
+        <button class="lang-btn active" data-lang="es" type="button">ES</button>
+        <button class="lang-btn" data-lang="eu" type="button">EU</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= VISTA 1: HUB PRINCIPAL ================= -->
+  <main id="hubView" class="view">
+    <section class="hub-hero">
+      <h1 id="hubHeroTitle">✨ MATEMATIKAK · AULA INCLUSIVA ✨</h1>
+      <p id="hubHeroSub"></p>
+    </section>
+
+    <div class="level-filter-bar" role="group" aria-label="Filtro rápido de nivel">
+      <span id="hubFilterLbl" class="filter-label">🎯 Nivel rápido:</span>
+      <button id="fltAll" class="lvl-filter-btn active" data-filter="all" type="button">Todos</button>
+      <button id="fltBajo" class="lvl-filter-btn" data-filter="bajo" type="button">🌱 Bajo</button>
+      <button id="fltMedio" class="lvl-filter-btn" data-filter="medio" type="button">⭐ Medio</button>
+      <button id="fltAlto" class="lvl-filter-btn" data-filter="alto" type="button">🚀 Alto</button>
+    </div>
+
+    <!-- Banner de Adaptación Curricular Personalizada (visible cuando el docente la activa) -->
+    <div id="hubCustomBanner" class="custom-level-banner hidden">
+      <div>
+        <span id="hubCustomTag" class="special-tag">👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA</span>
+        <div id="hubCustomTitle" style="font-weight:900;font-size:1.15rem;margin-top:0.2rem;">Nivel personalizado</div>
+      </div>
+      <button id="hubCustomPlayBtn" class="btn gold" type="button">▶️ Jugar nivel personalizado</button>
+    </div>
+
+    <div id="hubSecCurriculum" class="hub-section-title">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
+    <div id="modulesCatalogGrid" class="hub-grid"></div>
+
+    <div id="hubSecMission" class="hub-section-title">🛸 MISIÓN ESPECIAL GAMIFICADA</div>
+    <div id="crBannerCard" class="special-banner">
+      <div class="special-info">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+          <span id="crCardBadge" class="special-tag" style="margin-bottom:0;">⭐ JUEGO INTEGRADO · 3 NIVELES</span>
+          <button id="crSpeakCardBtn" class="card-speak-btn" type="button" title="Escuchar descripción">🔊</button>
+        </div>
+        <h2 id="crCardTitle">🛰️ Sala de Control — Estación Pitágoras-6</h2>
+        <p id="crCardDesc"></p>
+      </div>
+      <div class="special-actions" style="min-width:auto;">
+        <button id="crCardBtn" class="btn gold" type="button">🚀 Entrar a la Estación</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VISTA 2: SELECTOR DE NIVEL (BAJO · MEDIO · ALTO) ================= -->
+  <section id="levelSelectView" class="view hidden">
+    <div class="level-picker-box">
+      <div id="lvlModIcon" class="lp-icon">🍎</div>
+      <h2 id="lvlModTitle" class="lp-title">Módulo</h2>
+      <p id="lvlModDesc" class="lp-desc"></p>
+      <p id="lvlChoosePrompt" style="font-weight:800;color:var(--cyan);margin-bottom:0.75rem;"></p>
+
+      <div id="lvlCardsGrid" class="lp-cards"></div>
+
+      <div>
+        <label id="lvlTimedRow" class="timer-toggle-row" for="lvlTimedCheck">
+          <input type="checkbox" id="lvlTimedCheck" />
+          <span id="lvlTimedText">⏱️ Activar barra de tiempo por pregunta</span>
+        </label>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-top:0.4rem;">
+        <button id="lvlBackHubBtn" class="btn secondary" type="button">⬅️ Volver</button>
+      </div>
+    </div>
   </section>
 
-  <!-- Banner de Adaptación Curricular Personalizada (visible cuando el docente la activa) -->
-  <div id="hubCustomBanner" class="custom-level-banner hidden">
-    <div class="cl-info">
-      <span id="hubCustomTag" class="cl-tag">👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA</span>
-      <div id="hubCustomTitle" class="cl-title">Nivel personalizado</div>
-    </div>
-    <button id="hubCustomPlayBtn" class="action-btn primary" type="button">▶️ Jugar nivel personalizado</button>
-  </div>
-
-  <div id="hubSecCurriculum" class="section-label">📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)</div>
-  <div id="modulesCatalogGrid" class="modules-catalog"></div>
-
-  <div id="hubSecMission" class="section-label">🛸 MISIÓN ESPECIAL GAMIFICADA</div>
-  <div class="special-mission-card">
-    <div class="sm-info">
-      <span id="crCardBadge" class="sm-tag">⭐ JUEGO INTEGRADO · 3 NIVELES</span>
-      <h2 id="crCardTitle">🛰️ Sala de Control — Estación Pitágoras-6</h2>
-      <p id="crCardDesc"></p>
-    </div>
-    <button id="crCardBtn" class="sm-play-btn" type="button">🚀 Entrar</button>
-  </div>
-</main>
-
-<!-- ================= VISTA 2: SELECTOR DE NIVEL (BAJO · MEDIO · ALTO) ================= -->
-<section id="levelSelectView" class="app-view hidden">
-  <div class="panel">
-    <div class="lvl-header">
-      <span id="lvlModIcon" class="big-icon">🍎</span>
-      <h2 id="lvlModTitle">Módulo</h2>
-      <p id="lvlModDesc" class="sub"></p>
-      <p id="lvlChoosePrompt" style="font-weight:700;color:var(--cyan);margin-bottom:0.4rem;"></p>
-    </div>
-
-    <div id="lvlCardsGrid" class="lvl-cards-grid"></div>
-
-    <div id="lvlTimedRow" class="timed-toggle-row">
-      <label class="toggle-lbl" for="lvlTimedCheck">
-        <input type="checkbox" id="lvlTimedCheck" />
-        <span id="lvlTimedText">⏱️ Activar barra de tiempo por pregunta</span>
-      </label>
-    </div>
-
-    <div class="center-actions">
-      <button id="lvlBackHubBtn" class="action-btn secondary" type="button">⬅️ Volver</button>
-    </div>
-  </div>
-</section>
-
-<!-- ================= VISTA 3: MOTOR DE PRÁCTICA INTERACTIVA INCLUSIVA ================= -->
-<section id="practiceView" class="app-view hidden">
-  <!-- Zona de juego -->
-  <div id="prPlayArea">
-    <div class="practice-hud">
-      <div class="pr-left">
-        <button id="prExitLevelsBtn" class="nav-pill-btn" type="button" title="Niveles">⬅️</button>
-        <span id="prModTag" class="pr-mod-tag">🍎 Módulo</span>
-        <span id="prLvlTag" class="pr-lvl-tag bajo">🌱 Nivel Bajo</span>
+  <!-- ================= VISTA 3: MOTOR DE PRÁCTICA INTERACTIVA + VOZ NO LECTORES ================= -->
+  <section id="practiceView" class="view hidden">
+    <!-- Zona de juego -->
+    <div id="prPlayArea" class="practice-wrap">
+      <div class="pr-hud">
+        <div class="pr-meta">
+          <button id="prExitLevelsBtn" class="home-btn" type="button" title="Cambiar nivel">⬅️</button>
+          <span id="prModTag" class="pr-tag">🍎 Módulo</span>
+          <span id="prLvlTag" class="pr-lvl-tag bajo">🌱 Nivel Bajo</span>
+        </div>
+        <div id="prProgressDots" class="pr-progress-dots"></div>
+        <div class="pr-stats">
+          <span class="pr-stat-chip">⭐ <span id="prScoreVal">0</span></span>
+          <span class="pr-stat-chip streak-chip">🔥 <span id="prStreakVal">0</span></span>
+          <span class="pr-stat-chip">📋 <span id="prQCounter">1/8</span></span>
+        </div>
       </div>
-      <div id="prProgressDots" class="pr-progress-dots"></div>
-      <div style="display:flex;gap:0.45rem;align-items:center;">
-        <span class="chip">⭐ <span id="prScoreVal" class="val">0</span></span>
-        <span class="chip streak-chip">🔥 <span id="prStreakVal" class="val">0</span></span>
-        <span class="chip">📋 <span id="prQCounter" class="val">1/8</span></span>
+
+      <div class="pr-card">
+        <div id="prTimerWrap" class="hidden" style="width:100%;"><div id="prTimerBar"></div></div>
+
+        <!-- Enunciado + Barra prominente de Lectura por Voz para personas que NO saben leer -->
+        <div id="prQuestion" class="pr-question"></div>
+        <div id="prAudioBar" class="audio-reader-bar">
+          <button id="prTtsBtn" class="tts-big-btn" type="button">
+            <span class="spk-ico">🔊</span><span>Escuchar pregunta</span>
+          </button>
+          <button id="prReadOptsBtn" class="tts-opts-btn" type="button">
+            <span class="spk-ico">🔊</span><span>1·2·3 Opciones</span>
+          </button>
+        </div>
+        <div id="prHelperNote" class="pr-helper-note hidden"></div>
+
+        <!-- Barra de Andamiaje Visual NEE (Recta Numérica + Bloques Base 10 + Pistas 2 pasos) -->
+        <div class="scaffolding-toolbar">
+          <button id="prBtnNL" class="scaf-toggle-btn" type="button">📏 Recta numérica</button>
+          <button id="prBtnB10" class="scaf-toggle-btn" type="button">🧱 Bloques Base 10</button>
+          <button id="prHintBtn" class="hint-btn" type="button">💡 Pista (1/2)</button>
+        </div>
+        <div id="prManipDrawer" class="manipulative-drawer hidden"></div>
+
+        <div id="prVisual" class="pr-visual"></div>
+        <div id="prOptions" class="pr-options"></div>
+
+        <div class="pr-action-bar">
+          <button id="prCheckBtn" class="check-btn hidden" type="button">✅ Comprobar</button>
+        </div>
+
+        <div id="prHintBox" class="hint-box hidden"></div>
+        <div id="prFeedbackBox" class="feedback-box hidden"></div>
+
+        <div class="pr-action-bar">
+          <button id="prNextBtn" class="next-btn hidden" type="button">Siguiente ➡️</button>
+        </div>
       </div>
     </div>
 
-    <div class="practice-card">
-      <div id="prTimerWrap" class="timer-wrap hidden"><div id="prTimerBar" class="timer-bar"></div></div>
+    <!-- Resumen de ronda -->
+    <div id="prSummaryArea" class="pr-summary-box hidden">
+      <div id="prSumStars" class="sum-stars">⭐⭐⭐</div>
+      <h2 id="prSumTitle">¡MUY BIEN!</h2>
+      <p id="prSumSub" class="subtitle"></p>
 
-      <!-- Enunciado + Síntesis de Voz (ES/EU) -->
-      <div class="question-row">
-        <div id="prQuestion" class="pr-question-text"></div>
-        <button id="prTtsBtn" class="tts-btn" type="button">🗣️ Leer enunciado</button>
-      </div>
-      <div id="prHelperNote" class="pr-helper-note hidden"></div>
-
-      <!-- Barra de Andamiaje Visual NEE (Recta Numérica + Bloques Base 10) -->
-      <div class="scaffolding-toolbar">
-        <button id="prBtnNL" class="scaf-btn" type="button">📏 Recta numérica</button>
-        <button id="prBtnB10" class="scaf-btn" type="button">🧱 Bloques Base 10</button>
-        <button id="prHintBtn" class="hint-trigger-btn" type="button">💡 Pista (1/2)</button>
-      </div>
-      <div id="prManipDrawer" class="manipulative-drawer hidden"></div>
-
-      <div id="prVisual" class="pr-visual-stage"></div>
-      <div id="prOptions" class="options"></div>
-
-      <div class="pr-actions-bar">
-        <button id="prCheckBtn" class="action-btn primary hidden" type="button">✅ Comprobar</button>
+      <div class="summary">
+        <div class="card"><div class="big" id="prSumHits">8/8</div><div class="lbl" id="prSumHitsLbl">✅ Resueltas</div></div>
+        <div class="card streak-chip"><div class="big" id="prSumStreak">0</div><div class="lbl" id="prSumStreakLbl">🔥 Mejor racha</div></div>
+        <div class="card"><div class="big" id="prSumScore">0</div><div class="lbl" id="prSumScoreLbl">⭐ Puntos</div></div>
       </div>
 
-      <div id="prHintBox" class="hint-box hidden"></div>
-      <div id="prFeedbackBox" class="feedback-box hidden"></div>
+      <div class="review-box">
+        <h3 id="prRevTitle">📓 CUADERNO DE REPASO</h3>
+        <div id="prRevList"></div>
+      </div>
 
-      <div class="pr-actions-bar">
-        <button id="prNextBtn" class="action-btn primary hidden" type="button">Siguiente ➡️</button>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-top:0.35rem;">
+        <button id="prBtnRepeat" class="btn gold" type="button">🔁 Repetir</button>
+        <button id="prBtnNextLvl" class="btn hidden" type="button">⬆️ Siguiente nivel</button>
+        <button id="prBtnReport" class="btn secondary" type="button">📊 Informe de sesión</button>
+        <button id="prBtnLevels" class="btn secondary" type="button">🎚️ Cambiar nivel</button>
+        <button id="prBtnHome" class="btn secondary" type="button">🏠 Menú principal</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Resumen de ronda -->
-  <div id="prSummaryArea" class="panel hidden">
-    <div id="prSumStars" class="medal">⭐⭐⭐</div>
-    <h2 id="prSumTitle">¡MUY BIEN!</h2>
-    <p id="prSumSub" class="sub"></p>
+  <!-- ================= VISTA 4: SALA DE CONTROL / KONTROL GELA / CONTROL ROOM ================= -->
+  <section id="controlRoomView" class="view hidden" style="padding:0;">
+    <div id="crWrapper" style="width:100%;">
+      <div id="alarmVignette" aria-hidden="true"></div>
 
-    <div class="summary-grid">
-      <div class="stat"><div class="val" id="prSumHits">8/8</div><div class="lbl" id="prSumHitsLbl">✅ Resueltas</div></div>
-      <div class="stat streak-chip"><div class="val" id="prSumStreak">0</div><div class="lbl" id="prSumStreakLbl">🔥 Mejor racha</div></div>
-      <div class="stat"><div class="val" id="prSumScore">0</div><div class="lbl" id="prSumScoreLbl">⭐ Puntos</div></div>
-    </div>
-
-    <div class="blackbox">
-      <h3 id="prRevTitle">📓 CUADERNO DE REPASO</h3>
-      <div id="prRevList"></div>
-    </div>
-
-    <div class="center-actions">
-      <button id="prBtnRepeat" class="action-btn primary" type="button">🔁 Repetir</button>
-      <button id="prBtnNextLvl" class="action-btn primary hidden" type="button">⬆️ Siguiente nivel</button>
-      <button id="prBtnReport" class="action-btn secondary" type="button">📊 Informe de sesión</button>
-      <button id="prBtnLevels" class="action-btn secondary" type="button">🎚️ Cambiar nivel</button>
-      <button id="prBtnHome" class="action-btn secondary" type="button">🏠 Menú principal</button>
-    </div>
-  </div>
-</section>
-
-<!-- ================= VISTA 4: SALA DE CONTROL / KONTROL GELA ================= -->
-<section id="controlRoomView" class="app-view hidden">
-  <div id="hud" class="hidden">
-    <div class="hud-row">
-      <div class="chip">⭐ <span class="val" id="hScore">0</span></div>
-      <div class="chip streak-chip">🔥 <span class="val" id="hStreak">0</span></div>
-      <div class="chip">🔋 <span class="val" id="hEnergy">0</span></div>
-      <div class="chip hull-chip">🛡️ <span class="val" id="hHull">💙💙💙</span></div>
-      <div class="chip">🔧 <span class="val" id="hFixed">0/6</span></div>
-    </div>
-    <div id="overchargeBadge" class="hidden">⚡ SOBRECARGA — PUNTOS ×2 ⚡</div>
-  </div>
-
-  <!-- Lobby de Sala de Control -->
-  <div id="startScreen" class="panel">
-    <h1 id="stTitle">🛰️ SALA DE CONTROL</h1>
-    <p class="sub" id="stSub"></p>
-    <p style="text-align:center;font-weight:700;color:var(--cyan);font-size:0.95rem;" id="stChoose"></p>
-    <div class="ranks">
-      <button class="rank-btn" data-rank="cadete" type="button"></button>
-      <button class="rank-btn" data-rank="ingeniero" type="button"></button>
-      <button class="rank-btn" data-rank="comandante" type="button"></button>
-    </div>
-    <p class="sub" style="margin-top:1.1rem;margin-bottom:0.4rem;font-size:0.85rem;" id="stPowers"></p>
-    <div class="center-actions">
-      <button id="crBackHubStart" class="action-btn secondary" type="button">🏠 Volver al Menú Principal</button>
-    </div>
-  </div>
-
-  <!-- Tablero de 6 sistemas -->
-  <div id="controlRoom" class="panel hidden">
-    <div class="mission-banner" id="missionMsg"></div>
-    <div class="modules-grid" id="modulesGrid"></div>
-  </div>
-
-  <!-- Modal de reto Sala de Control -->
-  <div id="challenge" class="hidden">
-    <div class="challenge-box" id="challengeBox">
-      <div class="ch-head">
-        <span class="ch-mod" id="chModule">⚛️ REACTOR</span>
-        <span class="sabotage-tag hidden" id="chSabotage">⚠ SABOTAJE DETECTADO ⚠</span>
-        <span class="freeze-tag" id="chFreezeTag">🧊 SISTEMA CONGELADO</span>
+      <div id="hud" class="hidden">
+        <div class="hud-chip">⭐ <span class="v" id="hScore">0</span></div>
+        <div class="hud-chip streak-chip">🔥 <span class="v" id="hStreak">0</span></div>
+        <div class="hud-chip">🔋 <span class="v" id="hEnergy">0</span></div>
+        <div class="hud-chip hull-chip">🛡️ <span class="v" id="hHull">💙💙💙</span></div>
+        <div class="hud-chip">🔧 <span class="v" id="hFixed">0/6</span></div>
       </div>
-      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
-      <div id="chRewardTag" style="text-align:center;font-size:0.8rem;color:var(--amber);margin-bottom:0.4rem;font-weight:700;"></div>
-      <div class="question-row" style="margin-bottom:0.5rem;">
-        <div id="chQuestion" style="margin-bottom:0;"></div>
-        <button id="crTtsBtn" class="tts-btn" type="button">🗣️ Leer reto</button>
-      </div>
-      <div id="chVisual"></div>
-      <div class="options" id="chOptions"></div>
-      <button class="scanner-btn hidden" id="scannerBtn" type="button"></button>
-      <div id="chHint" class="hidden"></div>
-      <div class="powers">
-        <button class="pbtn" id="pw5050" type="button"></button>
-        <button class="pbtn" id="pwFreeze" type="button"></button>
-        <button class="pbtn" id="pwDouble" type="button"></button>
-      </div>
-      <div id="chFeedback" class="hidden"></div>
-    </div>
-  </div>
+      <div id="overchargeBadge" class="hidden">⚡ SOBRECARGA — PUNTOS ×2 ⚡</div>
 
-  <!-- Fin de misión Sala de Control -->
-  <div id="endScreen" class="panel hidden">
-    <div class="medal" id="medal">🏆</div>
-    <h1 id="endTitle"></h1>
-    <p class="sub" id="endPhrase"></p>
-    <div class="summary-grid">
-      <div class="stat"><div class="val" id="eFixed">0/6</div><div class="lbl" id="eFixedLbl"></div></div>
-      <div class="stat streak-chip"><div class="val" id="eStreak">0</div><div class="lbl" id="eStreakLbl"></div></div>
-      <div class="stat"><div class="val" id="eScore">0</div><div class="lbl" id="eScoreLbl"></div></div>
+      <!-- Lobby de Sala de Control -->
+      <div id="startScreen" class="cr-screen">
+        <h1 id="stTitle" style="font-size:var(--fs-hero);color:var(--cyan);">🛰️ SALA DE CONTROL</h1>
+        <p class="subtitle" id="stSub"></p>
+        <p style="font-weight:800;color:var(--cyan);font-size:var(--fs-small);" id="stChoose"></p>
+        <div class="ranks">
+          <button class="rank-btn cadete" data-rank="cadete" type="button"></button>
+          <button class="rank-btn ingeniero" data-rank="ingeniero" type="button"></button>
+          <button class="rank-btn comandante" data-rank="comandante" type="button"></button>
+        </div>
+        <p class="subtitle" style="font-size:var(--fs-xs);opacity:0.9;" id="stPowers"></p>
+        <div>
+          <button id="crBackHubStart" class="btn secondary" type="button">🏠 Volver al Menú Principal</button>
+        </div>
+      </div>
+
+      <!-- Tablero de 6 sistemas -->
+      <div id="controlRoom" class="hidden">
+        <div id="missionMsg"></div>
+        <div id="modulesGrid"></div>
+      </div>
+
+      <!-- Modal de reto Sala de Control + Lectura por Voz para no lectores -->
+      <div id="challenge" class="hidden">
+        <div id="challengeBox">
+          <div id="chModule">⚛️ REACTOR</div>
+          <div class="sabotage-head hidden" id="chSabotage">⚠ SABOTAJE DETECTADO ⚠</div>
+          <div id="timerWrap"><div id="timerBar"></div></div>
+          <div id="chRewardTag"></div>
+          <div id="chQuestion"></div>
+          <div class="audio-reader-bar">
+            <button id="crTtsBtn" class="tts-big-btn prominent" type="button">
+              <span class="spk-ico">🔊</span><span>Escuchar reto</span>
+            </button>
+            <button id="crReadOptsBtn" class="tts-opts-btn" type="button">
+              <span class="spk-ico">🔊</span><span>1·2·3 Opciones</span>
+            </button>
+          </div>
+          <div id="chVisual"></div>
+          <div id="chOptions"></div>
+          <div id="powerRow">
+            <button class="pw hidden" id="scannerBtn" type="button"></button>
+            <button class="pw" id="pw5050" type="button"></button>
+            <button class="pw" id="pwFreeze" type="button"></button>
+            <button class="pw" id="pwDouble" type="button"></button>
+          </div>
+          <div id="chHint" class="hidden"></div>
+          <div id="chFeedback" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Fin de misión Sala de Control -->
+      <div id="endScreen" class="cr-screen hidden">
+        <div id="medal" style="font-size:clamp(3rem,8vw,4.5rem);">🏆</div>
+        <h1 id="endTitle" style="font-size:var(--fs-hero);color:var(--amber);"></h1>
+        <p class="subtitle" id="endPhrase"></p>
+        <div class="summary">
+          <div class="card"><div class="big" id="eFixed">0/6</div><div class="lbl" id="eFixedLbl"></div></div>
+          <div class="card streak-chip"><div class="big" id="eStreak">0</div><div class="lbl" id="eStreakLbl"></div></div>
+          <div class="card"><div class="big" id="eScore">0</div><div class="lbl" id="eScoreLbl"></div></div>
+        </div>
+        <div id="blackBox">
+          <h3 id="bbTitle"></h3>
+          <div id="bbList"></div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-top:0.35rem;">
+          <button class="btn gold" id="replayBtn" type="button"></button>
+          <button class="btn secondary" id="crReportBtn" type="button">📊 Informe</button>
+          <button class="btn secondary" id="rankBtn" type="button"></button>
+          <button class="btn secondary" id="crBackHubEnd" type="button"></button>
+        </div>
+      </div>
     </div>
-    <div class="blackbox">
-      <h3 id="bbTitle"></h3>
-      <div id="bbList"></div>
-    </div>
-    <div class="center-actions">
-      <button class="action-btn primary" id="replayBtn" type="button"></button>
-      <button class="action-btn secondary" id="crReportBtn" type="button">📊 Informe</button>
-      <button class="action-btn secondary" id="rankBtn" type="button"></button>
-      <button class="action-btn secondary" id="crBackHubEnd" type="button"></button>
-    </div>
-  </div>
-</section>
+  </section>
 
 </div><!-- /#app -->
 
 <!-- ================= MODAL TIENDA DE RECOMPENSAS SIMBÓLICAS ================= -->
-<div id="shopModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-  <div class="modal-card">
+<div id="shopModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
     <div class="modal-header">
       <h2 id="shopTitle">🎁 Tienda de Recompensas</h2>
       <button id="shopCloseBtn" class="modal-close" type="button" aria-label="Cerrar">✕</button>
     </div>
-    <div id="shopCoinsBanner" style="margin-bottom:0.75rem;font-size:0.95rem;"></div>
-    <div class="shop-tabs">
-      <button id="shopTabAvatars" class="shop-tab active" type="button">🦊 Avatares</button>
-      <button id="shopTabThemes" class="shop-tab" type="button">🎨 Temas</button>
-      <button id="shopTabBadges" class="shop-tab" type="button">🏅 Insignias</button>
+    <div id="shopCoinsBanner" style="font-size:0.95rem;"></div>
+    <div class="teacher-tabs">
+      <button id="shopTabAvatars" class="t-tab active" type="button">🦊 Avatares</button>
+      <button id="shopTabThemes" class="t-tab" type="button">🎨 Temas</button>
+      <button id="shopTabBadges" class="t-tab" type="button">🏅 Insignias</button>
     </div>
     <div id="shopBody"></div>
   </div>
 </div>
 
 <!-- ================= MODAL DOCENTE / SEGUIMIENTO Y NIVEL PERSONALIZADO ================= -->
-<div id="teacherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-  <div class="modal-card">
+<div id="teacherModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
     <div class="modal-header">
       <h2 id="teacherTitle">👩‍🏫 Espacio Docente</h2>
       <button id="teacherCloseBtn" class="modal-close" type="button" aria-label="Cerrar">✕</button>
     </div>
-    <div class="shop-tabs">
-      <button id="tTabReport" class="shop-tab active" type="button">📊 Informe de sesión</button>
-      <button id="tTabCustom" class="shop-tab" type="button">🔐 Nivel personalizado</button>
+    <div class="teacher-tabs">
+      <button id="tTabReport" class="t-tab active" type="button">📊 Informe de sesión</button>
+      <button id="tTabCustom" class="t-tab" type="button">🔐 Nivel personalizado</button>
     </div>
     <div id="teacherBody"></div>
   </div>
@@ -314,10 +339,12 @@ ${css}
 
 <!-- ================= TOAST DE INSIGNIA PEDAGÓGICA ================= -->
 <div id="toastBadge" class="hidden" role="status" aria-live="polite">
-  <span id="toastIcon" class="tb-icon">🏅</span>
-  <div class="tb-txt">
-    <strong id="toastHeadline">¡Insignia desbloqueada!</strong>
-    <span id="toastSub"></span>
+  <div style="display:flex;align-items:center;gap:0.65rem;">
+    <span id="toastIcon" style="font-size:1.8rem;">🏅</span>
+    <div>
+      <div id="toastHeadline" style="color:var(--amber);font-weight:900;">¡Insignia desbloqueada!</div>
+      <div id="toastSub" style="font-size:0.85rem;font-weight:700;"></div>
+    </div>
   </div>
 </div>
 

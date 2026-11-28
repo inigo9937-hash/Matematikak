@@ -1,9 +1,9 @@
 'use strict';
 /* ==========================================================================
-   MATEMATIKAK — Núcleo compartido:
-   Idioma ES/EU, Audio, Síntesis de Voz (TTS), Pictogramas estilo ARASAAC,
-   Accesibilidad (Calma / Lectura Fácil), Economía de Estrellas + Logros,
-   Telemetría Pedagógica e Informe Docente, y Niveles Personalizados.
+   MATEMATIKAK — Núcleo compartido Trilingüe (ES · EU · EN):
+   Idioma ES/EU/EN, Audio, Lectura Guiada por Voz para No Lectores (TTS + Foco),
+   Pictogramas estilo ARASAAC, Accesibilidad (Auto-Voz / Calma / Lectura Fácil),
+   Economía de Estrellas + Logros, Telemetría e Informe Docente, y Niveles PIN.
    ========================================================================== */
 
 const $ = id => document.getElementById(id);
@@ -17,13 +17,28 @@ const shuffle = a => {
   }
   return x;
 };
-const fmt = n => Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100).replace('.', ',');
+const fmt = n => {
+  if (Number.isInteger(n)) return String(n);
+  const s = String(Math.round(n * 100) / 100);
+  return window.LANG === 'en' ? s : s.replace('.', ',');
+};
 
-/* ---------- Sistema Bilingüe (Español / Euskara) ---------- */
+/* ---------- Sistema Trilingüe (Español / Euskara / English) ---------- */
 window.LANG = 'es';
-const L = (es, eu) => ({ es, eu });
-const LL = v => (v && typeof v === 'object' && 'es' in v) ? v : { es: String(v), eu: String(v) };
-const tr = v => (v && typeof v === 'object' && 'es' in v) ? v[window.LANG] : v;
+const L = (es, eu, en) => ({ es, eu, en: en !== undefined ? en : es });
+const LL = v => {
+  if (v && typeof v === 'object' && 'es' in v) {
+    return { es: v.es, eu: v.eu, en: v.en !== undefined ? v.en : v.es };
+  }
+  const s = String(v);
+  return { es: s, eu: s, en: s };
+};
+const tr = v => {
+  if (v && typeof v === 'object' && 'es' in v) {
+    return v[window.LANG] !== undefined ? v[window.LANG] : v.es;
+  }
+  return v;
+};
 const fill = (lObj, params = {}) => {
   let s = tr(lObj);
   for (const k in params) s = s.replaceAll('{' + k + '}', params[k]);
@@ -33,7 +48,7 @@ const fill = (lObj, params = {}) => {
 const langListeners = [];
 function onLangChange(fn) { langListeners.push(fn); }
 function setLang(lang) {
-  if (lang !== 'es' && lang !== 'eu') return;
+  if (lang !== 'es' && lang !== 'eu' && lang !== 'en') return;
   TTS.stop();
   window.LANG = lang;
   document.documentElement.lang = window.LANG;
@@ -43,7 +58,9 @@ function setLang(lang) {
   langListeners.forEach(fn => fn());
 }
 function toggleGlobalLang() {
-  setLang(window.LANG === 'es' ? 'eu' : 'es');
+  const order = ['es', 'eu', 'en'];
+  const next = order[(order.indexOf(window.LANG) + 1) % order.length];
+  setLang(next);
 }
 
 /* ---------- Motor de Sonido Sintetizado (Web Audio API) ---------- */
@@ -112,7 +129,7 @@ const sfx = {
 };
 
 function spawnConfetti(count = 26) {
-  if (AccessConfig.easyRead) return; // Evita estímulos distractores en modo lectura fácil
+  if (AccessConfig.easyRead) return;
   const colors = ['#ffd93d', '#4ade80', '#60a5fa', '#f472b6', '#fb923c', '#a78bfa', '#4ff0e0'];
   const root = $('app');
   if (!root) return;
@@ -128,18 +145,20 @@ function spawnConfetti(count = 26) {
 }
 
 /* ==========================================================================
-   ACCESIBILIDAD SENSORIAL Y COGNITIVA (Modo Calma, Lectura Fácil, TTS)
+   ACCESIBILIDAD SENSORIAL Y COGNITIVA (Auto-Voz, Modo Calma, Lectura Fácil)
    ========================================================================== */
 const ACCESS_KEY = 'matematikak_access_v1';
 const AccessConfig = {
   calmMode: false,
   easyRead: false,
+  autoRead: false,
   pictosOn: true,
   load() {
     try {
       const raw = JSON.parse(localStorage.getItem(ACCESS_KEY) || '{}');
       this.calmMode = !!raw.calmMode;
       this.easyRead = !!raw.easyRead;
+      this.autoRead = !!raw.autoRead;
       if (typeof raw.pictosOn === 'boolean') this.pictosOn = raw.pictosOn;
     } catch (e) {}
   },
@@ -148,6 +167,7 @@ const AccessConfig = {
       localStorage.setItem(ACCESS_KEY, JSON.stringify({
         calmMode: this.calmMode,
         easyRead: this.easyRead,
+        autoRead: this.autoRead,
         pictosOn: this.pictosOn
       }));
     } catch (e) {}
@@ -162,12 +182,15 @@ const AccessConfig = {
 };
 AccessConfig.load();
 
-/* ---------- Síntesis de Voz Nativa (window.speechSynthesis ES / EU) ---------- */
+/* ---------- Síntesis de Voz y Lectura Guiada para No Lectores (ES / EU / EN) ---------- */
 const TTS = {
   speaking: false,
+  seqTimer: null,
+  activeBtn: null,
+  focusedEls: [],
+
   cleanForSpeech(rawText, lang) {
     let s = String(rawText || '').replace(/<[^>]+>/g, ' ');
-    // Eliminar emojis decorativos conservando letras, acentos, números y operadores matemáticos
     s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ');
     if (lang === 'eu') {
       s = s
@@ -182,6 +205,19 @@ const TTS = {
         .replace(/m³/g, ' metro kubiko ')
         .replace(/€/g, ' euro ')
         .replace(/%/g, ' ehuneko ');
+    } else if (lang === 'en') {
+      s = s
+        .replace(/\[\s*\?\s*\]/g, ' what number ')
+        .replace(/=\s*\?/g, ' equals how much ')
+        .replace(/\+/g, ' plus ')
+        .replace(/[−-]/g, ' minus ')
+        .replace(/[×*]/g, ' times ')
+        .replace(/÷/g, ' divided by ')
+        .replace(/=/g, ' equals ')
+        .replace(/m²/g, ' square meters ')
+        .replace(/m³/g, ' cubic meters ')
+        .replace(/€/g, ' euros ')
+        .replace(/%/g, ' percent ');
     } else {
       s = s
         .replace(/\[\s*\?\s*\]/g, ' qué número ')
@@ -198,46 +234,136 @@ const TTS = {
     }
     return s.replace(/\s+/g, ' ').trim();
   },
+
+  clearHighlights() {
+    this.focusedEls.forEach(el => {
+      if (el && el.classList) el.classList.remove('tts-reading-focus');
+    });
+    this.focusedEls = [];
+    if (this.activeBtn && this.activeBtn.classList) {
+      this.activeBtn.classList.remove('speaking');
+    }
+    this.activeBtn = null;
+    document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking'));
+    document.querySelectorAll('.tts-reading-focus').forEach(el => el.classList.remove('tts-reading-focus'));
+  },
+
   stop() {
+    clearTimeout(this.seqTimer);
+    this.seqTimer = null;
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     } catch (e) {}
     this.speaking = false;
-    document.querySelectorAll('.tts-btn').forEach(b => b.classList.remove('speaking'));
+    this.clearHighlights();
   },
-  speak(text, btnEl = null) {
+
+  pickVoice() {
+    const langCode = window.LANG === 'eu' ? 'eu-ES' : window.LANG === 'en' ? 'en-US' : 'es-ES';
+    const prefix = window.LANG === 'eu' ? 'eu' : window.LANG === 'en' ? 'en' : 'es';
+    const voices = ('speechSynthesis' in window && window.speechSynthesis.getVoices)
+      ? window.speechSynthesis.getVoices()
+      : [];
+    const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langCode.toLowerCase()))
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+    return { langCode, match };
+  },
+
+  speak(text, btnEl = null, focusEl = null) {
     if (!('speechSynthesis' in window)) return;
-    if (this.speaking) {
+    if (this.speaking && this.activeBtn === btnEl && btnEl !== null) {
       this.stop();
       return;
     }
-    const langCode = window.LANG === 'eu' ? 'eu-ES' : 'es-ES';
+    this.stop();
     const clean = this.cleanForSpeech(text, window.LANG);
     if (!clean) return;
     try {
-      window.speechSynthesis.cancel();
+      const { langCode, match } = this.pickVoice();
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = langCode;
-      u.rate = 0.92;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const prefix = window.LANG === 'eu' ? 'eu' : 'es';
-      const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langCode.toLowerCase()))
-        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      u.rate = 0.89;
       if (match) u.voice = match;
 
       this.speaking = true;
-      if (btnEl) btnEl.classList.add('speaking');
-      u.onend = () => { this.speaking = false; if (btnEl) btnEl.classList.remove('speaking'); };
-      u.onerror = () => { this.speaking = false; if (btnEl) btnEl.classList.remove('speaking'); };
+      this.activeBtn = btnEl;
+      if (btnEl && btnEl.classList) btnEl.classList.add('speaking');
+      if (focusEl && focusEl.classList) {
+        focusEl.classList.add('tts-reading-focus');
+        this.focusedEls.push(focusEl);
+      }
+      const done = () => {
+        this.speaking = false;
+        this.clearHighlights();
+      };
+      u.onend = done;
+      u.onerror = done;
       window.speechSynthesis.speak(u);
     } catch (e) {
       this.speaking = false;
+      this.clearHighlights();
     }
+  },
+
+  // Lee una secuencia (enunciado + opciones una por una iluminando cada botón en pantalla)
+  speakSequence(steps, triggerBtn = null) {
+    if (!('speechSynthesis' in window)) return;
+    if (this.speaking && this.activeBtn === triggerBtn && triggerBtn !== null) {
+      this.stop();
+      return;
+    }
+    this.stop();
+    const valid = (steps || []).filter(st => st && this.cleanForSpeech(st.text, window.LANG));
+    if (!valid.length) return;
+
+    this.speaking = true;
+    this.activeBtn = triggerBtn;
+    if (triggerBtn && triggerBtn.classList) triggerBtn.classList.add('speaking');
+
+    let idx = 0;
+    const playNext = () => {
+      if (!this.speaking || idx >= valid.length) {
+        this.speaking = false;
+        this.clearHighlights();
+        return;
+      }
+      this.focusedEls.forEach(el => el && el.classList && el.classList.remove('tts-reading-focus'));
+      this.focusedEls = [];
+
+      const cur = valid[idx++];
+      const clean = this.cleanForSpeech(cur.text, window.LANG);
+      const { langCode, match } = this.pickVoice();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = langCode;
+      u.rate = 0.88;
+      if (match) u.voice = match;
+
+      if (cur.focusEl && cur.focusEl.classList) {
+        cur.focusEl.classList.add('tts-reading-focus');
+        this.focusedEls.push(cur.focusEl);
+      }
+      u.onend = () => {
+        if (!this.speaking) return;
+        this.seqTimer = setTimeout(playNext, 260);
+      };
+      u.onerror = () => {
+        this.speaking = false;
+        this.clearHighlights();
+      };
+      try {
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        this.speaking = false;
+        this.clearHighlights();
+      }
+    };
+
+    playNext();
   }
 };
 
 /* ==========================================================================
-   APOYO PICTOGRÁFICO EN ENUNCIADOS (ESTILO ARASAAC — ES & EU)
+   APOYO PICTOGRÁFICO EN ENUNCIADOS (ESTILO ARASAAC — ES, EU & EN)
    ========================================================================== */
 const PICTO_RULES = [
   // Español
@@ -283,16 +409,42 @@ const PICTO_RULES = [
   { re: /\b(lagunen|lagunak|lagun)\b/gi, ico: '🧑‍🤝‍🧑' },
   { re: /\b(ipuin|liburuak|liburu)\b/gi, ico: '📘' },
   { re: /\b(arkatzak|arkatz|margoak)\b/gi, ico: '✏️' },
-  { re: /\b(estutxea?|estutxe)\b/gi, ico: '🎒' },
-  { re: /\b(billetea?|billete)\b/gi, ico: '💵' },
+  { re: /\b(estutxean|estutxea?|estutxe)\b/gi, ico: '🎒' },
+  { re: /\b(billetearekin|billetea?|billete)\b/gi, ico: '💵' },
   { re: /\b(autobusean|autobusak|autobus)\b/gi, ico: '🚌' },
   { re: /\b(ikasleak|ikasle|haurrak|haur)\b/gi, ico: '🧒' },
   { re: /\b(sarrerak|sarrera)\b/gi, ico: '🎟️' },
-  { re: /\b(krispeta-ontzi|krispetak)\b/gi, ico: '🍿' },
+  { re: /\b(krispeta-kutxa|krispeta-ontzi|krispetak)\b/gi, ico: '🍿' },
   { re: /\b(kutxak|kutxa)\b/gi, ico: '📦' },
   { re: /\b(apalategitan|apalategiko|apalategi)\b/gi, ico: '🗄️' },
   { re: /\b(erretiluak|erretilu)\b/gi, ico: '🍽️' },
-  { re: /\b(gozokiak|gozoki)\b/gi, ico: '🍬' }
+  { re: /\b(gozokiak|gozoki)\b/gi, ico: '🍬' },
+  // English
+  { re: /\b(apples?)\b/gi, ico: '🍎' },
+  { re: /\b(baskets?)\b/gi, ico: '🧺' },
+  { re: /\b(grandpas?|grandfathers?|grandmas?)\b/gi, ico: '👴' },
+  { re: /\b(balloons?)\b/gi, ico: '🎈' },
+  { re: /\b(fishbowls?|tanks?)\b/gi, ico: '🏺' },
+  { re: /\b(fish|fishes)\b/gi, ico: '🐟' },
+  { re: /\b(butterflies|butterfly)\b/gi, ico: '🦋' },
+  { re: /\b(packs?)\b/gi, ico: '✉️' },
+  { re: /\b(stickers?|trading cards?)\b/gi, ico: '🃏' },
+  { re: /\b(cookies?|biscuits?)\b/gi, ico: '🍪' },
+  { re: /\b(friends?)\b/gi, ico: '🧑‍🤝‍🧑' },
+  { re: /\b(storybooks?|books?)\b/gi, ico: '📘' },
+  { re: /\b(notebooks?)\b/gi, ico: '📓' },
+  { re: /\b(pencils?|markers?)\b/gi, ico: '✏️' },
+  { re: /\b(pencil cases?)\b/gi, ico: '🎒' },
+  { re: /\b(bills?|banknotes?)\b/gi, ico: '💵' },
+  { re: /\b(buses|bus)\b/gi, ico: '🚌' },
+  { re: /\b(people|students?|kids?|children)\b/gi, ico: '🧒' },
+  { re: /\b(tickets?)\b/gi, ico: '🎟️' },
+  { re: /\b(popcorn)\b/gi, ico: '🍿' },
+  { re: /\b(libraries|library)\b/gi, ico: '🏛️' },
+  { re: /\b(boxes|box)\b/gi, ico: '📦' },
+  { re: /\b(shelves|shelf)\b/gi, ico: '🗄️' },
+  { re: /\b(trays?)\b/gi, ico: '🍽️' },
+  { re: /\b(candies|sweets)\b/gi, ico: '🍬' }
 ];
 
 function escapeHTML(str) {
@@ -305,7 +457,6 @@ function escapeHTML(str) {
 function formatWithPictograms(rawText) {
   const safe = escapeHTML(rawText);
   if (!AccessConfig.pictosOn) return safe;
-  // Evitar reemplazos anidados usando marcadores temporales
   const tokens = [];
   let out = safe;
   PICTO_RULES.forEach(rule => {
@@ -346,7 +497,6 @@ const Progress = {
       this.data[modId][level] = stars;
       this.save();
     }
-    // Sumar estrellas ganadas en la ronda al monedero de recompensas
     if (stars > 0) Rewards.addCoins(stars);
     Rewards.checkAllBadges();
   },
@@ -364,34 +514,70 @@ const Progress = {
 Progress.load();
 
 const SHOP_AVATARS = [
-  { id: 'chick',   ico: '🐣', cost: 0,  name: L('Explorador', 'Esploratzailea') },
-  { id: 'fox',     ico: '🦊', cost: 4,  name: L('Zorro Ágil', 'Azeri Bizkorra') },
-  { id: 'owl',     ico: '🦉', cost: 6,  name: L('Búho Sabio', 'Hontz Jakintsua') },
-  { id: 'dolphin', ico: '🐬', cost: 8,  name: L('Delfín Veloz', 'Izurde Azkarra') },
-  { id: 'robot',   ico: '🤖', cost: 10, name: L('Robot Pitágoras', 'Pitagoras Robota') },
-  { id: 'unicorn', ico: '🦄', cost: 12, name: L('Unicornio Lunar', 'Adarbakar Ilargikoa') },
-  { id: 'dragon',  ico: '🐉', cost: 15, name: L('Dragón Geométrico', 'Dragoi Geometrikoa') },
-  { id: 'astro',   ico: '👩‍🚀', cost: 18, name: L('Comandante Estelar', 'Izar-Komandantea') }
+  { id: 'chick',   ico: '🐣', cost: 0,  name: L('Explorador', 'Esploratzailea', 'Explorer') },
+  { id: 'fox',     ico: '🦊', cost: 4,  name: L('Zorro Ágil', 'Azeri Bizkorra', 'Clever Fox') },
+  { id: 'owl',     ico: '🦉', cost: 6,  name: L('Búho Sabio', 'Hontz Jakintsua', 'Wise Owl') },
+  { id: 'dolphin', ico: '🐬', cost: 8,  name: L('Delfín Veloz', 'Izurde Azkarra', 'Swift Dolphin') },
+  { id: 'robot',   ico: '🤖', cost: 10, name: L('Robot Pitágoras', 'Pitagoras Robota', 'Pythagoras Bot') },
+  { id: 'unicorn', ico: '🦄', cost: 12, name: L('Unicornio Lunar', 'Adarbakar Ilargikoa', 'Moon Unicorn') },
+  { id: 'dragon',  ico: '🐉', cost: 15, name: L('Dragón Geométrico', 'Dragoi Geometrikoa', 'Geo Dragon') },
+  { id: 'astro',   ico: '👩‍🚀', cost: 18, name: L('Comandante Estelar', 'Izar-Komandantea', 'Star Commander') }
 ];
 
 const SHOP_THEMES = [
-  { id: 'cosmos', ico: '🌌', cost: 0,  preview: '#162044', name: L('Cosmos Azul', 'Kosmos Urdina') },
-  { id: 'ocean',  ico: '🌊', cost: 5,  preview: '#0c3547', name: L('Océano Turquesa', 'Ozeano Turkesa') },
-  { id: 'forest', ico: '🌲', cost: 5,  preview: '#143828', name: L('Bosque Esmeralda', 'Baso Esmeralda') },
-  { id: 'sunset', ico: '🌅', cost: 8,  preview: '#431c32', name: L('Atardecer Coral', 'Ilunabar Korala') },
-  { id: 'galaxy', ico: '👑', cost: 10, preview: '#2c184c', name: L('Galaxia Violeta', 'Galaxia Morea') }
+  { id: 'cosmos', ico: '🌌', cost: 0,  preview: '#162044', name: L('Cosmos Azul', 'Kosmos Urdina', 'Deep Cosmos') },
+  { id: 'ocean',  ico: '🌊', cost: 5,  preview: '#0c3547', name: L('Océano Turquesa', 'Ozeano Turkesa', 'Turquoise Ocean') },
+  { id: 'forest', ico: '🌲', cost: 5,  preview: '#143828', name: L('Bosque Esmeralda', 'Baso Esmeralda', 'Emerald Forest') },
+  { id: 'sunset', ico: '🌅', cost: 8,  preview: '#431c32', name: L('Atardecer Coral', 'Ilunabar Korala', 'Coral Sunset') },
+  { id: 'galaxy', ico: '👑', cost: 10, preview: '#2c184c', name: L('Galaxia Violeta', 'Galaxia Morea', 'Violet Galaxy') }
 ];
 
 const BADGES_CATALOG = [
-  { id: 'first_step',        ico: '🌱', name: L('Primeros pasos', 'Lehen urratsak'),          desc: L('Completa tu primera sesión de actividades.', 'Osatu zure lehen jarduera-saioa.') },
-  { id: 'ten_master',        ico: '🔟', name: L('Maestro de las decenas', 'Hamarrekoen maisua'), desc: L('Acierta actividades de decenas y bloques Base 10.', 'Asmatu hamarrekoen eta Oinarri 10eko jarduerak.') },
-  { id: 'carry_pro',         ico: '🧱', name: L('Conquistador de llevadas', 'Eramandakoen maisua'), desc: L('Supera sumas o restas con llevada.', 'Gainditu burukodun batuketak edo kenketak.') },
-  { id: 'streak_5',          ico: '🔥', name: L('Racha imparable', 'Bolada geldiezina'),      desc: L('Consigue 5 aciertos seguidos.', 'Lortu 5 asmatze jarraian.') },
-  { id: 'pattern_artist',    ico: '🎨', name: L('Artista de patrones', 'Patroien artista'),   desc: L('Supera un nivel de Series con Colores.', 'Gainditu Kolore-Segiden maila bat.') },
-  { id: 'visual_thinker',    ico: '🧮', name: L('Estratega visual', 'Estratega bisuala'),     desc: L('Usa la Recta Numérica o los Bloques Base 10.', 'Erabili Zuzen Numerikoa edo Oinarri 10eko blokeak.') },
-  { id: 'problem_detective', ico: '🧩', name: L('Detective de problemas', 'Problemen detektibea'), desc: L('Supera un nivel de Problemas Matemáticos.', 'Gainditu Problema Matematikoen maila bat.') },
-  { id: 'pitagoras_hero',    ico: '🛰️', name: L('Héroe de Pitágoras‑6', 'Pitagoras‑6ko heroia'), desc: L('Salva la estación espacial en Sala de Control.', 'Salbatu espazio-estazioa Kontrol Gelan.') },
-  { id: 'star_collector',    ico: '🌟', name: L('Coleccionista estelar', 'Izar-biltzailea'),  desc: L('Consigue 15 o más estrellas en total.', 'Lortu guztira 15 izar edo gehiago.') }
+  {
+    id: 'first_step', ico: '🌱',
+    name: L('Primeros pasos', 'Lehen urratsak', 'First Steps'),
+    desc: L('Completa tu primera sesión de actividades.', 'Osatu zure lehen jarduera-saioa.', 'Complete your first activity round.')
+  },
+  {
+    id: 'ten_master', ico: '🔟',
+    name: L('Maestro de las decenas', 'Hamarrekoen maisua', 'Master of Tens'),
+    desc: L('Acierta actividades de decenas y bloques Base 10.', 'Asmatu hamarrekoen eta Oinarri 10eko jarduerak.', 'Solve Base-10 and tens activities.')
+  },
+  {
+    id: 'carry_pro', ico: '🧱',
+    name: L('Conquistador de llevadas', 'Eramandakoen maisua', 'Regrouping Pro'),
+    desc: L('Supera sumas o restas con llevada.', 'Gainditu burukodun batuketak edo kenketak.', 'Master addition or subtraction with regrouping.')
+  },
+  {
+    id: 'streak_5', ico: '🔥',
+    name: L('Racha imparable', 'Bolada geldiezina', 'Unstoppable Streak'),
+    desc: L('Consigue 5 aciertos seguidos.', 'Lortu 5 asmatze jarraian.', 'Get 5 right answers in a row.')
+  },
+  {
+    id: 'pattern_artist', ico: '🎨',
+    name: L('Artista de patrones', 'Patroien artista', 'Pattern Artist'),
+    desc: L('Supera un nivel de Series con Colores.', 'Gainditu Kolore-Segiden maila bat.', 'Complete a Color Patterns level.')
+  },
+  {
+    id: 'visual_thinker', ico: '🧮',
+    name: L('Estratega visual', 'Estratega bisuala', 'Visual Strategist'),
+    desc: L('Usa la Recta Numérica o los Bloques Base 10.', 'Erabili Zuzen Numerikoa edo Oinarri 10eko blokeak.', 'Use the Number Line or Base-10 Blocks.')
+  },
+  {
+    id: 'problem_detective', ico: '🧩',
+    name: L('Detective de problemas', 'Problemen detektibea', 'Problem Detective'),
+    desc: L('Supera un nivel de Problemas Matemáticos.', 'Gainditu Problema Matematikoen maila bat.', 'Complete a Word Problems level.')
+  },
+  {
+    id: 'pitagoras_hero', ico: '🛰️',
+    name: L('Héroe de Pitágoras‑6', 'Pitagoras‑6ko heroia', 'Pythagoras‑6 Hero'),
+    desc: L('Salva la estación espacial en Sala de Control.', 'Salbatu espazio-estazioa Kontrol Gelan.', 'Save the space station in Control Room.')
+  },
+  {
+    id: 'star_collector', ico: '🌟',
+    name: L('Coleccionista estelar', 'Izar-biltzailea', 'Star Collector'),
+    desc: L('Consigue 15 o más estrellas en total.', 'Lortu guztira 15 izar edo gehiago.', 'Earn 15 or more stars in total.')
+  }
 ];
 
 const REWARDS_KEY = 'matematikak_rewards_v1';
@@ -473,7 +659,7 @@ const Rewards = {
   unlockBadge(badgeId) {
     if (this.badges.includes(badgeId)) return;
     this.badges.push(badgeId);
-    this.coins += 2; // Bonus simbólico por logro
+    this.coins += 2;
     this.save();
     const b = BADGES_CATALOG.find(x => x.id === badgeId);
     if (b && typeof window.showBadgeToast === 'function') {
@@ -497,37 +683,37 @@ const Rewards = {
 Rewards.load();
 
 /* ==========================================================================
-   TELEMETRÍA PEDAGÓGICA E INFORME RÁPIDO PARA EL AULA
+   TELEMETRÍA PEDAGÓGICA E INFORME RÁPIDO PARA EL AULA (ES / EU / EN)
    ========================================================================== */
 const SKILL_NAMES = {
-  conteo_1_10:           L('Conteo inicial con imágenes (1-10)', 'Hasierako zenbaketa irudiekin (1-10)'),
-  conteo_decenas:        L('Conteo de decenas y tableros de 10', 'Hamarrekoen zenbaketa eta 10eko taulak'),
-  valor_posicional:      L('Valor posicional (Centenas, Decenas y Unidades)', 'Balio posizionala (Ehunekoak, Hamarrekoak, Unitateak)'),
-  atencion_selectiva:    L('Atención selectiva y clasificación visual', 'Arreta selektiboa eta sailkapen bisuala'),
-  secuencias_numericas:  L('Secuencias y rectas numéricas', 'Zenbaki-segidak eta zuzenak'),
-  anterior_posterior:    L('Número anterior y posterior / cambio de decena', 'Aurreko eta ondorengo zenbakia'),
-  ordenar_numeros:       L('Comparación y ordenación de números', 'Zenbakien konparazioa eta ordenazioa'),
-  series_colores:        L('Series lógicas de colores y formas', 'Kolore eta formen segida logikoak'),
-  sumas_basicas:         L('Sumas básicas y amigos del 10', 'Oinarrizko batuketak eta 10aren lagunak'),
-  sumas_sin_llevada:     L('Sumas de 2 cifras sin llevada', '2 zifrako batuketak eramandakorik gabe'),
-  sumas_con_llevada:     L('Sumas con llevada', 'Eramandako batuketak'),
-  piramides_numericas:   L('Pirámides numéricas y sumas combinadas', 'Zenbaki-piramideak eta batuketa konbinatuak'),
-  restas_basicas:        L('Restas iniciales y cuánto falta para llegar', 'Hasierako kenketak eta zenbat falta den'),
-  restas_sin_llevada:    L('Restas de 2 cifras sin llevada', '2 zifrako kenketak eramandakorik gabe'),
-  restas_con_llevada:    L('Restas con llevada', 'Eramandako kenketak'),
-  restas_con_ceros:      L('Restas de 3 cifras con ceros intermedios', '3 zifrako kenketak tarteko zeroekin'),
-  termino_desconocido:   L('Cálculo del término desconocido (incógnita)', 'Gai ezezagunaren kalkulua'),
-  tablas_iniciales:      L('Concepto de multiplicación y tablas iniciales', 'Biderketaren kontzeptua eta lehen taulak'),
-  tablas_3_al_9:         L('Tablas de multiplicar (3 al 9)', 'Biderketa-taulak (3tik 9ra)'),
-  mult_varias_cifras:    L('Multiplicación de varias cifras', 'Hainbat zifrako biderketa'),
-  reparto_visual:        L('Reparto equitativo y mitades', 'Banaketa berdina eta erdiak'),
-  division_exacta:       L('División exacta', 'Zatiketa zehatza'),
-  division_con_resto:    L('División inexacta (cociente y resto)', 'Zatiketa ez-zehatza (zatidura eta hondarra)'),
-  problemas_1_paso:      L('Problemas de 1 paso (juntar / quitar)', 'Urrats bakarreko problemak'),
-  problemas_2_pasos:     L('Problemas de 2 pasos y manejo de euros (€)', '2 urratseko problemak eta euroak (€)'),
-  problemas_multietapa:  L('Problemas multietapa y detección de datos trampa', 'Urrats anitzeko problemak eta datu-tranpak'),
-  adaptacion_docente:    L('Actividades personalizadas (Adaptación curricular)', 'Jarduera pertsonalizatuak (Egokitzapena)'),
-  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak')
+  conteo_1_10:           L('Conteo inicial con imágenes (1-10)', 'Hasierako zenbaketa irudiekin (1-10)', 'Early counting with pictures (1-10)'),
+  conteo_decenas:        L('Conteo de decenas y tableros de 10', 'Hamarrekoen zenbaketa eta 10eko taulak', 'Counting tens and ten-frames'),
+  valor_posicional:      L('Valor posicional (Centenas, Decenas y Unidades)', 'Balio posizionala (Ehunekoak, Hamarrekoak, Unitateak)', 'Place value (Hundreds, Tens & Ones)'),
+  atencion_selectiva:    L('Atención selectiva y clasificación visual', 'Arreta selektiboa eta sailkapen bisuala', 'Selective attention & visual sorting'),
+  secuencias_numericas:  L('Secuencias y rectas numéricas', 'Zenbaki-segidak eta zuzenak', 'Number sequences & number lines'),
+  anterior_posterior:    L('Número anterior y posterior / cambio de decena', 'Aurreko eta ondorengo zenbakia', 'Before & after numbers / crossing tens'),
+  ordenar_numeros:       L('Comparación y ordenación de números', 'Zenbakien konparazioa eta ordenazioa', 'Comparing & ordering numbers'),
+  series_colores:        L('Series lógicas de colores y formas', 'Kolore eta formen segida logikoak', 'Color & shape logic patterns'),
+  sumas_basicas:         L('Sumas básicas y amigos del 10', 'Oinarrizko batuketak eta 10aren lagunak', 'Basic addition & friends of 10'),
+  sumas_sin_llevada:     L('Sumas de 2 cifras sin llevada', '2 zifrako batuketak eramandakorik gabe', '2-digit addition without regrouping'),
+  sumas_con_llevada:     L('Sumas con llevada', 'Eramandako batuketak', 'Addition with regrouping (carrying)'),
+  piramides_numericas:   L('Pirámides numéricas y sumas combinadas', 'Zenbaki-piramideak eta batuketa konbinatuak', 'Number pyramids & multi-addends'),
+  restas_basicas:        L('Restas iniciales y cuánto falta para llegar', 'Hasierako kenketak eta zenbat falta den', 'Basic subtraction & how many more'),
+  restas_sin_llevada:    L('Restas de 2 cifras sin llevada', '2 zifrako kenketak eramandakorik gabe', '2-digit subtraction without regrouping'),
+  restas_con_llevada:    L('Restas con llevada', 'Eramandako kenketak', 'Subtraction with regrouping (borrowing)'),
+  restas_con_ceros:      L('Restas de 3 cifras con ceros intermedios', '3 zifrako kenketak tarteko zeroekin', '3-digit subtraction across zeros'),
+  termino_desconocido:   L('Cálculo del término desconocido (incógnita)', 'Gai ezezagunaren kalkulua', 'Missing number equations'),
+  tablas_iniciales:      L('Concepto de multiplicación y tablas iniciales', 'Biderketaren kontzeptua eta lehen taulak', 'Early multiplication & 1, 2, 5, 10 tables'),
+  tablas_3_al_9:         L('Tablas de multiplicar (3 al 9)', 'Biderketa-taulak (3tik 9ra)', 'Times tables (3 to 9)'),
+  mult_varias_cifras:    L('Multiplicación de varias cifras', 'Hainbat zifrako biderketa', 'Multi-digit multiplication'),
+  reparto_visual:        L('Reparto equitativo y mitades', 'Banaketa berdina eta erdiak', 'Equal sharing & halves'),
+  division_exacta:       L('División exacta', 'Zatiketa zehatza', 'Exact division'),
+  division_con_resto:    L('División inexacta (cociente y resto)', 'Zatiketa ez-zehatza (zatidura eta hondarra)', 'Division with remainders'),
+  problemas_1_paso:      L('Problemas de 1 paso (juntar / quitar)', 'Urrats bakarreko problemak', '1-step word problems (join / take away)'),
+  problemas_2_pasos:     L('Problemas de 2 pasos y manejo de euros (€)', '2 urratseko problemak eta euroak (€)', '2-step word problems & money (€)'),
+  problemas_multietapa:  L('Problemas multietapa y detección de datos trampa', 'Urrats anitzeko problemak eta datu-tranpak', 'Multi-step word problems & extra data'),
+  adaptacion_docente:    L('Actividades personalizadas (Adaptación curricular)', 'Jarduera pertsonalizatuak (Egokitzapena)', 'Custom teacher adaptation'),
+  sala_control:          L('Retos aplicados en Sala de Control', 'Kontrol Gelako erronka aplikatuak', 'Applied challenges in Control Room')
 };
 
 const TELEMETRY_KEY = 'matematikak_telemetry_v1';
@@ -582,9 +768,10 @@ const Telemetry = {
     this.save();
   },
   buildReportText() {
-    const es = window.LANG === 'es';
+    const lang = window.LANG;
+    const locale = lang === 'eu' ? 'eu-ES' : lang === 'en' ? 'en-GB' : 'es-ES';
     const now = new Date();
-    const dateStr = now.toLocaleDateString(es ? 'es-ES' : 'eu-ES') + ' ' + now.toLocaleTimeString(es ? 'es-ES' : 'eu-ES', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString(locale) + ' ' + now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
     const tot = this.events.length;
     const totalSec = Math.round(this.events.reduce((s, e) => s + (e.durationMs || 0), 0) / 1000);
     const min = Math.floor(totalSec / 60), sec = totalSec % 60;
@@ -607,20 +794,46 @@ const Telemetry = {
       const st = bySkill[k];
       const label = tr(SKILL_NAMES[k] || LL(k));
       if (st.err >= 1 && st.err / st.total >= 0.4) {
-        difficulties.push(`  - ${label} (${st.err} ${es ? 'con dificultad de' : 'zailtasunekin /'} ${st.total})`);
+        const msgWord = lang === 'es' ? 'con dificultad de' : lang === 'eu' ? 'zailtasunekin /' : 'missed on 1st try out of';
+        difficulties.push(`  - ${label} (${st.err} ${msgWord} ${st.total})`);
       } else if (st.ok1 >= 2 && st.err === 0) {
         strengths.push(`  - ${label} (${st.ok1}/${st.total})`);
       }
     }
 
-    if (es) {
+    if (lang === 'en') {
+      return [
+        `====================================================`,
+        `📊 PEDAGOGICAL SESSION REPORT — MATEMATIKAK`,
+        `====================================================`,
+        `Date: ${dateStr}`,
+        `Active learning time: ${min} min ${sec} s`,
+        `Active supports: Auto-Read (${AccessConfig.autoRead ? 'YES' : 'NO'}) · Calm Mode (${AccessConfig.calmMode ? 'YES' : 'NO'}) · Easy Read (${AccessConfig.easyRead ? 'YES' : 'NO'}) · Manipulatives used (${this.manipUses})`,
+        ``,
+        `PERFORMANCE SUMMARY:`,
+        `• Activities attempted: ${tot}`,
+        `• Solved on 1st try: ${firstHits}${tot ? ` (${Math.round(firstHits / tot * 100)}%)` : ''}`,
+        `• Solved with scaffolding / retry: ${scaffoldHits}`,
+        `• Not yet mastered: ${fails}`,
+        `• Activities using progressive hints 💡: ${hintCount}`,
+        ``,
+        `⚠️ DETECTED DIFFICULTIES / AREAS TO REINFORCE:`,
+        difficulties.length ? difficulties.join('\n') : `  - No recurring difficulties detected in this session.`,
+        ``,
+        `✅ MASTERED SKILLS:`,
+        strengths.length ? strengths.join('\n') : `  - Still gathering samples (complete a few more activities).`,
+        `====================================================`
+      ].join('\n');
+    }
+
+    if (lang === 'es') {
       return [
         `====================================================`,
         `📊 INFORME PEDAGÓGICO DE SESIÓN — MATEMATIKAK`,
         `====================================================`,
         `Fecha: ${dateStr}`,
         `Tiempo efectivo en actividades: ${min} min ${sec} s`,
-        `Apoyos activos: Modo Calma (${AccessConfig.calmMode ? 'SÍ' : 'NO'}) · Lectura Fácil (${AccessConfig.easyRead ? 'SÍ' : 'NO'}) · Uso manipulativos Recta/Base10 (${this.manipUses})`,
+        `Apoyos activos: Auto-Voz (${AccessConfig.autoRead ? 'SÍ' : 'NO'}) · Modo Calma (${AccessConfig.calmMode ? 'SÍ' : 'NO'}) · Lectura Fácil (${AccessConfig.easyRead ? 'SÍ' : 'NO'}) · Uso manipulativos (${this.manipUses})`,
         ``,
         `RESUMEN DE RENDIMIENTO:`,
         `• Actividades trabajadas: ${tot}`,
@@ -644,7 +857,7 @@ const Telemetry = {
       `====================================================`,
       `Data: ${dateStr}`,
       `Jardueretan emandako denbora: ${min} min ${sec} s`,
-      `Laguntzak: Lasaitasun Modua (${AccessConfig.calmMode ? 'BAI' : 'EZ'}) · Irakurketa Erraza (${AccessConfig.easyRead ? 'BAI' : 'EZ'}) · Zuzen/Oinarri10 erabilerak (${this.manipUses})`,
+      `Laguntzak: Auto-Ahotsa (${AccessConfig.autoRead ? 'BAI' : 'EZ'}) · Lasaitasun Modua (${AccessConfig.calmMode ? 'BAI' : 'EZ'}) · Irakurketa Erraza (${AccessConfig.easyRead ? 'BAI' : 'EZ'}) · Manipulagarriak (${this.manipUses})`,
       ``,
       `EMAITZEN LABURPENA:`,
       `• Landutako jarduerak: ${tot}`,
@@ -703,7 +916,6 @@ const CustomLevels = {
     const out = [];
 
     lines.forEach(line => {
-      // Formato 1: Enunciado libre | Respuesta  (o Enunciado = Respuesta)
       if (line.includes('|') || (line.includes('=') && !/^\d+\s*[+\-−xX*×/:÷]\s*\d+/.test(line))) {
         const sep = line.includes('|') ? '|' : '=';
         const [qPart, aPart] = line.split(sep).map(s => s.trim());
@@ -719,15 +931,15 @@ const CustomLevels = {
           {
             usePictos: true,
             skillTag: 'adaptacion_docente',
-            hint: L('🔍 Lee despacio los pictogramas y apóyate en la Recta Numérica o en los Bloques Base 10.',
-                    '🔍 Irakurri poliki piktogramak eta erabili Zuzen Numerikoa edo Oinarri 10eko blokeak.'),
-            explain: L(`La respuesta correcta es ${aPart}.`, `Erantzun zuzena ${aPart} da.`)
+            hint: L('🔍 Escucha el enunciado con 🔊, mira los pictogramas y usa la Recta o los Bloques Base 10.',
+                    '🔍 Entzun enuntziatua 🔊 botoiarekin, begiratu piktogramak eta erabili Zuzena edo Oinarri 10.',
+                    '🔍 Tap 🔊 to listen, look at the pictograms, and use the Number Line or Base-10 Blocks.'),
+            explain: L(`La respuesta correcta es ${aPart}.`, `Erantzun zuzena ${aPart} da.`, `The correct answer is ${aPart}.`)
           }
         ));
         return;
       }
 
-      // Formato 2: Operación aritmética A (+|-|x|*|/|:|÷) B
       const m = line.match(/^(\d+)\s*([+\-−xX*×/:÷])\s*(\d+)$/);
       if (m) {
         const a = parseInt(m[1], 10);
@@ -755,12 +967,16 @@ const CustomLevels = {
           manipPreset: { a, b, sign },
           hint: sign === '+'
             ? L(`🔍 Empieza por las unidades y apóyate en la Recta o en los Bloques Base 10 (${a} + ${b}).`,
-                `🔍 Hasi unitateetatik eta erabili Zuzena edo Oinarri 10eko blokeak (${a} + ${b}).`)
+                `🔍 Hasi unitateetatik eta erabili Zuzena edo Oinarri 10eko blokeak (${a} + ${b}).`,
+                `🔍 Start with the ones column and use the Number Line or Base-10 Blocks (${a} + ${b}).`)
             : sign === '−'
               ? L(`🔍 Si a las unidades de ${a} no puedes quitarles las de ${b}, desagrupa 1 barra roja en 10 azules.`,
-                  `🔍 ${a}ren unitateei ezin badiezu kendu, desegin barra gorri 1 = 10 urdin.`)
-              : L(`🔍 Calcula paso a paso ${a} ${sign} ${b}.`, `🔍 Kalkulatu urratsez urrats ${a} ${sign} ${b}.`),
-          explain: L(`${a} ${sign} ${b} = ${ans}.`, `${a} ${sign} ${b} = ${ans}.`)
+                  `🔍 ${a}ren unitateei ezin badiezu kendu, desegin barra gorri 1 = 10 urdin.`,
+                  `🔍 If you don't have enough blue ones in ${a}, trade 1 red ten-bar for 10 blue ones.`)
+              : L(`🔍 Calcula paso a paso ${a} ${sign} ${b}.`,
+                  `🔍 Kalkulatu urratsez urrats ${a} ${sign} ${b}.`,
+                  `🔍 Solve ${a} ${sign} ${b} step by step.`),
+          explain: L(`${a} ${sign} ${b} = ${ans}.`, `${a} ${sign} ${b} = ${ans}.`, `${a} ${sign} ${b} = ${ans}.`)
         };
         if (isMultiDigit && typeof window.verticalOpBilingualGlobal === 'function') {
           extra.visual = window.verticalOpBilingualGlobal(a, b, sign, cols);
@@ -774,7 +990,7 @@ const CustomLevels = {
 CustomLevels.load();
 
 /* ==========================================================================
-   GENERADOR DE OPCIONES MÚLTIPLES (4 OPCIONES POR DEFECTO PARA PISTA 50/50)
+   GENERADOR DE OPCIONES MÚLTIPLES (4 OPCIONES POR DEFECTO)
    ========================================================================== */
 function nearInts(ans, span = 3, min = 0, count = 3) {
   const s = new Set();
@@ -794,7 +1010,7 @@ function nearInts(ans, span = 3, min = 0, count = 3) {
 
 function buildChoiceQuestion(text, ansLabel, wrongLabels, extra = {}) {
   const ansObj = LL(ansLabel);
-  const desiredWrongs = extra.optCount ? (extra.optCount - 1) : (wrongLabels.length >= 3 ? 3 : 3);
+  const desiredWrongs = extra.optCount ? (extra.optCount - 1) : 3;
   const uniqueWrongs = [];
   const seen = new Set([ansObj.es]);
 
@@ -807,8 +1023,6 @@ function buildChoiceQuestion(text, ansLabel, wrongLabels, extra = {}) {
     if (uniqueWrongs.length >= desiredWrongs) break;
   }
 
-  // Si el generador pasó solo 2 distractores, fabricamos un 3.º coherente automáticamente
-  // para tener siempre 4 opciones (salvo cuando extra.optCount pida explícitamente 3).
   const targetWrongs = extra.optCount ? (extra.optCount - 1) : (extra.type === 'estimate' ? wrongLabels.length : 3);
   const numMatch = ansObj.es.match(/^(-?\d+)(.*)$/);
   let stepTry = 1;
@@ -819,8 +1033,10 @@ function buildChoiceQuestion(text, ansLabel, wrongLabels, extra = {}) {
       const suffixEs = numMatch[2] || '';
       const euMatch = ansObj.eu.match(/^(-?\d+)(.*)$/);
       const suffixEu = euMatch ? (euMatch[2] || '') : suffixEs;
+      const enMatch = ansObj.en.match(/^(-?\d+)(.*)$/);
+      const suffixEn = enMatch ? (enMatch[2] || '') : suffixEs;
       const tryVal = Math.max(0, baseNum + (stepTry % 2 === 0 ? stepTry / 2 : -Math.ceil(stepTry / 2)));
-      cand = L(`${tryVal}${suffixEs}`, `${tryVal}${suffixEu}`);
+      cand = L(`${tryVal}${suffixEs}`, `${tryVal}${suffixEu}`, `${tryVal}${suffixEn}`);
     } else {
       cand = LL(String(stepTry));
     }
@@ -853,6 +1069,7 @@ const ITEMS = [
     id: 'manzana',
     esPlural: 'manzanas', esSing: 'manzana', esArt: 'las manzanas', esCuantos: 'Cuántas manzanas',
     euStem: 'sagar', euPlural: 'sagarrak',
+    enSing: 'apple', enPlural: 'apples',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 15 C32 8, 37 5, 40 5" stroke="#78350f" stroke-width="4" stroke-linecap="round" fill="none"/>
       <path d="M34 12 C42 6, 50 10, 45 17 C40 20, 35 16, 34 12Z" fill="#4ade80"/>
@@ -864,6 +1081,7 @@ const ITEMS = [
     id: 'estrella',
     esPlural: 'estrellas', esSing: 'estrella', esArt: 'las estrellas', esCuantos: 'Cuántas estrellas',
     euStem: 'izar', euPlural: 'izarrak',
+    enSing: 'star', enPlural: 'stars',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <polygon points="32,5 39.8,21.5 58,24 44.6,36.8 48,55 32,46.2 16,55 19.4,36.8 6,24 24.2,21.5"
         fill="#ffd93d" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
@@ -876,6 +1094,7 @@ const ITEMS = [
     id: 'cohete',
     esPlural: 'cohetes', esSing: 'cohete', esArt: 'los cohetes', esCuantos: 'Cuántos cohetes',
     euStem: 'suziri', euPlural: 'suziriak',
+    enSing: 'rocket', enPlural: 'rockets',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <path d="M26 48 L32 60 L38 48 Z" fill="#fb923c"/>
       <path d="M18 36 L10 48 L22 46 Z" fill="#ef4444"/>
@@ -889,6 +1108,7 @@ const ITEMS = [
     id: 'pez',
     esPlural: 'peces', esSing: 'pez', esArt: 'los peces', esCuantos: 'Cuántos peces',
     euStem: 'arrain', euPlural: 'arrainak',
+    enSing: 'fish', enPlural: 'fish',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <polygon points="48,32 60,19 58,45" fill="#fb923c"/>
       <path d="M24 18 L34 10 L36 20 Z" fill="#f59e0b"/>
@@ -902,6 +1122,7 @@ const ITEMS = [
     id: 'mariposa',
     esPlural: 'mariposas', esSing: 'mariposa', esArt: 'las mariposas', esCuantos: 'Cuántas mariposas',
     euStem: 'tximeleta', euPlural: 'tximeletak',
+    enSing: 'butterfly', enPlural: 'butterflies',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="20" cy="24" rx="13" ry="11" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
       <ellipse cx="44" cy="24" rx="13" ry="11" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
@@ -917,6 +1138,7 @@ const ITEMS = [
     id: 'globo',
     esPlural: 'globos', esSing: 'globo', esArt: 'los globos', esCuantos: 'Cuántos globos',
     euStem: 'puxika', euPlural: 'puxikak',
+    enSing: 'balloon', enPlural: 'balloons',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <path d="M32 45 Q36 53 30 60" stroke="#cbd5e1" stroke-width="2.2" fill="none"/>
       <polygon points="32,43 28,48 36,48" fill="#16a34a"/>
@@ -928,6 +1150,7 @@ const ITEMS = [
     id: 'flor',
     esPlural: 'flores', esSing: 'flor', esArt: 'las flores', esCuantos: 'Cuántas flores',
     euStem: 'lore', euPlural: 'loreak',
+    enSing: 'flower', enPlural: 'flowers',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="14" r="9" fill="#fb7185"/>
       <circle cx="49" cy="26" r="9" fill="#fb7185"/>
@@ -941,6 +1164,7 @@ const ITEMS = [
     id: 'galleta',
     esPlural: 'galletas', esSing: 'galleta', esArt: 'las galletas', esCuantos: 'Cuántas galletas',
     euStem: 'gaileta', euPlural: 'gailetak',
+    enSing: 'cookie', enPlural: 'cookies',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="23" fill="#d97706" stroke="#92400e" stroke-width="3"/>
       <circle cx="23" cy="23" r="3.5" fill="#451a03"/>
@@ -955,6 +1179,7 @@ const ITEMS = [
     id: 'planeta',
     esPlural: 'planetas', esSing: 'planeta', esArt: 'los planetas', esCuantos: 'Cuántos planetas',
     euStem: 'planeta', euPlural: 'planetak',
+    enSing: 'planet', enPlural: 'planets',
     svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="15" fill="#a78bfa" stroke="#7c3aed" stroke-width="2.5"/>
       <ellipse cx="32" cy="32" rx="27" ry="8" transform="rotate(-18 32 32)" fill="none" stroke="#fde047" stroke-width="4.5"/>
@@ -967,20 +1192,20 @@ function getItemById(id) {
 }
 
 const SERIES_COLORS = [
-  { id: 'rojo',     hex: '#ef4444', stroke: '#991b1b', name: L('Rojo', 'Gorria') },
-  { id: 'azul',     hex: '#2563eb', stroke: '#1e3a8a', name: L('Azul', 'Urdina') },
-  { id: 'amarillo', hex: '#facc15', stroke: '#a16207', name: L('Amarillo', 'Horia') },
-  { id: 'verde',    hex: '#22c55e', stroke: '#14532d', name: L('Verde', 'Berdea') },
-  { id: 'morado',   hex: '#a855f7', stroke: '#581c87', name: L('Morado', 'Morea') },
-  { id: 'naranja',  hex: '#f97316', stroke: '#9a3412', name: L('Naranja', 'Laranja') }
+  { id: 'rojo',     hex: '#ef4444', stroke: '#991b1b', name: L('Rojo', 'Gorria', 'Red') },
+  { id: 'azul',     hex: '#2563eb', stroke: '#1e3a8a', name: L('Azul', 'Urdina', 'Blue') },
+  { id: 'amarillo', hex: '#facc15', stroke: '#a16207', name: L('Amarillo', 'Horia', 'Yellow') },
+  { id: 'verde',    hex: '#22c55e', stroke: '#14532d', name: L('Verde', 'Berdea', 'Green') },
+  { id: 'morado',   hex: '#a855f7', stroke: '#581c87', name: L('Morado', 'Morea', 'Purple') },
+  { id: 'naranja',  hex: '#f97316', stroke: '#9a3412', name: L('Naranja', 'Laranja', 'Orange') }
 ];
 
 const SERIES_SHAPES = {
-  circle:   { id: 'circle',   name: L('Círculo', 'Zirkulua') },
-  square:   { id: 'square',   name: L('Cuadrado', 'Karratua') },
-  triangle: { id: 'triangle', name: L('Triángulo', 'Triangelua') },
-  star:     { id: 'star',     name: L('Estrella', 'Izarra') },
-  diamond:  { id: 'diamond',  name: L('Rombo', 'Erronboa') }
+  circle:   { id: 'circle',   name: L('Círculo', 'Zirkulua', 'Circle') },
+  square:   { id: 'square',   name: L('Cuadrado', 'Karratua', 'Square') },
+  triangle: { id: 'triangle', name: L('Triángulo', 'Triangelua', 'Triangle') },
+  star:     { id: 'star',     name: L('Estrella', 'Izarra', 'Star') },
+  diamond:  { id: 'diamond',  name: L('Rombo', 'Erronboa', 'Diamond') }
 };
 
 function renderColorShapeSVG(colorId, shapeId = 'circle') {
@@ -1019,5 +1244,9 @@ function getTokenLabel(token) {
     return c.name;
   }
   const sh = SERIES_SHAPES[token.shape] || SERIES_SHAPES.circle;
-  return L(`${sh.name.es} ${c.name.es.toLowerCase()}`, `${sh.name.eu} ${c.name.eu.toLowerCase()}`);
+  return L(
+    `${sh.name.es} ${c.name.es.toLowerCase()}`,
+    `${sh.name.eu} ${c.name.eu.toLowerCase()}`,
+    `${c.name.en} ${sh.name.en.toLowerCase()}`
+  );
 }

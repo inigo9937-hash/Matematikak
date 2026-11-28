@@ -11,24 +11,28 @@
 
 const MANIP_UI = {
   nlTitle:      L('📏 Recta numérica interactiva (toca un número para situarte y da saltos)',
-                  '📏 Zuzen numeriko interaktiboa (ukitu zenbaki bat kokatzeko eta egin jauziak)'),
-  nlScale20:    L('0 al 20', '0tik 20ra'),
-  nlScale100:   L('0 al 100', '0tik 100era'),
-  nlReset:      L('🔄 Reiniciar', '🔄 Berrabiarazi'),
+                  '📏 Zuzen numeriko interaktiboa (ukitu zenbaki bat kokatzeko eta egin jauziak)',
+                  '📏 Interactive number line (tap a number to start, then make jumps)'),
+  nlScale20:    L('0 al 20', '0tik 20ra', '0 to 20'),
+  nlScale100:   L('0 al 100', '0tik 100era', '0 to 100'),
+  nlReset:      L('🔄 Reiniciar', '🔄 Berrabiarazi', '🔄 Reset'),
   nlReadout:    L('📍 Inicio: <b>{s}</b> · Saltos: <b>{d}</b> ➡️ Posición: <b style="font-size:1.15em">{p}</b>',
-                  '📍 Hasiera: <b>{s}</b> · Jauziak: <b>{d}</b> ➡️ Posizioa: <b style="font-size:1.15em">{p}</b>'),
+                  '📍 Hasiera: <b>{s}</b> · Jauziak: <b>{d}</b> ➡️ Posizioa: <b style="font-size:1.15em">{p}</b>',
+                  '📍 Start: <b>{s}</b> · Jumps: <b>{d}</b> ➡️ Position: <b style="font-size:1.15em">{p}</b>'),
   b10Title:     L('🧱 Bloques Multibase (Base 10): pulsa o arrastra bloques y agrupa las llevadas',
-                  '🧱 Oinarri 10eko blokeak: sakatu edo arrastatu blokeak eta elkartu eramandakoak'),
-  colHun:       L('Centenas (100)', 'Ehunekoak (100)'),
-  colTen:       L('Decenas · Barras (10)', 'Hamarrekoak · Barrak (10)'),
-  colUnit:      L('Unidades sueltas (1)', 'Unitate solteak (1)'),
-  grpUtoT:      L('🔄 Agrupar 10 azules ➡️ 1 barra roja', '🔄 Elkartu 10 urdin ➡️ barra gorri 1'),
-  ungrpTtoU:    L('🔨 Cambiar 1 barra roja ➡️ 10 azules', '🔨 Aldatu barra gorri 1 ➡️ 10 urdin'),
-  grpTtoH:      L('🔄 10 rojas ➡️ 1 placa (100)', '🔄 10 gorri ➡️ plaka 1 (100)'),
-  ungrpHtoT:    L('🔨 1 placa ➡️ 10 rojas', '🔨 Plaka 1 ➡️ 10 gorri'),
-  b10Clear:     L('🗑️ Vaciar mesa', '🗑️ Hustu mahaia'),
+                  '🧱 Oinarri 10eko blokeak: sakatu edo arrastatu blokeak eta elkartu eramandakoak',
+                  '🧱 Base-10 Blocks: tap or drag blocks and regroup tens & ones'),
+  colHun:       L('Centenas (100)', 'Ehunekoak (100)', 'Hundreds (100)'),
+  colTen:       L('Decenas · Barras (10)', 'Hamarrekoak · Barrak (10)', 'Tens · Red Bars (10)'),
+  colUnit:      L('Unidades sueltas (1)', 'Unitate solteak (1)', 'Ones · Blue Units (1)'),
+  grpUtoT:      L('🔄 Agrupar 10 azules ➡️ 1 barra roja', '🔄 Elkartu 10 urdin ➡️ barra gorri 1', '🔄 Regroup 10 blue ➡️ 1 red bar'),
+  ungrpTtoU:    L('🔨 Cambiar 1 barra roja ➡️ 10 azules', '🔨 Aldatu barra gorri 1 ➡️ 10 urdin', '🔨 Trade 1 red bar ➡️ 10 blue ones'),
+  grpTtoH:      L('🔄 10 rojas ➡️ 1 placa (100)', '🔄 10 gorri ➡️ plaka 1 (100)', '🔄 10 red bars ➡️ 1 flat (100)'),
+  ungrpHtoT:    L('🔨 1 placa ➡️ 10 rojas', '🔨 Plaka 1 ➡️ 10 gorri', '🔨 1 flat ➡️ 10 red bars'),
+  b10Clear:     L('🗑️ Vaciar mesa', '🗑️ Hustu mahaia', '🗑️ Clear mat'),
   b10Total:     L('Total en la mesa: <b>{t}</b> ({h}×100 + {d}×10 + {u}×1)',
-                  'Mahaian guztira: <b>{t}</b> ({h}×100 + {d}×10 + {u}×1)')
+                  'Mahaian guztira: <b>{t}</b> ({h}×100 + {d}×10 + {u}×1)',
+                  'Total on mat: <b>{t}</b> ({h}×100 + {d}×10 + {u}×1)')
 };
 
 const Manipulatives = {
@@ -337,7 +341,7 @@ const Manipulatives = {
       for (let i = 0; i < this[cDef.key]; i++) {
         const p = document.createElement('div');
         p.className = cDef.pieceCls;
-        p.title = tr(L('Toca para quitar 1', 'Ukitu 1 kentzeko'));
+        p.title = tr(L('Toca para quitar 1', 'Ukitu 1 kentzeko', 'Tap to remove 1'));
         p.addEventListener('click', () => {
           this[cDef.key]--;
           sfx.click();

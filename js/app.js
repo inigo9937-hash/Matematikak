@@ -1,6 +1,7 @@
 'use strict';
 /* ==========================================================================
-   CATÁLOGO DE MÓDULOS, ACCESIBILIDAD, TIENDA SIMBÓLICA Y MODO DOCENTE / AULA
+   CATÁLOGO TRILINGÜE (ES · EU · EN), ACCESIBILIDAD + AUTO-VOZ PARA NO LECTORES,
+   TIENDA SIMBÓLICA Y ESPACIO DOCENTE / SEGUIMIENTO
    ========================================================================== */
 
 window.MODULES_CATALOG = [
@@ -8,194 +9,277 @@ window.MODULES_CATALOG = [
     id: 'contar_img',
     icon: '🍎',
     color: '#4ade80',
-    badge: L('1 · CONTEO VISUAL', '1 · KONTAKETA BISUALA'),
-    title: L('Contar con imágenes', 'Irudiekin zenbatzea'),
+    badge: L('1 · CONTEO VISUAL', '1 · KONTAKETA BISUALA', '1 · VISUAL COUNTING'),
+    title: L('Contar con imágenes', 'Irudiekin zenbatzea', 'Counting with Pictures'),
     desc: L('Toca dibujos para contarlos uno a uno, construye cantidades en la bandeja, marcos de 10 y bloques Base 10.',
-            'Ukitu marrazkiak banan-banan zenbatzeko, osatu kopuruak erretiluan, 10eko markoak eta Oinarri 10 blokeak.'),
+            'Ukitu marrazkiak banan-banan zenbatzeko, osatu kopuruak erretiluan, 10eko markoak eta Oinarri 10 blokeak.',
+            'Tap pictures to count one by one, place items on the tray, use ten-frames, and explore Base-10 blocks.'),
     levelDescs: {
       bajo:  L('Contar del 1 al 10 tocando objetos y poniendo dibujos en la bandeja.',
-               '1etik 10era zenbatu objektuak ukituz eta marrazkiak erretiluan jarriz.'),
+               '1etik 10era zenbatu objektuak ukituz eta marrazkiak erretiluan jarriz.',
+               'Count from 1 to 10 by tapping objects and placing pictures on the tray.'),
       medio: L('Del 11 al 30 con marcos de 10 (decenas visuales) y cestas de 10 + sueltos.',
-               '11tik 30era 10eko markoekin eta 10eko saski + ale solteekin.'),
+               '11tik 30era 10eko markoekin eta 10eko saski + ale solteekin.',
+               'Numbers 11 to 30 with visual ten-frames and bundles of 10 + loose ones.'),
       alto:  L('Bloques Base 10 (centenas verdes, decenas rojas, unidades azules) y conteo por paquetes.',
-               'Oinarri 10 blokeak (ehuneko berdeak, hamarreko gorriak, unitate urdinak) eta paketeak.')
+               'Oinarri 10 blokeak (ehuneko berdeak, hamarreko gorriak, unitate urdinak) eta paketeak.',
+               'Base-10 blocks (green hundreds, red tens, blue ones) and counting equal packs.')
     }
   },
   {
     id: 'contar_num',
     icon: '🔢',
     color: '#38bdf8',
-    title: L('Contar sin imágenes', 'Irudirik gabe zenbatzea'),
-    badge: L('2 · SENTIDO NUMÉRICO', '2 · ZENBAKI-SENA'),
+    badge: L('2 · SENTIDO NUMÉRICO', '2 · ZENBAKI-SENA', '2 · NUMBER SENSE'),
+    title: L('Contar sin imágenes', 'Irudirik gabe zenbatzea', 'Counting without Pictures'),
     desc: L('Secuencias numéricas puras, anterior y posterior, saltos de 2, 5 y 10, ordenar números y valor posicional.',
-            'Zenbaki-segida hutsak, aurrekoa eta ondorengoa, 2, 5 eta 10eko jauziak, ordenatzea eta balio posizionala.'),
+            'Zenbaki-segida hutsak, aurrekoa eta ondorengoa, 2, 5 eta 10eko jauziak, ordenatzea eta balio posizionala.',
+            'Pure number sequences, before & after, skip-counting by 2s, 5s, and 10s, ordering, and place value.'),
     levelDescs: {
       bajo:  L('Secuencias hasta 20, número anterior y posterior y ordenar de menor a mayor.',
-               '20 arteko segidak, aurreko eta ondorengo zenbakia eta txikienetik handienera ordenatzea.'),
+               '20 arteko segidak, aurreko eta ondorengo zenbakia eta txikienetik handienera ordenatzea.',
+               'Sequences up to 20, number before & after, and ordering from smallest to largest.'),
       medio: L('Saltos de 2 en 2, 5 en 5 y 10 en 10 hasta 100, conteo hacia atrás y ordenar 4 números.',
-               '2naka, 5enaka eta 10enaka 100 arte, atzeraka zenbatzea eta 4 zenbaki ordenatzea.'),
+               '2naka, 5enaka eta 10enaka 100 arte, atzeraka zenbatzea eta 4 zenbaki ordenatzea.',
+               'Skip-counting by 2s, 5s, and 10s up to 100, counting backward, and ordering 4 numbers.'),
       alto:  L('Números hasta 1.000, saltos de 25/50/100 y descomposición en Centenas, Decenas y Unidades.',
-               '1.000 arteko zenbakiak, 25/50/100eko jauziak eta Ehuneko, Hamarreko eta Unitateetan deskonposatzea.')
+               '1.000 arteko zenbakiak, 25/50/100eko jauziak eta Ehuneko, Hamarreko eta Unitateetan deskonposatzea.',
+               'Numbers up to 1,000, jumps of 25/50/100, and Hundreds, Tens, and Ones place value.')
     }
   },
   {
     id: 'series_colores',
     icon: '🎨',
     color: '#f472b6',
-    badge: L('3 · LÓGICA Y PATRONES', '3 · LOGIKA ETA EREDUAK'),
-    title: L('Series con colores', 'Kolore-segidak'),
+    badge: L('3 · LÓGICA Y PATRONES', '3 · LOGIKA ETA EREDUAK', '3 · LOGIC & PATTERNS'),
+    title: L('Series con colores', 'Kolore-segidak', 'Color Pattern Games'),
     desc: L('Descubre el ritmo cromático y geométrico y coloca las fichas que faltan en collares, trenes y matrices.',
-            'Aurkitu kolore eta forma erritmoa eta jarri falta diren fitxak lepoko, tren eta matrizeetan.'),
+            'Aurkitu kolore eta forma erritmoa eta jarri falta diren fitxak lepoko, tren eta matrizeetan.',
+            'Spot color and shape rhythms and place the missing tokens in necklaces, trains, and grids.'),
     levelDescs: {
       bajo:  L('Patrones de 2 colores (ABAB y AABB) eligiendo la siguiente ficha de color.',
-               '2 koloreko ereduak (ABAB eta AABB) hurrengo kolore-fitxa aukeratuz.'),
+               '2 koloreko ereduak (ABAB eta AABB) hurrengo kolore-fitxa aukeratuz.',
+               '2-color patterns (ABAB and AABB): pick the next color token.'),
       medio: L('Patrones ABC y AABA con huecos intermedios y dobles casillas por completar.',
-               'ABC eta AABA ereduak tarteko hutsuneekin eta bi laukirekin.'),
+               'ABC eta AABA ereduak tarteko hutsuneekin eta bi laukirekin.',
+               'ABC and AABA patterns with middle gaps and two missing slots.'),
       alto:  L('Doble atributo (color + forma geométrica), series crecientes y matrices lógicas 3×3.',
-               'ributu bikoitza (kolorea + forma geometrikoa), segida hazkorrak eta 3×3 matrize logikoak.')
+               'Atributu bikoitza (kolorea + forma geometrikoa), segida hazkorrak eta 3×3 matrize logikoak.',
+               'Dual attributes (color + geometric shape), growing patterns, and 3×3 logic grids.')
     }
   },
   {
     id: 'sumar',
     icon: '➕',
     color: '#fbbf24',
-    badge: L('4 · OPERACIONES', '4 · ERAGIKETAK'),
-    title: L('Sumar', 'Batuketak'),
+    badge: L('4 · OPERACIONES', '4 · ERAGIKETAK', '4 · OPERATIONS'),
+    title: L('Sumar', 'Batuketak', 'Addition'),
     desc: L('Desde juntar colecciones y los amigos del 10 hasta sumas con llevadas en columna y pirámides numéricas.',
-            'Bildumak elkartzetik eta 10aren lagunetatik hasita, burukodun batuketetara eta zenbaki-piramideetara.'),
+            'Bildumak elkartzetik eta 10aren lagunetatik hasita, burukodun batuketetara eta zenbaki-piramideetara.',
+            'From combining groups and Friends of 10 to column addition with regrouping and number pyramids.'),
     levelDescs: {
       bajo:  L('Sumas visuales hasta 20 y parejas de los «Amigos del 10».',
-               '20 arteko batuketa bisualak eta «10aren lagunak» bikoteak.'),
+               '20 arteko batuketa bisualak eta «10aren lagunak» bikoteak.',
+               'Visual addition up to 20 and “Friends of 10” pairs.'),
       medio: L('Sumas de 2 cifras en columna (con y sin llevada) y sumando desconocido.',
-               '2 zifrako batuketak zutabean (burukoarekin eta gabe) eta batugai ezezaguna.'),
+               '2 zifrako batuketak zutabean (burukoarekin eta gabe) eta batugai ezezaguna.',
+               '2-digit column addition (with and without regrouping) and missing addends.'),
       alto:  L('Sumas de 3 cifras con llevadas, pirámides numéricas y cálculo mental ágil.',
-               '3 zifrako batuketak burukoarekin, zenbaki-piramideak eta buruzko kalkulu arina.')
+               '3 zifrako batuketak burukoarekin, zenbaki-piramideak eta buruzko kalkulu arina.',
+               '3-digit addition with regrouping, number pyramids, and mental math strategies.')
     }
   },
   {
     id: 'restar',
     icon: '➖',
     color: '#fb7185',
-    badge: L('5 · OPERACIONES', '5 · ERAGIKETAK'),
-    title: L('Restar', 'Kenketak'),
+    badge: L('5 · OPERACIONES', '5 · ERAGIKETAK', '5 · OPERATIONS'),
+    title: L('Restar', 'Kenketak', 'Subtraction'),
     desc: L('Quitar elementos tachados, calcular cuánto falta, restas en columna con llevadas y prueba de la resta.',
-            'Elementu marratuak kentzea, zenbat falta den kalkulatzea, burukodun kenketak zutabean eta kenketaren froga.'),
+            'Elementu marratuak kentzea, zenbat falta den kalkulatzea, burukodun kenketak zutabean eta kenketaren froga.',
+            'Take away crossed-out items, find how many more are needed, column borrowing, and inverse checks.'),
     levelDescs: {
       bajo:  L('Restas visuales hasta 18 tachando figuras y retos de «¿cuántos faltan?».',
-               '18 arteko kenketa bisualak irudiak marratuz eta «zenbat falta dira?» erronkak.'),
+               '18 arteko kenketa bisualak irudiak marratuz eta «zenbat falta dira?» erronkak.',
+               'Visual subtraction up to 18 with crossed-out items and “how many more?” challenges.'),
       medio: L('Restas de 2 cifras en columna (con y sin llevada) y término desconocido.',
-               '2 zifrako kenketak zutabean (burukoarekin eta gabe) eta gai ezezaguna.'),
+               '2 zifrako kenketak zutabean (burukoarekin eta gabe) eta gai ezezaguna.',
+               '2-digit column subtraction (with and without borrowing) and missing numbers.'),
       alto:  L('Restas de 3 cifras con ceros intermedios, restas encadenadas y equilibrios.',
-               '3 zifrako kenketak tarteko zeroekin, kenketa kateatuak eta orekak.')
+               '3 zifrako kenketak tarteko zeroekin, kenketa kateatuak eta orekak.',
+               '3-digit subtraction across zeros, multi-step subtraction, and balance puzzles.')
     }
   },
   {
     id: 'multiplicar',
     icon: '✖️',
     color: '#a78bfa',
-    badge: L('6 · OPERACIONES', '6 · ERAGIKETAK'),
-    title: L('Multiplicar', 'Biderketak'),
+    badge: L('6 · OPERACIONES', '6 · ERAGIKETAK', '6 · OPERATIONS'),
+    title: L('Multiplicar', 'Biderketak', 'Multiplication'),
     desc: L('Filas y columnas visuales, suma repetida, dominio de todas las tablas y multiplicación de varias cifras.',
-            'Errenkada eta zutabe bisualak, batuketa errepikatua, taula guztiak eta zifra askoko biderketak.'),
+            'Errenkada eta zutabe bisualak, batuketa errepikatua, taula guztiak eta zifra askoko biderketak.',
+            'Visual rows & columns, repeated addition, times tables mastery, and multi-digit multiplication.'),
     levelDescs: {
       bajo:  L('Matrices visuales (filas × columnas), suma repetida y tablas del 1, 2, 5 y 10.',
-               'Matrize bisualak (errenkadak × zutabeak), batuketa errepikatua eta 1, 2, 5 eta 10eko taulak.'),
+               'Matrize bisualak (errenkadak × zutabeak), batuketa errepikatua eta 1, 2, 5 eta 10eko taulak.',
+               'Visual arrays (rows × columns), repeated addition, and 1, 2, 5, and 10 tables.'),
       medio: L('Tablas completas del 3 al 9, factor oculto y multiplicar por decenas (×20, ×40…).',
-               '3tik 9rako taula osoak, biderkagai ezkutua eta hamarrekoekin biderkatzea (×20, ×40…).'),
+               '3tik 9rako taula osoak, biderkagai ezkutua eta hamarrekoekin biderkatzea (×20, ×40…).',
+               'Full 3–9 times tables, missing factors, and multiplying by tens (×20, ×40…).'),
       alto:  L('Multiplicaciones verticales de 2 y 3 cifras y propiedad distributiva.',
-               '2 eta 3 zifrako biderketa bertikalak eta banakortasun-propietatea.')
+               '2 eta 3 zifrako biderketa bertikalak eta banakortasun-propietatea.',
+               'Vertical 2- and 3-digit multiplication and distributive strategies.')
     }
   },
   {
     id: 'dividir',
     icon: '➗',
     color: '#2dd4bf',
-    badge: L('7 · OPERACIONES', '7 · ERAGIKETAK'),
-    title: L('Dividir', 'Zatiketak'),
+    badge: L('7 · OPERACIONES', '7 · ERAGIKETAK', '7 · OPERATIONS'),
+    title: L('Dividir', 'Zatiketak', 'Division'),
     desc: L('Reparto equitativo en cajas, cálculo de la mitad, división exacta, cociente y resto y prueba de la división.',
-            'Banaketa berdina kutxetan, erdia kalkulatzea, zatiketa zehatza, zatidura eta hondarra eta zatiketaren froga.'),
+            'Banaketa berdina kutxetan, erdia kalkulatzea, zatiketa zehatza, zatidura eta hondarra eta zatiketaren froga.',
+            'Equal sharing in boxes, finding half, exact division, quotient & remainder, and division check.'),
     levelDescs: {
       bajo:  L('Repartir objetos en cajas iguales, calcular la mitad y divisiones sencillas.',
-               'Objektuak kutxa berdinetan banatzea, erdia kalkulatzea eta zatiketa errazak.'),
+               'Objektuak kutxa berdinetan banatzea, erdia kalkulatzea eta zatiketa errazak.',
+               'Share items equally into boxes, find half, and solve starter divisions.'),
       medio: L('Divisiones exactas con las tablas, caja de dividir y relación con la multiplicación.',
-               'Zatiketa zehatzak taulekin, zatiketa-kutxa eta biderketarekiko erlazioa.'),
+               'Zatiketa zehatzak taulekin, zatiketa-kutxa eta biderketarekiko erlazioa.',
+               'Exact divisions using times tables, division box, and inverse multiplication.'),
       alto:  L('División de 2 y 3 cifras, divisiones inexactas (cociente y resto) y prueba D = d × c + r.',
-               '2 eta 3 zifrako zatiketa, zatidura eta hondarra eta D = z × q + h froga.')
+               '2 eta 3 zifrako zatiketa, zatidura eta hondarra eta D = z × q + h froga.',
+               '2- and 3-digit division, quotient & remainder, and Dividend = divisor × quotient + remainder.')
     }
   },
   {
     id: 'problemas',
     icon: '🧩',
     color: '#fb923c',
-    badge: L('8 · RAZONAMIENTO + PICTOGRAMAS', '8 · ARRAZOIKETA + PIKTOGRAMAK'),
-    title: L('Problemas matemáticos', 'Problema matematikoak'),
-    desc: L('Situaciones cotidianas con pictogramas de apoyo visual: compras en euros, repartos, autobuses y retos con datos trampa.',
-            'Eguneroko egoerak piktograma bisualekin: erosketak eurotan, banaketak, autobusak eta datu-tranpadun erronkak.'),
+    badge: L('8 · VOZ + PICTOGRAMAS', '8 · AHOTSA + PIKTOGRAMAK', '8 · VOICE + PICTOGRAMS'),
+    title: L('Problemas matemáticos', 'Problema matematikoak', 'Math Word Problems'),
+    desc: L('Historias cotidianas con pictogramas y lectura por voz pensada para quienes aún no leen: compras, repartos y retos.',
+            'Eguneroko istorioak piktogramekin eta irakurtzen ez dakitenentzako ahots-irakurketarekin: erosketak, banaketak eta erronkak.',
+            'Everyday stories with pictograms and read-aloud audio designed for non-readers: shopping, sharing, and multi-step puzzles.'),
     levelDescs: {
-      bajo:  L('Problemas cercanos de 1 paso (juntar, quitar o completar) con apoyo pictográfico y dibujo.',
-               'Urrats bakarreko hurbileko problemak piktograma eta marrazki laguntzarekin.'),
-      medio: L('Problemas de multiplicación, reparto y compras de 2 pasos con dinero (euros).',
-               'Biderketa, banaketa eta 2 urratseko erosketa-problemak euroekin.'),
-      alto:  L('Problemas multietapa, interpretación del resto (autobuses) y detección de datos innecesarios.',
-               'Urrats anitzeko problemak, hondarraren interpretazioa eta alferrikako datuak detektatzea.')
+      bajo:  L('Problemas cercanos de 1 paso con pictogramas, dibujo y botón grande de escuchar 🔊.',
+               'Urrats bakarreko problemak piktogramekin, marrazkiekin eta entzuteko botoi handiarekin 🔊.',
+               '1-step everyday stories with pictograms, visuals, and big Listen Aloud 🔊 buttons.'),
+      medio: L('Problemas de multiplicación, reparto y compras de 2 pasos con dinero (euros) y audio.',
+               'Biderketa, banaketa eta 2 urratseko erosketa-problemak euroekin eta audioarekin.',
+               '2-step multiplication, equal sharing, and euro shopping problems with read-aloud support.'),
+      alto:  L('Problemas multietapa, interpretación del resto (autobuses) y detección de datos trampa.',
+               'Urrats anitzeko problemak, hondarraren interpretazioa eta datu-tranpak detektatzea.',
+               'Multi-step word problems, interpreting remainders (buses), and spotting extra-info traps.')
     }
   }
 ];
 
 const APP_TXT = {
-  homeBtn:       L('🏠 Menú', '🏠 Menua'),
-  calmOff:       L('🌿 Calma', '🌿 Lasai'),
-  calmOn:        L('🌿 Calma ON', '🌿 Lasai ON'),
-  easyOff:       L('📖 Lectura fácil', '📖 Irakurketa erraza'),
-  easyOn:        L('📖 Lectura ON', '📖 Irakurketa ON'),
-  shopBtn:       L('Tienda', 'Denda'),
-  teacherBtn:    L('👩‍🏫 Aula', '👩‍🏫 Gela'),
+  homeBtn:       L('🏠 Menú', '🏠 Menua', '🏠 Menu'),
+  autoReadOff:   L('🔊 Voz auto', '🔊 Auto-ahotsa', '🔊 Auto-read'),
+  autoReadOn:    L('🔊 Voz ON', '🔊 Ahotsa ON', '🔊 Voice ON'),
+  calmOff:       L('🌿 Calma', '🌿 Lasai', '🌿 Calm'),
+  calmOn:        L('🌿 Calma ON', '🌿 Lasai ON', '🌿 Calm ON'),
+  easyOff:       L('📖 Lectura fácil', '📖 Irakurketa erraza', '📖 Easy read'),
+  easyOn:        L('📖 Lectura ON', '📖 Irakurketa ON', '📖 Easy ON'),
+  shopBtn:       L('Tienda', 'Denda', 'Shop'),
+  teacherBtn:    L('👩‍🏫 Aula', '👩‍🏫 Gela', '👩‍🏫 Teacher'),
+  speakCardAria: L('Escuchar descripción', 'Entzun azalpena', 'Listen to description'),
 
-  heroTitle:     L('✨ MATEMATIKAK · AULA INCLUSIVA ✨', '✨ MATEMATIKAK · GELA INKLUSIBOA ✨'),
-  heroSub:       L('Elige un área para practicar en <b>Nivel Bajo</b>, <b>Medio</b> o <b>Alto</b> con apoyos visuales, voz y bloques manipulativos, o entra en la estación <b>Sala de Control</b>.',
-                   'Aukeratu arlo bat <b>Maila Baxuan</b>, <b>Ertainean</b> edo <b>Altuan</b> praktikatzeko laguntza bisual, ahots eta bloke manipulagarriekin, edo sartu <b>Kontrol Gela</b> estazioan.'),
-  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)', '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)'),
-  secMission:    L('🛸 MISIÓN ESPECIAL GAMIFICADA', '🛸 MISIO BEREZI GAMIFIKATUA'),
+  heroTitle:     L('✨ MATEMATIKAK · AULA INCLUSIVA ✨',
+                   '✨ MATEMATIKAK · GELA INKLUSIBOA ✨',
+                   '✨ MATEMATIKAK · INCLUSIVE MATH LAB ✨'),
+  heroSub:       L('Elige un juego en <b>Nivel Bajo</b>, <b>Medio</b> o <b>Alto</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o entra en <b>Sala de Control</b>.',
+                   'Aukeratu joko bat <b>Maila Baxuan</b>, <b>Ertainean</b> edo <b>Altuan</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
+                   'Pick any game at <b>Low</b>, <b>Medium</b>, or <b>High</b> level with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
+  filterLabel:   L('🎯 Nivel rápido:', '🎯 Maila azkarra:', '🎯 Quick level:'),
+  filterAll:     L('Todos', 'Denak', 'All'),
+  filterBajo:    L('🌱 Bajo', '🌱 Baxua', '🌱 Low'),
+  filterMedio:   L('⭐ Medio', '⭐ Ertaina', '⭐ Medium'),
+  filterAlto:    L('🚀 Alto', '🚀 Altua', '🚀 High'),
 
-  customTag:     L('👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA', '👩‍🏫 EGOKITZAPEN PERTSONALIZATUA AKTIBO'),
-  customPlay:    L('▶️ Jugar nivel personalizado ({n} retos)', '▶️ Jokatu maila pertsonalizatua ({n} erronka)'),
+  secCurriculum: L('📚 MÓDULOS DE APRENDIZAJE (BAJO · MEDIO · ALTO)',
+                   '📚 IKASKUNTZA-MODULUAK (BAXUA · ERTAINA · ALTUA)',
+                   '📚 LEARNING MODULES (LOW · MEDIUM · HIGH)'),
+  secMission:    L('🛸 MISIÓN ESPECIAL GAMIFICADA',
+                   '🛸 MISIO BEREZI GAMIFIKATUA',
+                   '🛸 SPECIAL GAMIFIED MISSION'),
 
-  crBadge:       L('⭐ JUEGO INTEGRADO · 3 NIVELES', '⭐ JOKO INTEGRATUA · 3 MAILA'),
-  crTitle:       L('🛰️ Sala de Control — Estación Pitágoras-6', '🛰️ Kontrol Gela — Pitagoras-6 Estazioa'),
-  crDesc:        L('Repara los 6 sistemas averiados usando comodines de energía y modo sobrecarga. Compatible con Modo Calma.',
-                   'Konpondu matxuratutako 6 sistemak energia-komodinak eta gainkarga modua erabiliz. Lasai Moduarekin bateragarria.'),
-  crPlayBtn:     L('🚀 Entrar', '🚀 Sartu'),
+  customTag:     L('👩‍🏫 ADAPTACIÓN PERSONALIZADA ACTIVA',
+                   '👩‍🏫 EGOKITZAPEN PERTSONALIZATUA AKTIBO',
+                   '👩‍🏫 CUSTOM TEACHER PLAN ACTIVE'),
+  customPlay:    L('▶️ Jugar nivel personalizado ({n} retos)',
+                   '▶️ Jokatu maila pertsonalizatua ({n} erronka)',
+                   '▶️ Play custom plan ({n} challenges)'),
+
+  crBadge:       L('⭐ JUEGO INTEGRADO · 3 NIVELES',
+                   '⭐ JOKO INTEGRATUA · 3 MAILA',
+                   '⭐ INTEGRATED GAME · 3 LEVELS'),
+  crTitle:       L('🛰️ Sala de Control — Estación Pitágoras-6',
+                   '🛰️ Kontrol Gela — Pitagoras-6 Estazioa',
+                   '🛰️ Control Room — Pythagoras-6 Station'),
+  crDesc:        L('Repara los 6 sistemas averiados usando comodines de energía y modo sobrecarga. Incluye lectura por voz 🔊 y Modo Calma.',
+                   'Konpondu matxuratutako 6 sistemak energia-komodinak eta gainkarga erabiliz. Ahotsa 🔊 eta Lasai Modua barne.',
+                   'Repair all 6 damaged station systems using energy power-ups and Overcharge Mode. Includes read-aloud 🔊 and Calm Mode.'),
+  crPlayBtn:     L('🚀 Entrar a la Estación', '🚀 Sartu Estaziora', '🚀 Enter Station'),
 
   lvlChoose:     L('Selecciona el nivel de dificultad (8 actividades por partida):',
-                   'Hautatu zailtasun-maila (8 jarduera partida bakoitzeko):'),
+                   'Hautatu zailtasun-maila (8 jarduera partida bakoitzeko):',
+                   'Choose a difficulty level (8 activities per round):'),
   timedLabel:    L('⏱️ Activar barra de tiempo por pregunta (reto ágil)',
-                   '⏱️ Aktibatu galdera bakoitzeko denbora-barra (erronka arina)'),
-  backToHub:     L('⬅️ Volver a todos los módulos', '⬅️ Itzuli modulu guztietara'),
-  lvlCards: {
-    bajo:  { emoji: '🌱', name: L('NIVEL BAJO', 'MAILA BAXUA'),   sub: L('INICIAL · APOYO VISUAL', 'HASIBERRIA · LAGUNTZA BISUALA') },
-    medio: { emoji: '⭐', name: L('NIVEL MEDIO', 'MAILA ERTAINA'), sub: L('INTERMEDIO · AFIANZAR', 'ERTAINA · FINKATZEA') },
-    alto:  { emoji: '🚀', name: L('NIVEL ALTO', 'MAILA ALTUA'),    sub: L('AVANZADO · RETO', 'AURRERATUA · ERRONKA') }
+                   '⏱️ Aktibatu galdera bakoitzeko denbora-barra (erronka arina)',
+                   '⏱️ Enable timer bar per question (speed challenge)'),
+  backToHub:     L('⬅️ Volver a todos los módulos', '⬅️ Itzuli modulu guztietara', '⬅️ Back to all modules'),
+  lvlPills: {
+    bajo:  L('Bajo', 'Baxua', 'Low'),
+    medio: L('Medio', 'Ertaina', 'Medium'),
+    alto:  L('Alto', 'Altua', 'High')
   },
-  badgeUnlocked: L('🏅 ¡Insignia desbloqueada!', '🏅 Domina desblokeatuta!')
+  lvlCards: {
+    bajo:  {
+      emoji: '🌱',
+      name: L('NIVEL BAJO', 'MAILA BAXUA', 'LOW LEVEL'),
+      sub:  L('INICIAL · APOYO VISUAL', 'HASIBERRIA · LAGUNTZA BISUALA', 'STARTER · VISUAL SUPPORT')
+    },
+    medio: {
+      emoji: '⭐',
+      name: L('NIVEL MEDIO', 'MAILA ERTAINA', 'MEDIUM LEVEL'),
+      sub:  L('INTERMEDIO · AFIANZAR', 'ERTAINA · FINKATZEA', 'PRACTICE · BUILD FLUENCY')
+    },
+    alto:  {
+      emoji: '🚀',
+      name: L('NIVEL ALTO', 'MAILA ALTUA', 'HIGH LEVEL'),
+      sub:  L('AVANZADO · RETO', 'AURRERATUA · ERRONKA', 'ADVANCED · CHALLENGE')
+    }
+  },
+  badgeUnlocked: L('🏅 ¡Insignia desbloqueada!', '🏅 Domina desblokeatuta!', '🏅 Badge unlocked!')
 };
 
 const AppNav = {
   currentView: 'hubView',
   selectedModId: null,
+  hubLevelFilter: 'all',
   shopTab: 'avatars',
   teacherTab: 'report',
   teacherUnlocked: false,
 
   showView(viewId) {
+    const target = viewId === 'crWrapper' ? 'controlRoomView' : viewId;
     ['hubView', 'levelSelectView', 'practiceView', 'controlRoomView'].forEach(id => {
-      $(id).classList.toggle('hidden', id !== viewId);
+      const el = $(id);
+      if (el) el.classList.toggle('hidden', id !== target);
     });
-    this.currentView = viewId;
-    $('btnGoHome').classList.toggle('hidden', viewId === 'hubView');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.currentView = target;
+    $('btnGoHome').classList.toggle('hidden', target === 'hubView');
+    const activeView = $(target);
+    if (activeView && typeof activeView.scrollTo === 'function') {
+      activeView.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   },
 
   goHome() {
+    TTS.stop();
     Practice.stopTimers();
     Practice.phase = 'idle';
     ControlRoom.cleanup();
@@ -204,17 +288,19 @@ const AppNav = {
   },
 
   openModuleLevels(modId) {
+    TTS.stop();
     sfx.click();
     this.selectedModId = modId;
     this.showView('levelSelectView');
     this.renderLevelSelect();
   },
 
-  openControlRoom() {
+  openControlRoom(rankOrNull = null) {
+    TTS.stop();
     Practice.stopTimers();
     Practice.phase = 'idle';
     this.showView('controlRoomView');
-    ControlRoom.openLobby();
+    ControlRoom.openLobby(rankOrNull);
   },
 
   refreshTopStars() {
@@ -226,19 +312,26 @@ const AppNav = {
 
   refreshAccessBar() {
     $('btnGoHome').textContent = tr(APP_TXT.homeBtn);
+
+    const autoBtn = $('btnAutoRead');
+    if (autoBtn) {
+      autoBtn.textContent = tr(AccessConfig.autoRead ? APP_TXT.autoReadOn : APP_TXT.autoReadOff);
+      autoBtn.classList.toggle('active-toggle', AccessConfig.autoRead);
+      autoBtn.setAttribute('aria-pressed', String(AccessConfig.autoRead));
+    }
+
     const calmBtn = $('btnCalmMode');
     calmBtn.textContent = tr(AccessConfig.calmMode ? APP_TXT.calmOn : APP_TXT.calmOff);
-    calmBtn.classList.toggle('active-calm', AccessConfig.calmMode);
+    calmBtn.classList.toggle('active-toggle', AccessConfig.calmMode);
     calmBtn.setAttribute('aria-pressed', String(AccessConfig.calmMode));
 
     const easyBtn = $('btnEasyRead');
     easyBtn.textContent = tr(AccessConfig.easyRead ? APP_TXT.easyOn : APP_TXT.easyOff);
-    easyBtn.classList.toggle('active-easy', AccessConfig.easyRead);
+    easyBtn.classList.toggle('active-toggle', AccessConfig.easyRead);
     easyBtn.setAttribute('aria-pressed', String(AccessConfig.easyRead));
 
     $('btnTeacherMode').textContent = tr(APP_TXT.teacherBtn);
 
-    // En modo calma deshabilitar opción de cronómetro en selector de niveles
     const timedChk = $('lvlTimedCheck');
     if (timedChk && AccessConfig.calmMode) timedChk.checked = false;
   },
@@ -248,10 +341,19 @@ const AppNav = {
     this.refreshAccessBar();
     $('hubHeroTitle').textContent = tr(APP_TXT.heroTitle);
     $('hubHeroSub').innerHTML = tr(APP_TXT.heroSub);
+    $('hubFilterLbl').textContent = tr(APP_TXT.filterLabel);
+    $('fltAll').textContent = tr(APP_TXT.filterAll);
+    $('fltBajo').textContent = tr(APP_TXT.filterBajo);
+    $('fltMedio').textContent = tr(APP_TXT.filterMedio);
+    $('fltAlto').textContent = tr(APP_TXT.filterAlto);
+
+    document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === this.hubLevelFilter);
+    });
+
     $('hubSecCurriculum').textContent = tr(APP_TXT.secCurriculum);
     $('hubSecMission').textContent = tr(APP_TXT.secMission);
 
-    // Banner de Nivel Personalizado Docente si está activo
     const customBanner = $('hubCustomBanner');
     if (CustomLevels.active && CustomLevels.rawLines.trim()) {
       const qCount = CustomLevels.parseQuestions().length;
@@ -266,33 +368,61 @@ const AppNav = {
     const grid = $('modulesCatalogGrid');
     grid.innerHTML = '';
     window.MODULES_CATALOG.forEach(mod => {
-      const card = document.createElement('button');
-      card.className = 'hub-card';
+      const card = document.createElement('div');
+      card.className = 'mod-card';
       card.style.setProperty('--card-accent', mod.color);
 
-      const pill = (lvl, label) => {
-        const st = Progress.getStars(mod.id, lvl);
-        const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆';
-        return `<span class="lvl-pill ${lvl}${st > 0 ? ' done' : ''}">${label} ${starsTxt}</span>`;
-      };
-      const lblB = window.LANG === 'es' ? 'Bajo' : 'Baxua';
-      const lblM = window.LANG === 'es' ? 'Medio' : 'Ertaina';
-      const lblA = window.LANG === 'es' ? 'Alto' : 'Altua';
-
-      card.innerHTML = `
-        <div class="hub-card-top">
-          <span class="hub-icon">${mod.icon}</span>
-          <span class="hub-badge">${tr(mod.badge)}</span>
-        </div>
-        <div class="hub-title">${tr(mod.title)}</div>
-        <div class="hub-desc">${tr(mod.desc)}</div>
-        <div class="hub-levels-row">
-          ${pill('bajo', lblB)}
-          ${pill('medio', lblM)}
-          ${pill('alto', lblA)}
+      const head = document.createElement('div');
+      head.className = 'mod-card-head';
+      head.innerHTML = `
+        <div class="mod-icon-badge">${mod.icon}</div>
+        <div class="mod-title-wrap">
+          <div class="mod-num">${tr(mod.badge)}</div>
+          <div class="mod-title">${tr(mod.title)}</div>
         </div>
       `;
-      card.addEventListener('click', () => this.openModuleLevels(mod.id));
+      head.addEventListener('click', () => {
+        if (this.hubLevelFilter !== 'all') {
+          Practice.start(mod.id, this.hubLevelFilter, false);
+        } else {
+          this.openModuleLevels(mod.id);
+        }
+      });
+
+      const spk = document.createElement('button');
+      spk.type = 'button';
+      spk.className = 'card-speak-btn';
+      spk.textContent = '🔊';
+      spk.title = tr(APP_TXT.speakCardAria);
+      spk.addEventListener('click', e => {
+        e.stopPropagation();
+        TTS.speak(`${tr(mod.title)}. ${tr(mod.desc)}`, spk, card);
+      });
+      head.appendChild(spk);
+
+      const desc = document.createElement('div');
+      desc.className = 'mod-desc';
+      desc.style.cursor = 'pointer';
+      desc.textContent = tr(mod.desc);
+      desc.addEventListener('click', () => this.openModuleLevels(mod.id));
+
+      const lvlsRow = document.createElement('div');
+      lvlsRow.className = 'mod-levels-row';
+      ['bajo', 'medio', 'alto'].forEach(lk => {
+        const st = Progress.getStars(mod.id, lk);
+        const starsTxt = st > 0 ? '⭐'.repeat(st) : '☆☆☆';
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `lvl-pill ${lk}` + (this.hubLevelFilter !== 'all' && this.hubLevelFilter !== lk ? ' dimmed' : '');
+        pill.innerHTML = `<span>${tr(APP_TXT.lvlPills[lk])}</span><span class="p-stars">${starsTxt}</span>`;
+        pill.addEventListener('click', e => {
+          e.stopPropagation();
+          Practice.start(mod.id, lk, false);
+        });
+        lvlsRow.appendChild(pill);
+      });
+
+      card.append(head, desc, lvlsRow);
       grid.appendChild(card);
     });
 
@@ -324,20 +454,52 @@ const AppNav = {
       const meta = APP_TXT.lvlCards[lk];
       const st = Progress.getStars(mod.id, lk);
       const starsStr = '⭐'.repeat(st) + '☆'.repeat(3 - st);
-      const btn = document.createElement('button');
-      btn.className = `lvl-select-btn ${lk}`;
-      btn.innerHTML = `
-        <span class="emoji">${meta.emoji}</span>
-        <span class="rname">${tr(meta.name)}</span>
-        <span class="rsub">${tr(meta.sub)}</span>
-        <span class="rdesc">${tr(mod.levelDescs[lk])}</span>
-        <span class="lvl-stars-row">${starsStr}</span>
+
+      const card = document.createElement('div');
+      card.className = `lp-card ${lk}`;
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+
+      const topRow = document.createElement('div');
+      topRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;';
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = 'lp-badge';
+      badgeSpan.textContent = meta.emoji;
+
+      const spk = document.createElement('button');
+      spk.type = 'button';
+      spk.className = 'card-speak-btn';
+      spk.textContent = '🔊';
+      spk.title = tr(APP_TXT.speakCardAria);
+      spk.addEventListener('click', e => {
+        e.stopPropagation();
+        TTS.speak(`${tr(meta.name)}. ${tr(mod.levelDescs[lk])}`, spk, card);
+      });
+      topRow.append(badgeSpan, spk);
+
+      const bodyDiv = document.createElement('div');
+      bodyDiv.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0.32rem;';
+      bodyDiv.innerHTML = `
+        <span class="lp-name">${tr(meta.name)}</span>
+        <span class="lp-sub">${tr(meta.sub)}</span>
+        <span class="lp-detail">${tr(mod.levelDescs[lk])}</span>
+        <span class="lp-stars">${starsStr}</span>
       `;
-      btn.addEventListener('click', () => {
+
+      const launch = () => {
         const timed = !AccessConfig.calmMode && $('lvlTimedCheck').checked;
         Practice.start(mod.id, lk, timed);
+      };
+      card.addEventListener('click', launch);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          launch();
+        }
       });
-      grid.appendChild(btn);
+
+      card.append(topRow, bodyDiv);
+      grid.appendChild(card);
     });
   },
 
@@ -355,11 +517,11 @@ const AppNav = {
   },
 
   renderShop() {
-    $('shopTitle').textContent = tr(L('🎁 Tienda de Recompensas Simbólicas', '🎁 Sari Sinbolikoen Denda'));
-    $('shopCoinsBanner').innerHTML = `${tr(L('Tus fichas disponibles:', 'Zure fitxa erabilgarriak:'))} <b style="color:var(--amber);font-size:1.15rem;">⭐ ${Rewards.coins}</b>`;
-    $('shopTabAvatars').textContent = tr(L('🦊 Avatares', '🦊 Abatarrak'));
-    $('shopTabThemes').textContent = tr(L('🎨 Temas de color', '🎨 Kolore-gaiak'));
-    $('shopTabBadges').textContent = tr(L('🏅 Insignias', '🏅 Dominak'));
+    $('shopTitle').textContent = tr(L('🎁 Tienda de Recompensas Simbólicas', '🎁 Sari Sinbolikoen Denda', '🎁 Symbolic Rewards Shop'));
+    $('shopCoinsBanner').innerHTML = `${tr(L('Tus fichas disponibles:', 'Zure fitxa erabilgarriak:', 'Your available star tokens:'))} <b style="color:var(--amber);font-size:1.15rem;">⭐ ${Rewards.coins}</b>`;
+    $('shopTabAvatars').textContent = tr(L('🦊 Avatares', '🦊 Abatarrak', '🦊 Avatars'));
+    $('shopTabThemes').textContent = tr(L('🎨 Temas de color', '🎨 Kolore-gaiak', '🎨 Color themes'));
+    $('shopTabBadges').textContent = tr(L('🏅 Insignias', '🏅 Dominak', '🏅 Badges'));
 
     ['avatars', 'themes', 'badges'].forEach(t => {
       const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -378,22 +540,28 @@ const AppNav = {
         const card = document.createElement('div');
         card.className = 'shop-item' + (equipped ? ' equipped' : '');
         const btnLabel = equipped
-          ? tr(L('✅ En uso', '✅ Erabiltzen'))
+          ? tr(L('✅ En uso', '✅ Erabiltzen', '✅ Equipped'))
           : owned
-            ? tr(L('Usar avatar', 'Erabili abatarra'))
-            : `⭐ ${av.cost} · ${tr(L('Desbloquear', 'Desblokeatu'))}`;
+            ? tr(L('Usar avatar', 'Erabili abatarra', 'Use avatar'))
+            : `⭐ ${av.cost} · ${tr(L('Desbloquear', 'Desblokeatu', 'Unlock'))}`;
+        const btnCls = equipped ? 'active-btn' : owned ? 'use-btn' : '';
         card.innerHTML = `
-          <span class="s-icon">${av.ico}</span>
-          <span class="s-name">${tr(av.name)}</span>
-          <button class="shop-buy-btn ${owned ? 'owned' : ''}" ${(!owned && Rewards.coins < av.cost) || equipped ? 'disabled' : ''}>${btnLabel}</button>
+          <span class="sh-ico">${av.ico}</span>
+          <span class="sh-name">${tr(av.name)}</span>
         `;
-        card.querySelector('button').addEventListener('click', () => {
+        const buyBtn = document.createElement('button');
+        buyBtn.type = 'button';
+        buyBtn.className = `shop-buy-btn ${btnCls}`;
+        buyBtn.disabled = (!owned && Rewards.coins < av.cost) || equipped;
+        buyBtn.textContent = btnLabel;
+        buyBtn.addEventListener('click', () => {
           if (Rewards.buyAvatar(av.id)) {
             sfx.win();
             this.refreshTopStars();
             this.renderShop();
           }
         });
+        card.appendChild(buyBtn);
         grid.appendChild(card);
       });
       body.appendChild(grid);
@@ -409,40 +577,45 @@ const AppNav = {
         const card = document.createElement('div');
         card.className = 'shop-item' + (equipped ? ' equipped' : '');
         const btnLabel = equipped
-          ? tr(L('✅ Activo', '✅ Aktibo'))
+          ? tr(L('✅ Activo', '✅ Aktibo', '✅ Active'))
           : owned
-            ? tr(L('Aplicar tema', 'Aplikatu gaia'))
-            : `⭐ ${th.cost} · ${tr(L('Desbloquear', 'Desblokeatu'))}`;
+            ? tr(L('Aplicar tema', 'Aplikatu gaia', 'Apply theme'))
+            : `⭐ ${th.cost} · ${tr(L('Desbloquear', 'Desblokeatu', 'Unlock'))}`;
+        const btnCls = equipped ? 'active-btn' : owned ? 'use-btn' : '';
         card.innerHTML = `
-          <span class="s-icon" style="display:inline-flex;align-items:center;justify-content:center;width:2.8rem;height:2.8rem;border-radius:999px;background:${th.preview};border:2px solid #fff;">${th.ico}</span>
-          <span class="s-name">${tr(th.name)}</span>
-          <button class="shop-buy-btn ${owned ? 'owned' : ''}" ${(!owned && Rewards.coins < th.cost) || equipped ? 'disabled' : ''}>${btnLabel}</button>
+          <span class="sh-ico" style="display:inline-flex;align-items:center;justify-content:center;width:2.8rem;height:2.8rem;border-radius:999px;background:${th.preview};border:2px solid #fff;">${th.ico}</span>
+          <span class="sh-name">${tr(th.name)}</span>
         `;
-        card.querySelector('button').addEventListener('click', () => {
+        const buyBtn = document.createElement('button');
+        buyBtn.type = 'button';
+        buyBtn.className = `shop-buy-btn ${btnCls}`;
+        buyBtn.disabled = (!owned && Rewards.coins < th.cost) || equipped;
+        buyBtn.textContent = btnLabel;
+        buyBtn.addEventListener('click', () => {
           if (Rewards.buyTheme(th.id)) {
             sfx.win();
             this.refreshTopStars();
             this.renderShop();
           }
         });
+        card.appendChild(buyBtn);
         grid.appendChild(card);
       });
       body.appendChild(grid);
       return;
     }
 
-    // Insignias pedagógicas
     const grid = document.createElement('div');
-    grid.className = 'badges-grid';
+    grid.className = 'badge-grid';
     BADGES_CATALOG.forEach(bg => {
       const unlocked = Rewards.badges.includes(bg.id);
       const card = document.createElement('div');
       card.className = 'badge-card ' + (unlocked ? 'unlocked' : 'locked');
       card.innerHTML = `
-        <span class="b-icon">${unlocked ? bg.ico : '🔒'}</span>
+        <span style="font-size:1.75rem;">${unlocked ? bg.ico : '🔒'}</span>
         <div>
-          <span class="b-title">${tr(bg.name)}</span>
-          <span class="b-desc">${tr(bg.desc)}</span>
+          <div style="font-weight:900;font-size:0.86rem;">${tr(bg.name)}</div>
+          <div style="font-size:0.75rem;opacity:0.85;">${tr(bg.desc)}</div>
         </div>
       `;
       grid.appendChild(card);
@@ -482,9 +655,11 @@ const AppNav = {
   },
 
   renderTeacherModal() {
-    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Adaptación', '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Egokitzapena'));
-    $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena'));
-    $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)'));
+    $('teacherTitle').textContent = tr(L('👩‍🏫 Espacio Docente · Seguimiento y Adaptación',
+                                         '👩‍🏫 Irakaslearen Gunea · Jarraipena eta Egokitzapena',
+                                         '👩‍🏫 Teacher Space · Progress & Custom Plans'));
+    $('tTabReport').textContent = tr(L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'));
+    $('tTabCustom').textContent = tr(L('🔐 Nivel personalizado (PIN)', '🔐 Maila pertsonalizatua (PIN)', '🔐 Custom level (PIN)'));
 
     $('tTabReport').classList.toggle('active', this.teacherTab === 'report');
     $('tTabCustom').classList.toggle('active', this.teacherTab === 'custom');
@@ -513,35 +688,36 @@ const AppNav = {
         .filter(([, st]) => st.tries >= 2 && (st.okFirst / st.tries) <= 0.6)
         .map(([k, st]) => {
           const name = tr(SKILL_NAMES[k] || LL(k));
-          return `<li>⚠️ <b>${name}</b>: ${st.okFirst}/${st.tries} ${tr(L('al 1.er intento', '1. saiakeran'))} (${Math.round(st.okFirst / st.tries * 100)}%)</li>`;
+          return `<li>⚠️ <b>${name}</b>: ${st.okFirst}/${st.tries} ${tr(L('al 1.er intento', '1. saiakeran', 'on 1st try'))} (${Math.round(st.okFirst / st.tries * 100)}%)</li>`;
         });
 
       const reportTxt = Telemetry.buildReportText();
 
       body.innerHTML = `
-        <div class="report-summary-grid">
-          <div class="stat"><div class="val">${resolved}/${tot}</div><div class="lbl">${tr(L('Resueltas', 'Ebatziak'))}</div></div>
-          <div class="stat"><div class="val">${pct}%</div><div class="lbl">${tr(L('1.er intento', '1. saiakeran'))}</div></div>
-          <div class="stat"><div class="val">${mins}m ${secs}s</div><div class="lbl">${tr(L('Tiempo activo', 'Denbora aktiboa'))}</div></div>
-          <div class="stat"><div class="val">${Telemetry.manipUses}</div><div class="lbl">${tr(L('Uso manipulativos', 'Manipulagarriak'))}</div></div>
+        <div class="summary" style="margin-bottom:0.75rem;">
+          <div class="card"><div class="big">${resolved}/${tot}</div><div class="lbl">${tr(L('Resueltas', 'Ebatziak', 'Solved'))}</div></div>
+          <div class="card"><div class="big">${pct}%</div><div class="lbl">${tr(L('1.er intento', '1. saiakeran', '1st try'))}</div></div>
+          <div class="card"><div class="big">${mins}m ${secs}s</div><div class="lbl">${tr(L('Tiempo activo', 'Denbora aktiboa', 'Active time'))}</div></div>
+          <div class="card"><div class="big">${Telemetry.manipUses}</div><div class="lbl">${tr(L('Uso manipulativos', 'Manipulagarriak', 'Manipulatives'))}</div></div>
         </div>
         ${alerts.length ? `<div style="background:rgba(248,113,113,0.12);border:1.5px solid #f87171;border-radius:10px;padding:0.65rem 0.85rem;margin-bottom:0.75rem;font-size:0.9rem;">
-          <b>${tr(L('🔍 Dificultades recurrentes detectadas:', '🔍 Detektatutako zailtasun errepikakorrak:'))}</b>
+          <b>${tr(L('🔍 Dificultades recurrentes detectadas:', '🔍 Detektatutako zailtasun errepikakorrak:', '🔍 Recurring difficulties detected:'))}</b>
           <ul style="margin:0.35rem 0 0 1.2rem;">${alerts.join('')}</ul>
         </div>` : ''}
-        <pre class="report-box" id="reportTextPre"></pre>
-        <div class="modal-actions">
-          <button class="action-btn primary" id="btnCopyReport">${tr(L('📋 Copiar informe', '📋 Kopiatu txostena'))}</button>
-          <button class="action-btn secondary" id="btnDownloadReport">${tr(L('💾 Descargar .txt', '💾 Deskargatu .txt'))}</button>
-          <button class="action-btn secondary" id="btnResetReport">${tr(L('🗑️ Nueva sesión', '🗑️ Saio berria'))}</button>
+        <pre class="report-pre" id="reportTextPre"></pre>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.75rem;">
+          <button class="btn gold" id="btnCopyReport" type="button">${tr(L('📋 Copiar informe', '📋 Kopiatu txostena', '📋 Copy report'))}</button>
+          <button class="btn secondary" id="btnDownloadReport" type="button">${tr(L('💾 Descargar .txt', '💾 Deskargatu .txt', '💾 Download .txt'))}</button>
+          <button class="btn secondary" id="btnResetReport" type="button">${tr(L('🗑️ Nueva sesión', '🗑️ Saio berria', '🗑️ New session'))}</button>
         </div>
       `;
       $('reportTextPre').textContent = reportTxt;
 
       $('btnCopyReport').addEventListener('click', async () => {
+        const copiedTxt = tr(L('✅ ¡Copiado!', '✅ Kopiatuta!', '✅ Copied!'));
         try {
           await navigator.clipboard.writeText(reportTxt);
-          $('btnCopyReport').textContent = tr(L('✅ ¡Copiado!', '✅ Kopiatuta!'));
+          $('btnCopyReport').textContent = copiedTxt;
         } catch (e) {
           const ta = document.createElement('textarea');
           ta.value = reportTxt;
@@ -549,7 +725,7 @@ const AppNav = {
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          $('btnCopyReport').textContent = tr(L('✅ ¡Copiado!', '✅ Kopiatuta!'));
+          $('btnCopyReport').textContent = copiedTxt;
         }
         sfx.ok();
       });
@@ -560,7 +736,7 @@ const AppNav = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `informe-matematikak-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.download = `report-matematikak-${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -573,19 +749,19 @@ const AppNav = {
       return;
     }
 
-    // Pestaña Generador de Niveles Personalizados (PIN Docente)
     if (!this.teacherUnlocked) {
       body.innerHTML = `
-        <div class="pin-gate">
-          <p style="font-size:0.95rem;line-height:1.45;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem;text-align:center;padding:0.7rem 0;">
+          <p style="font-size:0.95rem;line-height:1.45;max-width:32rem;">
             ${tr(L('Introduce el <b>PIN docente</b> para configurar una adaptación curricular personalizada (por defecto: <b>1234</b>):',
-                   'Sartu <b>irakaslearen PINa</b> egokitzapen pertsonalizatua konfiguratzeko (lehenetsia: <b>1234</b>):'))}
+                   'Sartu <b>irakaslearen PINa</b> egokitzapen pertsonalizatua konfiguratzeko (lehenetsia: <b>1234</b>):',
+                   'Enter the <b>Teacher PIN</b> to create a custom individualized math set (default: <b>1234</b>):'))}
           </p>
-          <input type="password" id="pinInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••" />
-          <div id="pinErr" class="hidden" style="color:var(--red);font-weight:700;font-size:0.88rem;">
-            ${tr(L('PIN incorrecto. Prueba con 1234.', 'PIN okerra. Saiatu 1234rekin.'))}
+          <input type="password" id="pinInput" class="teacher-input" style="max-width:11rem;text-align:center;font-size:1.3rem;letter-spacing:0.25em;" maxlength="6" inputmode="numeric" placeholder="••••" />
+          <div id="pinErr" class="hidden" style="color:var(--bad);font-weight:800;font-size:0.88rem;">
+            ${tr(L('PIN incorrecto. Prueba con 1234.', 'PIN okerra. Saiatu 1234rekin.', 'Wrong PIN. Try 1234.'))}
           </div>
-          <button class="action-btn primary" id="btnUnlockPin">${tr(L('🔓 Entrar al generador', '🔓 Sartu sorgailura'))}</button>
+          <button class="btn gold" id="btnUnlockPin" type="button">${tr(L('🔓 Entrar al generador', '🔓 Sartu sorgailura', '🔓 Unlock builder'))}</button>
         </div>
       `;
       const checkPin = () => {
@@ -604,52 +780,52 @@ const AppNav = {
       return;
     }
 
-    // Formulario desbloqueado de Nivel Personalizado
     body.innerHTML = `
-      <p style="font-size:0.9rem;color:var(--muted);line-height:1.4;margin-bottom:0.65rem;">
+      <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.42;margin-bottom:0.65rem;">
         ${tr(L('Escribe entre <b>5 y 10 operaciones o problemas cortos</b> (uno por línea). Ejemplos: <code>24 + 18</code>, <code>52 - 19</code>, <code>6 x 7</code>, <code>36 / 4</code> o <code>Ane tiene 7 manzanas y le dan 5 = 12</code>.',
-               'Idatzi <b>5 eta 10 eragiketa edo problema labur</b> artean (bat lerro bakoitzeko). Adib.: <code>24 + 18</code>, <code>52 - 19</code>, <code>6 x 7</code>, <code>36 / 4</code> edo <code>Anek 7 sagar ditu eta 5 eman dizkiote = 12</code>.'))}
+               'Idatzi <b>5 eta 10 eragiketa edo problema labur</b> artean (bat lerro bakoitzeko). Adib.: <code>24 + 18</code>, <code>52 - 19</code>, <code>6 x 7</code>, <code>36 / 4</code> edo <code>Anek 7 sagar ditu eta 5 eman dizkiote = 12</code>.',
+               'Enter <b>5 to 10 operations or short word problems</b> (one per line). Examples: <code>24 + 18</code>, <code>52 - 19</code>, <code>6 x 7</code>, <code>36 / 4</code>, or <code>Ane has 7 apples and gets 5 more = 12</code>.'))}
       </p>
       <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.65rem;">
-        <button class="m-chip" id="tplCarry">${tr(L('📋 Plantilla: Restas con llevada', '📋 Txantiloia: Burukodun kenketak'))}</button>
-        <button class="m-chip" id="tplNoCarry">${tr(L('📋 Plantilla: Sumas y restas suaves', '📋 Txantiloia: Batuketa eta kenketa leunak'))}</button>
-        <button class="m-chip" id="tplTables">${tr(L('📋 Plantilla: Tablas 2, 5 y 10', '📋 Txantiloia: 2, 5 eta 10eko taulak'))}</button>
+        <button class="t-tab" id="tplCarry" type="button">${tr(L('📋 Restas con llevada', '📋 Burukodun kenketak', '📋 Borrowing subtraction'))}</button>
+        <button class="t-tab" id="tplNoCarry" type="button">${tr(L('📋 Sumas y restas suaves', '📋 Batuketa eta kenketa leunak', '📋 Gentle add & subtract'))}</button>
+        <button class="t-tab" id="tplTables" type="button">${tr(L('📋 Tablas 2, 5 y 10', '📋 2, 5 eta 10eko taulak', '📋 2, 5 & 10 tables'))}</button>
       </div>
-      <div class="teacher-form">
-        <label style="font-weight:700;font-size:0.88rem;">${tr(L('Título de la adaptación:', 'Egokitzapenaren izenburua:'))}</label>
-        <input type="text" id="custTitleInp" value="${CustomLevels.title.replace(/"/g, '&quot;')}" />
-        <label style="font-weight:700;font-size:0.88rem;">${tr(L('Operaciones / retos (1 por línea):', 'Eragiketak / erronkak (1 lerroko):'))}</label>
-        <textarea id="custLinesTa"></textarea>
-        <label style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:0.9rem;cursor:pointer;">
+      <div style="display:flex;flex-direction:column;gap:0.55rem;">
+        <label style="font-weight:800;font-size:0.88rem;">${tr(L('Título de la adaptación:', 'Egokitzapenaren izenburua:', 'Custom plan title:'))}</label>
+        <input type="text" id="custTitleInp" class="teacher-input" value="${CustomLevels.title.replace(/"/g, '&quot;')}" />
+        <label style="font-weight:800;font-size:0.88rem;">${tr(L('Operaciones / retos (1 por línea):', 'Eragiketak / erronkak (1 lerroko):', 'Operations / problems (1 per line):'))}</label>
+        <textarea id="custLinesTa" class="teacher-textarea" rows="6"></textarea>
+        <label style="display:flex;align-items:center;gap:0.5rem;font-weight:800;font-size:0.9rem;cursor:pointer;">
           <input type="checkbox" id="custEnableChk" ${CustomLevels.active ? 'checked' : ''} style="width:1.15rem;height:1.15rem;accent-color:var(--cyan);" />
-          <span>${tr(L('Mostrar este nivel destacado en el Menú Principal del alumno/a', 'Erakutsi maila hau nabarmenduta ikaslearen Menu Nagusian'))}</span>
+          <span>${tr(L('Mostrar este nivel destacado en el Menú Principal', 'Erakutsi maila hau nabarmenduta Menu Nagusian', 'Pin this custom plan on the Main Menu'))}</span>
         </label>
       </div>
-      <div class="modal-actions">
-        <button class="action-btn primary" id="btnSaveAndPlayCust">${tr(L('▶️ Guardar y lanzar ahora', '▶️ Gorde eta hasi orain'))}</button>
-        <button class="action-btn secondary" id="btnSaveCust">${tr(L('💾 Guardar cambios', '💾 Gorde aldaketak'))}</button>
+      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;margin-top:0.8rem;">
+        <button class="btn gold" id="btnSaveAndPlayCust" type="button">${tr(L('▶️ Guardar y lanzar ahora', '▶️ Gorde eta hasi orain', '▶️ Save & play now'))}</button>
+        <button class="btn secondary" id="btnSaveCust" type="button">${tr(L('💾 Guardar cambios', '💾 Gorde aldaketak', '💾 Save changes'))}</button>
       </div>
     `;
     $('custLinesTa').value = CustomLevels.rawLines;
 
     $('tplCarry').addEventListener('click', () => {
       sfx.click();
-      $('custTitleInp').value = window.LANG === 'es' ? 'Refuerzo: Restas con llevada' : 'Indartzea: Burukodun kenketak';
+      $('custTitleInp').value = tr(L('Refuerzo: Restas con llevada', 'Indartzea: Burukodun kenketak', 'Boost: Subtraction with borrowing'));
       $('custLinesTa').value = ['32 - 15', '41 - 18', '53 - 27', '64 - 29', '70 - 34', '82 - 46'].join('\n');
     });
     $('tplNoCarry').addEventListener('click', () => {
       sfx.click();
-      $('custTitleInp').value = window.LANG === 'es' ? 'Adaptación: Sumas y restas paso a paso' : 'Egokitzapena: Urratsez urrats';
+      $('custTitleInp').value = tr(L('Adaptación: Paso a paso', 'Egokitzapena: Urratsez urrats', 'Step-by-step add & subtract'));
       $('custLinesTa').value = ['6 + 4', '12 + 5', '18 - 6', '23 + 14', '37 - 12', '45 + 22'].join('\n');
     });
     $('tplTables').addEventListener('click', () => {
       sfx.click();
-      $('custTitleInp').value = window.LANG === 'es' ? 'Repaso: Tablas 2, 5 y 10' : 'Errepasoa: 2, 5 eta 10eko taulak';
+      $('custTitleInp').value = tr(L('Repaso: Tablas 2, 5 y 10', 'Errepasoa: 2, 5 eta 10eko taulak', 'Review: 2, 5 & 10 tables'));
       $('custLinesTa').value = ['2 x 6', '5 x 4', '10 x 7', '2 x 9', '5 x 8', '20 / 2'].join('\n');
     });
 
     const saveForm = () => {
-      CustomLevels.title = $('custTitleInp').value.trim() || 'Nivel personalizado';
+      CustomLevels.title = $('custTitleInp').value.trim() || tr(L('Nivel personalizado', 'Maila pertsonalizatua', 'Custom plan'));
       CustomLevels.rawLines = $('custLinesTa').value.trim();
       CustomLevels.active = $('custEnableChk').checked;
       CustomLevels.save();
@@ -659,7 +835,7 @@ const AppNav = {
     $('btnSaveCust').addEventListener('click', () => {
       saveForm();
       sfx.ok();
-      $('btnSaveCust').textContent = tr(L('✅ Guardado', '✅ Gordeta'));
+      $('btnSaveCust').textContent = tr(L('✅ Guardado', '✅ Gordeta', '✅ Saved'));
     });
 
     $('btnSaveAndPlayCust').addEventListener('click', () => {
@@ -688,6 +864,31 @@ function initApp() {
   );
 
   $('btnGoHome').addEventListener('click', () => { sfx.click(); AppNav.goHome(); });
+  if ($('brandLogoBtn')) {
+    $('brandLogoBtn').addEventListener('click', () => { sfx.click(); AppNav.goHome(); });
+  }
+
+  // Filtro rápido por nivel en el Hub
+  document.querySelectorAll('.lvl-filter-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      sfx.click();
+      AppNav.hubLevelFilter = b.dataset.filter;
+      AppNav.renderHub();
+    });
+  });
+
+  // Auto-lectura por voz para personas que no saben leer
+  if ($('btnAutoRead')) {
+    $('btnAutoRead').addEventListener('click', () => {
+      AccessConfig.autoRead = !AccessConfig.autoRead;
+      AccessConfig.save();
+      sfx.click();
+      AppNav.refreshAccessBar();
+      if (AccessConfig.autoRead && AppNav.currentView === 'practiceView' && Practice.phase === 'question') {
+        Practice.speakQuestionOnly();
+      }
+    });
+  }
 
   // Accesibilidad sensorial y cognitiva
   $('btnCalmMode').addEventListener('click', () => {
@@ -705,8 +906,11 @@ function initApp() {
     AppNav.refreshAccessBar();
   });
 
-  // Tienda simbólica
+  // Tienda simbólica (accesible desde estrella o avatar)
   $('btnOpenShop').addEventListener('click', () => AppNav.openShop('avatars'));
+  if ($('topAvatarBtn')) {
+    $('topAvatarBtn').addEventListener('click', () => AppNav.openShop('avatars'));
+  }
   $('shopCloseBtn').addEventListener('click', () => AppNav.closeShop());
   $('shopTabAvatars').addEventListener('click', () => { sfx.click(); AppNav.shopTab = 'avatars'; AppNav.renderShop(); });
   $('shopTabThemes').addEventListener('click', () => { sfx.click(); AppNav.shopTab = 'themes'; AppNav.renderShop(); });
@@ -722,12 +926,17 @@ function initApp() {
   $('hubCustomPlayBtn').addEventListener('click', () => Practice.start('custom', 'custom', false));
 
   $('crCardBtn').addEventListener('click', () => AppNav.openControlRoom());
+  if ($('crSpeakCardBtn')) {
+    $('crSpeakCardBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      TTS.speak(`${tr(APP_TXT.crTitle)}. ${tr(APP_TXT.crDesc)}`, $('crSpeakCardBtn'), $('crBannerCard'));
+    });
+  }
   $('lvlBackHubBtn').addEventListener('click', () => { sfx.click(); AppNav.goHome(); });
 
-  // Controles de Práctica (TTS, Andamiaje, Pistas 2 pasos, Informe)
-  $('prTtsBtn').addEventListener('click', () => {
-    if (Practice.current) TTS.speak(tr(Practice.current.text), $('prTtsBtn'));
-  });
+  // Controles de Práctica (Voz para no lectores, Andamiaje, Pistas 2 pasos, Informe)
+  $('prTtsBtn').addEventListener('click', () => Practice.speakQuestionOnly());
+  $('prReadOptsBtn').addEventListener('click', () => Practice.speakQuestionAndOptions());
   $('prBtnNL').addEventListener('click', () => Practice.toggleManipDrawer('nl'));
   $('prBtnB10').addEventListener('click', () => Practice.toggleManipDrawer('b10'));
   $('prHintBtn').addEventListener('click', () => Practice.showHint());

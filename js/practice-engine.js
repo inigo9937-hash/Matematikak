@@ -1,73 +1,79 @@
 'use strict';
 /* ==========================================================================
-   MOTOR INTERACTIVO DE PRÁCTICA INCLUSIVA (8 MÓDULOS + NIVEL PERSONALIZADO)
-   Incluye: TTS ES/EU, Pictogramas ARASAAC, Recta Numérica y Base 10 desplegables,
-   Pistas progresivas en 2 pasos, Intentos de entrenamiento (Modo Calma) y Telemetría.
+   MOTOR INTERACTIVO DE PRÁCTICA INCLUSIVA TRILINGÜE (ES · EU · EN)
+   Incluye: Lectura por Voz para No Lectores (Enunciado + Opciones iluminadas
+   una a una + Altavoz en cada opción/pista/explicación + Auto-Voz),
+   Pictogramas ARASAAC, Recta Numérica y Base 10, Pistas en 2 pasos y Calma.
    ========================================================================== */
 
 const PR_UI = {
   lvlNames: {
-    bajo:   L('🌱 Nivel Bajo', '🌱 Maila Baxua'),
-    medio:  L('⭐ Nivel Medio', '⭐ Maila Ertaina'),
-    alto:   L('🚀 Nivel Alto', '🚀 Maila Altua'),
-    custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena')
+    bajo:   L('🌱 Nivel Bajo', '🌱 Maila Baxua', '🌱 Low Level'),
+    medio:  L('⭐ Nivel Medio', '⭐ Maila Ertaina', '⭐ Medium Level'),
+    alto:   L('🚀 Nivel Alto', '🚀 Maila Altua', '🚀 High Level'),
+    custom: L('👩‍🏫 Adaptación', '👩‍🏫 Egokitzapena', '👩‍🏫 Custom Plan')
   },
-  lvlSubs: {
-    bajo:  L('INICIAL · PASO A PASO', 'HASIBERRIA · URRATSEZ URRATS'),
-    medio: L('INTERMEDIO · AFIANZAR', 'ERTAINA · FINKATZEA'),
-    alto:  L('AVANZADO · DOMINIO', 'AURRERATUA · MENPERATZEA')
-  },
-  ttsBtn:       L('🗣️ Leer enunciado', '🗣️ Irakurri ozen'),
-  scafNL:       L('📏 Recta numérica', '📏 Zuzen numerikoa'),
-  scafB10:      L('🧱 Bloques Base 10', '🧱 Oinarri 10 blokeak'),
-  hintStep0:    L('💡 Pista (1/2)', '💡 Pista (1/2)'),
-  hintStep1:    L('💡 Ver apoyo visual (2/2)', '💡 Ikusi laguntza bisuala (2/2)'),
-  hintDone:     L('💡 Pistas mostradas (2/2)', '💡 Pistak erakutsita (2/2)'),
-  hint1Elim:    L('💡 <b>Paso 1/2:</b> He descartado opciones incorrectas para reducir dudas.',
-                  '💡 <b>1/2 urratsa:</b> Aukera oker batzuk baztertu ditut zalantzak gutxitzeko.'),
-  hint1Col:     L(' 👈 <b>Empieza por la columna U de las UNIDADES (azul)</b> a la derecha.',
-                  ' 👈 <b>Hasi eskuineko U zutabetik (UNITATEAK, urdina)</b>.'),
+  ttsQuestion:  L('Escuchar pregunta', 'Entzun galdera', 'Listen to question'),
+  ttsOptions:   L('1·2·3 Opciones', '1·2·3 Aukerak', '1·2·3 Choices'),
+  ttsOptAria:   L('Escuchar esta opción', 'Entzun aukera hau', 'Listen to this choice'),
+  scafNL:       L('📏 Recta numérica', '📏 Zuzen numerikoa', '📏 Number line'),
+  scafB10:      L('🧱 Bloques Base 10', '🧱 Oinarri 10 blokeak', '🧱 Base-10 blocks'),
+  hintStep0:    L('💡 Pista (1/2)', '💡 Pista (1/2)', '💡 Hint (1/2)'),
+  hintStep1:    L('💡 Apoyo visual (2/2)', '💡 Laguntza bisuala (2/2)', '💡 Visual help (2/2)'),
+  hintDone:     L('💡 Pistas activas (2/2)', '💡 Pistak erakutsita (2/2)', '💡 Hints shown (2/2)'),
+  hint1Elim:    L('💡 <b>Paso 1/2:</b> He descartado opciones incorrectas para ayudarte.',
+                  '💡 <b>1/2 urratsa:</b> Aukera oker batzuk baztertu ditut laguntzeko.',
+                  '💡 <b>Step 1/2:</b> I removed wrong choices to help you.'),
+  hint1Col:     L(' 👈 <b>Empieza por la columna azul de las UNIDADES</b> a la derecha.',
+                  ' 👈 <b>Hasi eskuineko UNITATEEN zutabe urdinetik</b>.',
+                  ' 👈 <b>Start with the blue ONES column</b> on the right.'),
   hint1Order:   L('💡 <b>Paso 1/2:</b> Ya te he colocado el primer número en la casilla 1º.',
-                  '💡 <b>1/2 urratsa:</b> Lehen zenbakia 1. laukian jarri dizut.'),
-  hint1Basket:  L('💡 <b>Paso 1/2:</b> Fíjate en el contador amarillo de cada dibujo hasta llegar a {n}.',
-                  '💡 <b>1/2 urratsa:</b> Begiratu irudi bakoitzaren zenbaki horia {n}ra iritsi arte.'),
-  checkBtn:     L('✅ Comprobar', '✅ Egiaztatu'),
-  nextBtn:      L('Siguiente ➡️', 'Hurrengoa ➡️'),
-  finishBtn:    L('Ver resultados 🏁', 'Ikusi emaitzak 🏁'),
-  recountBtn:   L('🔄 Volver a contar desde 1', '🔄 Berriro zenbatu 1etik'),
-  basketEmpty:  L('La bandeja está vacía (0)', 'Erretilua hutsik dago (0)'),
-  addBtn:       L('➕ Poner 1', '➕ Jarri 1'),
-  remBtn:       L('➖ Quitar 1', '➖ Kendu 1'),
-  retryMsg:     L('🌱 Intento de entrenamiento: ¡esa no es! Prueba otra vez o pulsa 💡 para una pista.',
-                  '🌱 Entrenamendu-saiakera: hori ez da! Saiatu berriro edo sakatu 💡 pista baterako.'),
+                  '💡 <b>1/2 urratsa:</b> Lehen zenbakia 1. laukian jarri dizut.',
+                  '💡 <b>Step 1/2:</b> I placed the first number into slot 1 for you.'),
+  hint1Basket:  L('💡 <b>Paso 1/2:</b> Pulsa ➕ y fíjate en el contador amarillo hasta llegar a {n}.',
+                  '💡 <b>1/2 urratsa:</b> Sakatu ➕ eta begiratu zenbaki horia {n}ra iritsi arte.',
+                  '💡 <b>Step 1/2:</b> Tap ➕ and watch the yellow badge until you reach {n}.'),
+  checkBtn:     L('✅ Comprobar', '✅ Egiaztatu', '✅ Check'),
+  nextBtn:      L('Siguiente ➡️', 'Hurrengoa ➡️', 'Next ➡️'),
+  finishBtn:    L('Ver resultados 🏁', 'Ikusi emaitzak 🏁', 'See results 🏁'),
+  recountBtn:   L('🔄 Volver a contar desde 1', '🔄 Berriro zenbatu 1etik', '🔄 Recount from 1'),
+  basketEmpty:  L('La bandeja está vacía (0)', 'Erretilua hutsik dago (0)', 'The tray is empty (0)'),
+  addBtn:       L('➕ Poner 1', '➕ Jarri 1', '➕ Add 1'),
+  remBtn:       L('➖ Quitar 1', '➖ Kendu 1', '➖ Remove 1'),
+  retryMsg:     L('🌱 Intento de entrenamiento: ¡esa no es! Prueba otra opción o pulsa 💡 para recibir ayuda.',
+                  '🌱 Entrenamendu-saiakera: hori ez da! Saiatu beste batekin edo sakatu 💡 laguntza jasotzeko.',
+                  '🌱 Practice try: not that one! Try another choice or tap 💡 for a hint.'),
   goodMsgs: [
-    L('🌟 ¡Genial! ¡Respuesta correcta!', '🌟 Bikain! Erantzun zuzena!'),
-    L('🎉 ¡Muy bien hecho!', '🎉 Oso ondo eginda!'),
-    L('🚀 ¡Exacto! ¡Sigue así!', '🚀 Zehatz! Jarraitu horrela!'),
-    L('✨ ¡Bravo! Lo has logrado.', '✨ Primeran! Lortu duzu.')
+    L('🌟 ¡Genial! ¡Respuesta correcta!', '🌟 Bikain! Erantzun zuzena!', '🌟 Awesome! Right answer!'),
+    L('🎉 ¡Muy bien hecho!', '🎉 Oso ondo eginda!', '🎉 Great job!'),
+    L('🚀 ¡Exacto! ¡Sigue así!', '🚀 Zehatz! Jarraitu horrela!', '🚀 Spot on! Keep going!'),
+    L('✨ ¡Bravo! Lo has logrado.', '✨ Primeran! Lortu duzu.', '✨ Bravo! You nailed it!')
   ],
   badMsg:       L('💡 La respuesta correcta era <b style="color:#86efac">{a}</b>.',
-                  '💡 Erantzun zuzena <b style="color:#86efac">{a}</b> zen.'),
-  timeoutLabel: L('⏰ Tiempo agotado', '⏰ Denbora amaituta'),
-  sumWin3:      L('¡DOMINIO TOTAL! 🏆', 'ERABATEKO MENPERATZEA! 🏆'),
-  sumWin2:      L('¡MUY BUEN TRABAJO! 🌟', 'OSO LAN ONA! 🌟'),
-  sumWin1:      L('¡BUEN AVANCE! 👍', 'AURRERAPEN ONA! 👍'),
-  sumTry:       L('¡BUEN ENTRENAMIENTO! 💪', 'ENTRENAMENDU ONA! 💪'),
+                  '💡 Erantzun zuzena <b style="color:#86efac">{a}</b> zen.',
+                  '💡 The correct answer was <b style="color:#86efac">{a}</b>.'),
+  timeoutLabel: L('⏰ Tiempo agotado', '⏰ Denbora amaituta', '⏰ Time is up'),
+  sumWin3:      L('¡DOMINIO TOTAL! 🏆', 'ERABATEKO MENPERATZEA! 🏆', 'TOTAL MASTERY! 🏆'),
+  sumWin2:      L('¡MUY BUEN TRABAJO! 🌟', 'OSO LAN ONA! 🌟', 'GREAT WORK! 🌟'),
+  sumWin1:      L('¡BUEN AVANCE! 👍', 'AURRERAPEN ONA! 👍', 'GOOD PROGRESS! 👍'),
+  sumTry:       L('¡BUEN ENTRENAMIENTO! 💪', 'ENTRENAMENDU ONA! 💪', 'GREAT PRACTICE! 💪'),
   sumSub:       L('Has resuelto <b style="color:var(--amber)">{ok} de {tot}</b> actividades en <b>{mod}</b> ({lvl}).',
-                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean ({lvl}).'),
-  lblHits:      L('✅ Resueltas', '✅ Ebatziak'),
-  lblStreak:    L('🔥 Mejor racha', '🔥 Bolada onena'),
-  lblScore:     L('⭐ Puntos', '⭐ Puntuak'),
-  revTitle:     L('📓 CUADERNO DE REPASO', '📓 BERRIKUSPEN KOADERNOA'),
+                  '<b style="color:var(--amber)">{tot}tik {ok}</b> jarduera ebatzi dituzu <b>{mod}</b> atalean ({lvl}).',
+                  'You solved <b style="color:var(--amber)">{ok} out of {tot}</b> activities in <b>{mod}</b> ({lvl}).'),
+  lblHits:      L('✅ Resueltas', '✅ Ebatziak', '✅ Solved'),
+  lblStreak:    L('🔥 Mejor racha', '🔥 Bolada onena', '🔥 Best streak'),
+  lblScore:     L('⭐ Puntos', '⭐ Puntuak', '⭐ Score'),
+  revTitle:     L('📓 CUADERNO DE REPASO', '📓 BERRIKUSPEN KOADERNOA', '📓 REVIEW NOTEBOOK'),
   revEmpty:     L('🎉 ¡Todas las actividades superadas! Excelente trabajo.',
-                  '🎉 Jarduera guztiak gaindituta! Lan bikaina.'),
-  revYour:      L('Tu respuesta', 'Zure erantzuna'),
-  revCorrect:   L('Correcta', 'Zuzena'),
-  btnReport:    L('📊 Informe de sesión', '📊 Saioaren txostena'),
-  btnRepeat:    L('🔁 Repetir', '🔁 Errepikatu'),
-  btnNextLvl:   L('⬆️ Siguiente nivel', '⬆️ Hurrengo maila'),
-  btnLevels:    L('🎚️ Cambiar nivel', '🎚️ Aldatu maila'),
-  btnHome:      L('🏠 Menú principal', '🏠 Menu nagusia')
+                  '🎉 Jarduera guztiak gaindituta! Lan bikaina.',
+                  '🎉 Every activity solved! Fantastic job!'),
+  revYour:      L('Tu respuesta', 'Zure erantzuna', 'Your answer'),
+  revCorrect:   L('Correcta', 'Zuzena', 'Correct'),
+  btnReport:    L('📊 Informe de sesión', '📊 Saioaren txostena', '📊 Session report'),
+  btnRepeat:    L('🔁 Repetir', '🔁 Errepikatu', '🔁 Play again'),
+  btnNextLvl:   L('⬆️ Siguiente nivel', '⬆️ Hurrengo maila', '⬆️ Next level'),
+  btnLevels:    L('🎚️ Cambiar nivel', '🎚️ Aldatu maila', '🎚️ Change level'),
+  btnHome:      L('🏠 Menú principal', '🏠 Menu nagusia', '🏠 Main menu')
 };
 
 const Practice = {
@@ -85,15 +91,16 @@ const Practice = {
   genQueue: [],
   current: null,
   phase: 'idle',
-  hintStep: 0, // 0 -> sin pista, 1 -> paso 1 (50/50 o columna), 2 -> paso 2 (apoyo visual completo)
+  hintStep: 0,
   eliminatedIndices: [],
   eliminatedPaletteColors: [],
   wrongTriedIndices: [],
   attemptCount: 0,
   qStartTime: 0,
-  openDrawer: null, // null | 'nl' | 'b10'
+  openDrawer: null,
   lastFeedback: null,
   autoTimer: null,
+  autoSpeakTimer: null,
   tickTimer: null,
   timeLeft: 0,
   timeMax: 35,
@@ -103,9 +110,11 @@ const Practice = {
   orderPicked: [],
   seriesSlots: [],
   activeSlotPos: 0,
+  optionBtnEls: [],
 
   stopTimers() {
     clearTimeout(this.autoTimer);
+    clearTimeout(this.autoSpeakTimer);
     clearInterval(this.tickTimer);
     TTS.stop();
   },
@@ -207,10 +216,43 @@ const Practice = {
     }
 
     this.renderAll();
+
+    // Si el modo Auto-Voz está activado (para no lectores), leer automáticamente el enunciado al mostrarlo
+    if (AccessConfig.autoRead) {
+      this.autoSpeakTimer = setTimeout(() => {
+        if (this.phase === 'question' && this.current) {
+          this.speakQuestionOnly();
+        }
+      }, 220);
+    }
   },
 
   drawTimer() {
     $('prTimerBar').style.width = (this.timeLeft / this.timeMax * 100) + '%';
+  },
+
+  /* ================= LECTURA POR VOZ PARA PERSONAS QUE NO SABEN LEER ================= */
+  speakQuestionOnly() {
+    if (!this.current) return;
+    let txt = tr(this.current.text);
+    if (this.current.helperNote) {
+      txt += '. ' + tr(this.current.helperNote);
+    }
+    TTS.speak(txt, $('prTtsBtn'), $('prQuestion'));
+  },
+
+  speakQuestionAndOptions() {
+    if (!this.current) return;
+    const steps = [{ text: tr(this.current.text), focusEl: $('prQuestion') }];
+    if (this.current.helperNote) {
+      steps.push({ text: tr(this.current.helperNote), focusEl: $('prHelperNote') });
+    }
+    this.optionBtnEls.forEach(item => {
+      if (item && !item.disabled && item.speechText) {
+        steps.push({ text: item.speechText, focusEl: item.el });
+      }
+    });
+    TTS.speakSequence(steps, $('prReadOptsBtn'));
   },
 
   toggleManipDrawer(which) {
@@ -271,14 +313,23 @@ const Practice = {
       dots.appendChild(d);
     }
 
-    // Enunciado con apoyo pictográfico ARASAAC si aplica + botón TTS
+    // Enunciado con apoyo pictográfico ARASAAC si aplica
     const rawQ = tr(this.current.text);
+    const hasWords = /[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}/.test(rawQ);
     if (this.current.usePictos || this.modId === 'problemas') {
       $('prQuestion').innerHTML = formatWithPictograms(rawQ);
     } else {
       $('prQuestion').textContent = rawQ;
     }
-    $('prTtsBtn').textContent = tr(PR_UI.ttsBtn);
+
+    // Botones grandes de lectura por voz para no lectores (destacados en Problemas o preguntas con texto)
+    const ttsBtn = $('prTtsBtn');
+    ttsBtn.innerHTML = `<span class="spk-ico">🔊</span><span>${tr(PR_UI.ttsQuestion)}</span>`;
+    ttsBtn.classList.toggle('prominent', this.modId === 'problemas' || !!this.current.usePictos || hasWords);
+
+    const readOptsBtn = $('prReadOptsBtn');
+    readOptsBtn.innerHTML = `<span class="spk-ico">🔊</span><span>${tr(PR_UI.ttsOptions)}</span>`;
+    readOptsBtn.classList.toggle('hidden', this.current.kind === 'basket' || this.current.kind === 'visual-choice');
 
     const note = $('prHelperNote');
     if (this.current.helperNote) {
@@ -288,19 +339,15 @@ const Practice = {
       note.classList.add('hidden');
     }
 
-    // Herramientas manipulativas desplegables
     this.renderManipDrawer();
-
-    // Visual e interacción principal
     this.renderVisualAndControls();
 
-    // Resalte de columna U si Pista Paso 1 activa
     if (this.hintStep >= 1 && this.current.colStartHint) {
       const vbox = $('prVisual').querySelector('.op-vertical-box');
       if (vbox) vbox.classList.add('highlight-units');
     }
 
-    // Botón y caja de Pistas Progresivas en 2 pasos
+    // Botón y caja de Pistas Progresivas en 2 pasos (con altavoz propio 🔊)
     const hBtn = $('prHintBtn');
     if (this.hintStep === 0) hBtn.textContent = tr(PR_UI.hintStep0);
     else if (this.hintStep === 1) hBtn.textContent = tr(PR_UI.hintStep1);
@@ -310,19 +357,30 @@ const Practice = {
     const hBox = $('prHintBox');
     if (this.hintStep === 0) {
       hBox.classList.add('hidden');
-    } else if (this.hintStep === 1) {
-      let msg = tr(PR_UI.hint1Elim);
-      if (this.current.colStartHint) msg += tr(PR_UI.hint1Col);
-      else if (this.current.kind === 'order') msg = tr(PR_UI.hint1Order);
-      else if (this.current.kind === 'basket') msg = fill(PR_UI.hint1Basket, { n: this.current.targetCount });
-      hBox.innerHTML = msg;
-      hBox.classList.remove('hidden');
+      hBox.innerHTML = '';
     } else {
-      hBox.innerHTML = `💡 <b>2/2:</b> ${tr(this.current.hint)}`;
+      let msgHtml = '';
+      if (this.hintStep === 1) {
+        msgHtml = tr(PR_UI.hint1Elim);
+        if (this.current.colStartHint) msgHtml += tr(PR_UI.hint1Col);
+        else if (this.current.kind === 'order') msgHtml = tr(PR_UI.hint1Order);
+        else if (this.current.kind === 'basket') msgHtml = fill(PR_UI.hint1Basket, { n: this.current.targetCount });
+      } else {
+        msgHtml = `💡 <b>2/2:</b> ${tr(this.current.hint)}`;
+      }
+      hBox.innerHTML = '';
+      const spk = document.createElement('button');
+      spk.type = 'button';
+      spk.className = 'box-tts-btn';
+      spk.textContent = '🔊';
+      spk.title = tr(PR_UI.ttsQuestion);
+      spk.addEventListener('click', () => TTS.speak(msgHtml, spk, hBox));
+      const span = document.createElement('span');
+      span.innerHTML = msgHtml;
+      hBox.append(spk, span);
       hBox.classList.remove('hidden');
     }
 
-    // Feedback
     if (this.lastFeedback) {
       this.renderFeedbackBox();
     } else {
@@ -337,6 +395,7 @@ const Practice = {
     const checkBtn = $('prCheckBtn');
     vis.innerHTML = '';
     opts.innerHTML = '';
+    this.optionBtnEls = [];
     checkBtn.classList.add('hidden');
     checkBtn.textContent = tr(PR_UI.checkBtn);
 
@@ -351,18 +410,39 @@ const Practice = {
 
     if (q.kind === 'choice') {
       q.options.forEach((lab, idx) => {
-        const b = document.createElement('button');
         const isElim = this.eliminatedIndices.includes(idx);
         const isWrongTried = this.wrongTriedIndices.includes(idx);
+        const labelTxt = tr(lab);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'opt-with-audio' + (isElim ? ' ghost' : '');
+
+        const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'opt' +
           (q.type === 'estimate' ? ' range' : '') +
           (isElim ? ' ghost' : '') +
           (isWrongTried ? ' wrong' : '');
-        b.textContent = tr(lab);
+        b.textContent = labelTxt;
         b.disabled = locked || isElim || isWrongTried;
         if (locked && idx === q.answerIndex) b.classList.add('correct');
         b.addEventListener('click', () => this.submitChoice(idx));
-        opts.appendChild(b);
+
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'opt-speak-btn';
+        spk.textContent = '🔊';
+        spk.title = tr(PR_UI.ttsOptAria);
+        spk.setAttribute('aria-label', `${tr(PR_UI.ttsOptAria)}: ${labelTxt}`);
+        spk.disabled = isElim;
+        spk.addEventListener('click', e => {
+          e.stopPropagation();
+          TTS.speak(labelTxt, spk, b);
+        });
+
+        wrap.append(b, spk);
+        opts.appendChild(wrap);
+        this.optionBtnEls.push({ el: b, speechText: labelTxt, disabled: isElim || isWrongTried });
       });
       return;
     }
@@ -372,6 +452,7 @@ const Practice = {
       grid.className = 'visual-choice-grid';
       q.groups.forEach((grp, idx) => {
         const b = document.createElement('button');
+        b.type = 'button';
         const isElim = this.eliminatedIndices.includes(idx);
         const isWrongTried = this.wrongTriedIndices.includes(idx);
         b.className = 'vis-opt-btn' + (isElim ? ' ghost' : '') + (isWrongTried ? ' wrong' : '');
@@ -425,6 +506,7 @@ const Practice = {
       container.appendChild(stage);
 
       const reset = document.createElement('button');
+      reset.type = 'button';
       reset.className = 'recount-btn';
       reset.textContent = tr(PR_UI.recountBtn);
       reset.addEventListener('click', () => {
@@ -513,7 +595,6 @@ const Practice = {
       return;
     }
 
-    // Bloques Multibase con colores pedagógicos NEE: Centenas Verde, Decenas Rojo, Unidades Azul
     if (vd.mode === 'base10') {
       const wrap = document.createElement('div');
       wrap.className = 'bundles-wrap';
@@ -603,9 +684,11 @@ const Practice = {
     const ctrls = document.createElement('div');
     ctrls.className = 'basket-controls';
     const remBtn = document.createElement('button');
+    remBtn.type = 'button';
     remBtn.className = 'b-ctrl rem';
     remBtn.textContent = tr(PR_UI.remBtn);
     const addBtn = document.createElement('button');
+    addBtn.type = 'button';
     addBtn.className = 'b-ctrl add';
     addBtn.textContent = tr(PR_UI.addBtn);
 
@@ -654,6 +737,7 @@ const Practice = {
     const redraw = () => {
       slotsRow.innerHTML = '';
       poolRow.innerHTML = '';
+      this.optionBtnEls = [];
       for (let i = 0; i < q.numbers.length; i++) {
         const sl = document.createElement('div');
         const pickedIdx = this.orderPicked[i];
@@ -671,6 +755,7 @@ const Practice = {
 
       q.numbers.forEach((num, idx) => {
         const b = document.createElement('button');
+        b.type = 'button';
         const used = this.orderPicked.includes(idx);
         b.className = 'order-tile' + (used ? ' used' : '');
         b.textContent = num;
@@ -683,6 +768,7 @@ const Practice = {
           }
         });
         poolRow.appendChild(b);
+        this.optionBtnEls.push({ el: b, speechText: String(num), disabled: used });
       });
 
       checkBtn.disabled = locked || this.orderPicked.length < q.numbers.length;
@@ -740,11 +826,17 @@ const Practice = {
       const pal = document.createElement('div');
       pal.className = 'color-palette';
       q.palette.forEach((tok, pIdx) => {
-        const b = document.createElement('button');
         const elim = this.eliminatedPaletteColors.includes(pIdx);
+        const tokLbl = tr(getTokenLabel(tok));
+
+        const wrap = document.createElement('div');
+        wrap.className = 'opt-with-audio' + (elim ? ' ghost' : '');
+
+        const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'pal-btn' + (elim ? ' ghost' : '');
         b.disabled = elim;
-        b.innerHTML = `${renderColorShapeSVG(tok.color, tok.shape || 'circle')}<span>${tr(getTokenLabel(tok))}</span>`;
+        b.innerHTML = `${renderColorShapeSVG(tok.color, tok.shape || 'circle')}<span>${tokLbl}</span>`;
         b.addEventListener('click', () => {
           const targetSlot = this.seriesSlots[this.activeSlotPos];
           if (targetSlot) {
@@ -755,7 +847,21 @@ const Practice = {
             redrawTrack();
           }
         });
-        pal.appendChild(b);
+
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.className = 'opt-speak-btn';
+        spk.textContent = '🔊';
+        spk.title = tokLbl;
+        spk.disabled = elim;
+        spk.addEventListener('click', e => {
+          e.stopPropagation();
+          TTS.speak(tokLbl, spk, b);
+        });
+
+        wrap.append(b, spk);
+        pal.appendChild(wrap);
+        this.optionBtnEls.push({ el: b, speechText: tokLbl, disabled: elim });
       });
       opts.appendChild(pal);
       checkBtn.classList.remove('hidden');
@@ -773,7 +879,6 @@ const Practice = {
     if (this.hintStep === 0) {
       this.hintStep = 1;
       sfx.fifty();
-      // Paso 1: eliminar dos opciones incorrectas (o 1 si solo hay 3) / colocar primer elemento
       if (q.kind === 'choice') {
         const candidates = q.options
           .map((_, idx) => idx)
@@ -799,7 +904,6 @@ const Practice = {
       return;
     }
 
-    // Paso 2: Mostrar apoyo visual interactivo (Recta numérica o Bloques Base 10) + explicación guiada
     this.hintStep = 2;
     sfx.click();
     if (!this.openDrawer && q.kind !== 'series') {
@@ -811,31 +915,35 @@ const Practice = {
 
   submitChoice(idx) {
     if (this.phase !== 'question') return;
+    TTS.stop();
     const q = this.current;
     this.handleAttempt(idx === q.answerIndex, q.options[idx], q.options[q.answerIndex], idx);
   },
 
   submitVisualChoice(idx) {
     if (this.phase !== 'question') return;
+    TTS.stop();
     const q = this.current;
     const it = getItemById(q.itemId);
     const givenCnt = q.groups[idx].count;
-    const givenLbl = L(`${givenCnt} ${it.esPlural}`, `${givenCnt} ${it.euStem}`);
+    const givenLbl = L(`${givenCnt} ${it.esPlural}`, `${givenCnt} ${it.euStem}`, `${givenCnt} ${it.enPlural}`);
     this.handleAttempt(idx === q.answerIndex, givenLbl, q.correctLabel, idx);
   },
 
   submitBasket() {
     if (this.phase !== 'question') return;
+    TTS.stop();
     const q = this.current;
     const it = getItemById(q.itemId);
     const ok = this.basketCount === q.targetCount;
-    const given = L(`${this.basketCount} ${it.esPlural}`, `${this.basketCount} ${it.euStem}`);
-    const corr = L(`${q.targetCount} ${it.esPlural}`, `${q.targetCount} ${it.euStem}`);
+    const given = L(`${this.basketCount} ${it.esPlural}`, `${this.basketCount} ${it.euStem}`, `${this.basketCount} ${it.enPlural}`);
+    const corr = L(`${q.targetCount} ${it.esPlural}`, `${q.targetCount} ${it.euStem}`, `${q.targetCount} ${it.enPlural}`);
     this.handleAttempt(ok, given, corr, -1);
   },
 
   submitOrder() {
     if (this.phase !== 'question') return;
+    TTS.stop();
     const q = this.current;
     const userSeq = this.orderPicked.map(i => q.numbers[i]);
     const ok = userSeq.every((v, i) => v === q.correctOrder[i]);
@@ -844,6 +952,7 @@ const Practice = {
 
   submitSeries() {
     if (this.phase !== 'question') return;
+    TTS.stop();
     const q = this.current;
     const ok = this.seriesSlots.every(s => {
       const ans = q.sequence[s.seqIdx].answer;
@@ -851,10 +960,10 @@ const Practice = {
     });
     const givenEs = this.seriesSlots.map(s => getTokenLabel(s.val).es).join(' + ');
     const givenEu = this.seriesSlots.map(s => getTokenLabel(s.val).eu).join(' + ');
-    this.handleAttempt(ok, L(givenEs, givenEu), q.correctLabel, -1);
+    const givenEn = this.seriesSlots.map(s => getTokenLabel(s.val).en).join(' + ');
+    this.handleAttempt(ok, L(givenEs, givenEu, givenEn), q.correctLabel, -1);
   },
 
-  /* ================= GESTIÓN DE INTENTOS (ENTRENAMIENTO NEE) ================= */
   handleAttempt(isOk, givenLabel, correctLabel, pickedIdx) {
     this.attemptCount++;
 
@@ -863,7 +972,6 @@ const Practice = {
       return;
     }
 
-    // Si falla en el 1.er intento (o está en Modo Calma), ofrecer oportunidad de entrenamiento sin revelar aún la solución
     const remainingOptions = this.current.kind === 'choice'
       ? this.current.options.length - (this.wrongTriedIndices.length + this.eliminatedIndices.length + 1)
       : 2;
@@ -923,14 +1031,15 @@ const Practice = {
         pickedIdx
       };
       this.renderAll();
-      this.autoTimer = setTimeout(() => this.advance(), 1600);
+      this.autoTimer = setTimeout(() => this.advance(), 1750);
     } else {
       this.streak = 0;
       sfx.bad();
       this.mistakes.push({
         q: {
           es: this.current.text.es.replace(/\n/g, ' · '),
-          eu: this.current.text.eu.replace(/\n/g, ' · ')
+          eu: this.current.text.eu.replace(/\n/g, ' · '),
+          en: (this.current.text.en || this.current.text.es).replace(/\n/g, ' · ')
         },
         given: givenLabel,
         correct: correctLabel,
@@ -951,25 +1060,33 @@ const Practice = {
     const f = this.lastFeedback;
     if (!f) return;
 
+    let msgHtml = '';
     if (f.kind === 'retry') {
       fb.className = 'feedback-box retry';
-      fb.innerHTML = tr(PR_UI.retryMsg);
-      fb.classList.remove('hidden');
+      msgHtml = tr(PR_UI.retryMsg);
       $('prNextBtn').classList.add('hidden');
-      return;
-    }
-
-    fb.className = 'feedback-box ' + (f.kind === 'good' ? 'good' : 'bad');
-    if (f.kind === 'good') {
-      fb.innerHTML = `${tr(f.msgObj)}${f.explain && tr(f.explain) ? `<small>💡 ${tr(f.explain)}</small>` : ''}`;
     } else {
-      fb.innerHTML = `${fill(PR_UI.badMsg, { a: tr(f.correct) })}<small>💡 ${tr(f.explain)}</small>`;
+      fb.className = 'feedback-box ' + (f.kind === 'good' ? 'good' : 'bad');
+      if (f.kind === 'good') {
+        msgHtml = `${tr(f.msgObj)}${f.explain && tr(f.explain) ? `<small>💡 ${tr(f.explain)}</small>` : ''}`;
+      } else {
+        msgHtml = `${fill(PR_UI.badMsg, { a: tr(f.correct) })}<small>💡 ${tr(f.explain)}</small>`;
+      }
+      const nxt = $('prNextBtn');
+      nxt.textContent = tr(this.qIndex + 1 >= this.TOTAL_Q ? PR_UI.finishBtn : PR_UI.nextBtn);
+      nxt.classList.remove('hidden');
     }
-    fb.classList.remove('hidden');
 
-    const nxt = $('prNextBtn');
-    nxt.textContent = tr(this.qIndex + 1 >= this.TOTAL_Q ? PR_UI.finishBtn : PR_UI.nextBtn);
-    nxt.classList.remove('hidden');
+    fb.innerHTML = '';
+    const spk = document.createElement('button');
+    spk.type = 'button';
+    spk.className = 'box-tts-btn';
+    spk.textContent = '🔊';
+    spk.addEventListener('click', () => TTS.speak(msgHtml, spk, fb));
+    const span = document.createElement('span');
+    span.innerHTML = msgHtml;
+    fb.append(spk, span);
+    fb.classList.remove('hidden');
   },
 
   advance() {
