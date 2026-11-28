@@ -64,9 +64,9 @@ const PR_UI = {
     L('🚀 ¡Exacto! ¡Sigue así!', '🚀 Zehatz! Jarraitu horrela!', '🚀 Spot on! Keep going!'),
     L('✨ ¡Bravo! Lo has logrado.', '✨ Primeran! Lortu duzu.', '✨ Bravo! You nailed it!')
   ],
-  badMsg:       L('💡 La respuesta correcta era <b style="color:#86efac">{a}</b>.',
-                  '💡 Erantzun zuzena <b style="color:#86efac">{a}</b> zen.',
-                  '💡 The correct answer was <b style="color:#86efac">{a}</b>.'),
+  badMsg:       L('💡 La respuesta correcta era <b style="color:var(--ok)">{a}</b>.',
+                  '💡 Erantzun zuzena <b style="color:var(--ok)">{a}</b> zen.',
+                  '💡 The correct answer was <b style="color:var(--ok)">{a}</b>.'),
   timeoutLabel: L('⏰ Tiempo agotado', '⏰ Denbora amaituta', '⏰ Time is up'),
   sumWin3:      L('¡DOMINIO TOTAL! 🏆', 'ERABATEKO MENPERATZEA! 🏆', 'TOTAL MASTERY! 🏆'),
   sumWin2:      L('¡MUY BUEN TRABAJO! 🌟', 'OSO LAN ONA! 🌟', 'GREAT WORK! 🌟'),

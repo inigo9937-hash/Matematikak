@@ -8,7 +8,7 @@ window.MODULES_CATALOG = [
   {
     id: 'contar_img',
     icon: '🍎',
-    color: '#4ade80',
+    color: '#58cc02',
     badge: L('1 · CONTEO VISUAL', '1 · KONTAKETA BISUALA', '1 · VISUAL COUNTING'),
     title: L('Contar con imágenes', 'Irudiekin zenbatzea', 'Counting with Pictures'),
     desc: L('Toca dibujos para contarlos uno a uno, construye cantidades en la bandeja, marcos de 10 y bloques Base 10.',
@@ -29,7 +29,7 @@ window.MODULES_CATALOG = [
   {
     id: 'contar_num',
     icon: '🔢',
-    color: '#38bdf8',
+    color: '#1cb0f6',
     badge: L('2 · SENTIDO NUMÉRICO', '2 · ZENBAKI-SENA', '2 · NUMBER SENSE'),
     title: L('Contar sin imágenes', 'Irudirik gabe zenbatzea', 'Counting without Pictures'),
     desc: L('Secuencias numéricas puras, anterior y posterior, saltos de 2, 5 y 10, ordenar números y valor posicional.',
@@ -50,7 +50,7 @@ window.MODULES_CATALOG = [
   {
     id: 'series_colores',
     icon: '🎨',
-    color: '#f472b6',
+    color: '#ff86d0',
     badge: L('3 · LÓGICA Y PATRONES', '3 · LOGIKA ETA EREDUAK', '3 · LOGIC & PATTERNS'),
     title: L('Series con colores', 'Kolore-segidak', 'Color Pattern Games'),
     desc: L('Descubre el ritmo cromático y geométrico y coloca las fichas que faltan en collares, trenes y matrices.',
@@ -71,7 +71,7 @@ window.MODULES_CATALOG = [
   {
     id: 'sumar',
     icon: '➕',
-    color: '#fbbf24',
+    color: '#ffc800',
     badge: L('4 · OPERACIONES', '4 · ERAGIKETAK', '4 · OPERATIONS'),
     title: L('Sumar', 'Batuketak', 'Addition'),
     desc: L('Desde juntar colecciones y los amigos del 10 hasta sumas con llevadas en columna y pirámides numéricas.',
@@ -92,7 +92,7 @@ window.MODULES_CATALOG = [
   {
     id: 'restar',
     icon: '➖',
-    color: '#fb7185',
+    color: '#ff4b4b',
     badge: L('5 · OPERACIONES', '5 · ERAGIKETAK', '5 · OPERATIONS'),
     title: L('Restar', 'Kenketak', 'Subtraction'),
     desc: L('Quitar elementos tachados, calcular cuánto falta, restas en columna con llevadas y prueba de la resta.',
@@ -113,7 +113,7 @@ window.MODULES_CATALOG = [
   {
     id: 'multiplicar',
     icon: '✖️',
-    color: '#a78bfa',
+    color: '#ce82ff',
     badge: L('6 · OPERACIONES', '6 · ERAGIKETAK', '6 · OPERATIONS'),
     title: L('Multiplicar', 'Biderketak', 'Multiplication'),
     desc: L('Filas y columnas visuales, suma repetida, dominio de todas las tablas y multiplicación de varias cifras.',
@@ -134,7 +134,7 @@ window.MODULES_CATALOG = [
   {
     id: 'dividir',
     icon: '➗',
-    color: '#2dd4bf',
+    color: '#2ec4b6',
     badge: L('7 · OPERACIONES', '7 · ERAGIKETAK', '7 · OPERATIONS'),
     title: L('Dividir', 'Zatiketak', 'Division'),
     desc: L('Reparto equitativo en cajas, cálculo de la mitad, división exacta, cociente y resto y prueba de la división.',
@@ -155,7 +155,7 @@ window.MODULES_CATALOG = [
   {
     id: 'problemas',
     icon: '🧩',
-    color: '#fb923c',
+    color: '#ff9600',
     badge: L('8 · VOZ + PICTOGRAMAS', '8 · AHOTSA + PIKTOGRAMAK', '8 · VOICE + PICTOGRAMS'),
     title: L('Problemas matemáticos', 'Problema matematikoak', 'Math Word Problems'),
     desc: L('Historias cotidianas con pictogramas y lectura por voz pensada para quienes aún no leen: compras, repartos y retos.',
@@ -176,6 +176,9 @@ window.MODULES_CATALOG = [
 ];
 
 const APP_TXT = {
+  brandSub:      L('Viaje de Números', 'Zenbaki Bidaia', 'Number Journey'),
+  sisterAppTxt:  L('🦆 hitzbidaia · Palabras', '🦆 hitzbidaia · Hitzak', '🦆 hitzbidaia · Words'),
+  sisterAppAria: L('Abrir HitzBidaia · Viaje de Palabras', 'Ireki HitzBidaia · Hitz Bidaia', 'Open HitzBidaia · Word Journey'),
   homeBtn:       L('🏠 Menú', '🏠 Menua', '🏠 Menu'),
   autoReadOff:   L('🔊 Voz auto', '🔊 Auto-ahotsa', '🔊 Auto-read'),
   autoReadOn:    L('🔊 Voz ON', '🔊 Ahotsa ON', '🔊 Voice ON'),
@@ -183,16 +186,18 @@ const APP_TXT = {
   calmOn:        L('🌿 Calma ON', '🌿 Lasai ON', '🌿 Calm ON'),
   easyOff:       L('📖 Lectura fácil', '📖 Irakurketa erraza', '📖 Easy read'),
   easyOn:        L('📖 Lectura ON', '📖 Irakurketa ON', '📖 Easy ON'),
+  darkOff:       L('🌙 Noche', '🌙 Gaua', '🌙 Dark'),
+  darkOn:        L('☀️ Día', '☀️ Eguna', '☀️ Light'),
   shopBtn:       L('Tienda', 'Denda', 'Shop'),
   teacherBtn:    L('👩‍🏫 Aula', '👩‍🏫 Gela', '👩‍🏫 Teacher'),
   speakCardAria: L('Escuchar descripción', 'Entzun azalpena', 'Listen to description'),
 
-  heroTitle:     L('✨ MATEMATIKAK · AULA INCLUSIVA ✨',
-                   '✨ MATEMATIKAK · GELA INKLUSIBOA ✨',
-                   '✨ MATEMATIKAK · INCLUSIVE MATH LAB ✨'),
-  heroSub:       L('Elige cualquier juego por su <b>color (🟢 · 🔵 · 🟣)</b> con <b>lectura por voz 🔊 para personas que no saben leer</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
-                   'Aukeratu edozein joko bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>irakurtzen ez dakitenentzako ahotsarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
-                   'Pick any game by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>read-aloud audio 🔊 for non-readers</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
+  heroTitle:     L('🦆 matematikak · Viaje de Números',
+                   '🦆 matematikak · Zenbaki Bidaia',
+                   '🦆 matematikak · Number Journey'),
+  heroSub:       L('Elige tu camino por su <b>color (🟢 · 🔵 · 🟣)</b> junto a <b>Pato Ventura</b> con <b>lectura por voz 🔊</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
+                   'Aukeratu zure bidea bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>Pato Venturarekin</b>, <b>ahots-irakurketarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
+                   'Pick your path by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>Pato Ventura</b>, <b>read-aloud audio 🔊</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
   filterLabel:   L('🎨', '🎨', '🎨'),
   filterAll:     L('🌈', '🌈', '🌈'),
   colorSpeech: {
@@ -332,6 +337,15 @@ const AppNav = {
 
   refreshAccessBar() {
     $('btnGoHome').textContent = tr(APP_TXT.homeBtn);
+    if ($('brandSubTxt')) $('brandSubTxt').textContent = tr(APP_TXT.brandSub);
+    if ($('sisterAppLink')) {
+      $('sisterAppLink').textContent = tr(APP_TXT.sisterAppTxt);
+      $('sisterAppLink').title = tr(APP_TXT.sisterAppAria);
+      $('sisterAppLink').setAttribute('aria-label', tr(APP_TXT.sisterAppAria));
+    }
+    if ($('brandPatoMark') && typeof PatoVentura !== 'undefined' && PatoVentura.renderMarkSVG) {
+      $('brandPatoMark').innerHTML = PatoVentura.renderMarkSVG(30);
+    }
 
     const autoBtn = $('btnAutoRead');
     if (autoBtn) {
@@ -349,6 +363,13 @@ const AppNav = {
     easyBtn.textContent = tr(AccessConfig.easyRead ? APP_TXT.easyOn : APP_TXT.easyOff);
     easyBtn.classList.toggle('active-toggle', AccessConfig.easyRead);
     easyBtn.setAttribute('aria-pressed', String(AccessConfig.easyRead));
+
+    const darkBtn = $('btnDarkMode');
+    if (darkBtn) {
+      darkBtn.textContent = tr(AccessConfig.darkMode ? APP_TXT.darkOn : APP_TXT.darkOff);
+      darkBtn.classList.toggle('active-toggle', AccessConfig.darkMode);
+      darkBtn.setAttribute('aria-pressed', String(AccessConfig.darkMode));
+    }
 
     $('btnTeacherMode').textContent = tr(APP_TXT.teacherBtn);
 
@@ -384,7 +405,7 @@ const AppNav = {
       const pending = MistakeBank.getPendingCount();
       const totalSaved = MistakeBank.items.length;
       $('patoHubAvatarBtn').innerHTML = PatoVentura.renderSVG(greet.mood);
-      $('patoHubName').textContent = `🐥 ${tr(PatoVentura.name)}`;
+      $('patoHubName').textContent = `🦆 ${tr(PatoVentura.name)}`;
       $('patoHubRole').textContent = tr(PatoVentura.roleTag);
       $('patoHubMsg').textContent = tr(greet.text);
       $('patoOpenMistakesBtn').textContent = pending > 0
@@ -1265,11 +1286,11 @@ const AppNav = {
       midDiv.innerHTML = `
         <div class="mistake-q-title">🔸 ${qTextClean}</div>
         <div style="font-size:var(--fs-xs);margin-top:0.2rem;">
-          ${tr(PR_UI.revYour)}: <b style="color:#fda4af;">${tr(entry.given)}</b>
+          ${tr(PR_UI.revYour)}: <b style="color:var(--bad);">${tr(entry.given)}</b>
           &nbsp;→&nbsp;
-          ${tr(PR_UI.revCorrect)}: <b style="color:#86efac;">${tr(entry.correct)}</b>
+          ${tr(PR_UI.revCorrect)}: <b style="color:var(--ok);">${tr(entry.correct)}</b>
         </div>
-        ${explainTxt ? `<div style="font-size:var(--fs-xs);color:#bae6fd;margin-top:0.18rem;">💡 ${explainTxt}</div>` : ''}
+        ${explainTxt ? `<div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:0.18rem;">💡 ${explainTxt}</div>` : ''}
       `;
 
       const actDiv = document.createElement('div');
@@ -1364,6 +1385,22 @@ function initApp() {
     sfx.click();
     AppNav.refreshAccessBar();
   });
+
+  if ($('btnDarkMode')) {
+    $('btnDarkMode').addEventListener('click', () => {
+      AccessConfig.darkMode = !AccessConfig.darkMode;
+      AccessConfig.save();
+      sfx.click();
+      AppNav.refreshAccessBar();
+    });
+  }
+
+  if ($('brandHomeBtn')) {
+    $('brandHomeBtn').addEventListener('click', () => {
+      sfx.click();
+      AppNav.goHome();
+    });
+  }
 
   // Tienda simbólica (accesible desde estrella o avatar)
   $('btnOpenShop').addEventListener('click', () => AppNav.openShop('avatars'));

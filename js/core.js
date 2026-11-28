@@ -153,12 +153,14 @@ const AccessConfig = {
   easyRead: false,
   autoRead: false,
   pictosOn: true,
+  darkMode: false,
   load() {
     try {
       const raw = JSON.parse(localStorage.getItem(ACCESS_KEY) || '{}');
       this.calmMode = !!raw.calmMode;
       this.easyRead = !!raw.easyRead;
       this.autoRead = !!raw.autoRead;
+      this.darkMode = !!raw.darkMode;
       if (typeof raw.pictosOn === 'boolean') this.pictosOn = raw.pictosOn;
     } catch (e) {}
   },
@@ -168,7 +170,8 @@ const AccessConfig = {
         calmMode: this.calmMode,
         easyRead: this.easyRead,
         autoRead: this.autoRead,
-        pictosOn: this.pictosOn
+        pictosOn: this.pictosOn,
+        darkMode: this.darkMode
       }));
     } catch (e) {}
     this.applyDOM();
@@ -177,6 +180,7 @@ const AccessConfig = {
     if (document.body) {
       document.body.classList.toggle('calm-mode', this.calmMode);
       document.body.classList.toggle('easy-read', this.easyRead);
+      document.body.classList.toggle('dark', this.darkMode);
     }
   }
 };
@@ -531,11 +535,11 @@ const SHOP_AVATARS = [
 ];
 
 const SHOP_THEMES = [
-  { id: 'cosmos', ico: '🌌', cost: 0,  preview: '#162044', name: L('Cosmos Azul', 'Kosmos Urdina', 'Deep Cosmos') },
-  { id: 'ocean',  ico: '🌊', cost: 5,  preview: '#0c3547', name: L('Océano Turquesa', 'Ozeano Turkesa', 'Turquoise Ocean') },
-  { id: 'forest', ico: '🌲', cost: 5,  preview: '#143828', name: L('Bosque Esmeralda', 'Baso Esmeralda', 'Emerald Forest') },
-  { id: 'sunset', ico: '🌅', cost: 8,  preview: '#431c32', name: L('Atardecer Coral', 'Ilunabar Korala', 'Coral Sunset') },
-  { id: 'galaxy', ico: '👑', cost: 10, preview: '#2c184c', name: L('Galaxia Violeta', 'Galaxia Morea', 'Violet Galaxy') }
+  { id: 'cosmos', ico: '☀️', cost: 0,  preview: '#58cc02', name: L('Blanco HitzBidaia', 'Zuri HitzBidaia', 'HitzBidaia Snow') },
+  { id: 'ocean',  ico: '🌊', cost: 5,  preview: '#1cb0f6', name: L('Brisa Turquesa', 'Haize Turkesa', 'Turquoise Breeze') },
+  { id: 'forest', ico: '🌲', cost: 5,  preview: '#2ec4b6', name: L('Bosque Esmeralda', 'Baso Esmeralda', 'Emerald Forest') },
+  { id: 'sunset', ico: '🌅', cost: 8,  preview: '#ff9600', name: L('Sol Dorado', 'Urrezko Eguzkia', 'Golden Sun') },
+  { id: 'galaxy', ico: '👑', cost: 10, preview: '#ce82ff', name: L('Nube Violeta', 'Hodei Morea', 'Violet Cloud') }
 ];
 
 const BADGES_CATALOG = [
