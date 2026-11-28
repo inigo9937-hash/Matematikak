@@ -1,1092 +1,229 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🛰️ Sala de Control — Kontrol Gela</title>
-<style>
-  :root{
-    --bg1:#05070f; --bg2:#0d1430; --panel:#101a3d; --panel2:#17224e;
-    --cyan:#4ff0e0; --amber:#ffd93d; --ok:#4ade80; --bad:#ff6b6b; --violet:#a78bfa;
-    --fs-big: clamp(1.4rem, 4vw, 2.4rem);
-    --fs-med: clamp(1.05rem, 2.6vw, 1.5rem);
-    --fs-small: clamp(.85rem, 1.9vw, 1.1rem);
-  }
-  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
-  body{
-    font-family:'Segoe UI','Trebuchet MS',Verdana,sans-serif;
-    background:radial-gradient(ellipse at 50% -20%, #1a2a66 0%, var(--bg2) 40%, var(--bg1) 80%);
-    color:#eaf2ff; user-select:none; overflow:hidden;
-  }
-  #app{position:relative; width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column;}
-  .star{position:absolute; background:#fff; border-radius:50%; animation:tw 3s infinite ease-in-out; z-index:0;}
-  @keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
-  .hidden{display:none !important;}
-
-  /* ============ SOBRECARGA ============ */
-  body.overcharge{
-    background:radial-gradient(ellipse at 50% -20%, #4a2a06 0%, #2a1606 45%, #120a04 85%);
-  }
-  body.overcharge .hud-chip{border-color:#fb923c;}
-  #overchargeBadge{
-    position:absolute; top:3.2rem; left:50%; transform:translateX(-50%); z-index:60;
-    background:linear-gradient(90deg,#f59e0b,#ef4444,#f59e0b); background-size:200%;
-    color:#1a0a00; font-weight:900; font-size:var(--fs-small);
-    padding:.3rem 1.1rem; border-radius:999px; letter-spacing:.08em;
-    animation:ocShift 1s linear infinite, ocPulse .6s ease-in-out infinite alternate;
-    box-shadow:0 0 22px rgba(251,146,60,.8);
-  }
-  @keyframes ocShift{to{background-position:200%}}
-  @keyframes ocPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.07)}}
-
-  /* ============ ALARMA ============ */
-  #alarmVignette{position:absolute; inset:0; pointer-events:none; z-index:55; opacity:0;
-    box-shadow:inset 0 0 120px 30px rgba(255,40,40,.55); transition:opacity .4s;}
-  body.alarm #alarmVignette{opacity:1; animation:alarmPulse 1.1s infinite alternate;}
-  @keyframes alarmPulse{from{opacity:.35}to{opacity:1}}
-
-  /* ============ HUD ============ */
-  #hud{display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; justify-content:center;
-    padding:.45rem .6rem; z-index:50; position:relative;}
-  .hud-chip{
-    background:rgba(13,20,48,.9); border:2px solid rgba(79,240,224,.4); border-radius:.8rem;
-    padding:.25rem .7rem; font-weight:800; font-size:var(--fs-small);
-    display:flex; align-items:center; gap:.35rem; box-shadow:0 3px 10px rgba(0,0,0,.4);
-  }
-  .hud-chip .v{color:var(--amber); font-size:var(--fs-med);}
-  #soundBtn, .langBtn{cursor:pointer; background:rgba(13,20,48,.9); color:#fff;
-    border:2px solid rgba(79,240,224,.4); border-radius:.8rem; padding:.25rem .6rem;
-    font-size:var(--fs-med); font-family:inherit;}
-  .langBtn{font-size:var(--fs-small); font-weight:800; letter-spacing:.05em;}
-  .langBtn b{color:var(--amber); font-size:1.15em;}
-
-  /* ============ Pantallas ============ */
-  .screen{position:absolute; inset:0; z-index:70; overflow-y:auto;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:clamp(.6rem,1.8vh,1.2rem); text-align:center; padding:1.2rem;
-    background:rgba(4,6,18,.88); backdrop-filter:blur(5px);}
-  h1{font-size:clamp(1.7rem,5.5vw,3.2rem); color:var(--cyan);
-     text-shadow:0 0 16px rgba(79,240,224,.6);}
-  .subtitle{font-size:var(--fs-med); max-width:42rem; line-height:1.45;}
-  .btn{font-family:inherit; font-weight:900; cursor:pointer; border:none; font-size:var(--fs-med);
-    color:#06202a; padding:.85rem 2.2rem; border-radius:999px;
-    background:linear-gradient(180deg,#7dfbe9,#1ec8b4); box-shadow:0 5px 0 #0a7f72, 0 10px 20px rgba(0,0,0,.5);
-    transition:transform .1s, box-shadow .1s;}
-  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 #0a7f72;}
-  .btn.gold{background:linear-gradient(180deg,#ffe066,#ffb703); color:#2a1800; box-shadow:0 5px 0 #b47d00,0 10px 20px rgba(0,0,0,.5);}
-  .btn.gold:active{box-shadow:0 1px 0 #b47d00;}
-
-  .ranks{display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;}
-  .rank-btn{display:flex; flex-direction:column; gap:.3rem; align-items:center;
-    width:clamp(9.5rem,26vw,13.5rem); padding:1rem .8rem; border-radius:1.2rem; cursor:pointer;
-    background:var(--panel); border:3px solid; color:#eaf2ff; font-family:inherit;
-    font-size:var(--fs-small); transition:transform .15s;}
-  .rank-btn:hover{transform:scale(1.05);}
-  .rank-btn .emoji{font-size:clamp(2rem,5vw,3rem);}
-  .rank-btn .name{font-weight:900; font-size:var(--fs-med); color:var(--amber);}
-  .rank-btn .sub{letter-spacing:.1em; font-weight:800;}
-  .rank-btn .desc{opacity:.9; line-height:1.35;}
-  .rank-btn.cadete{border-color:var(--ok);} .rank-btn.cadete .sub{color:var(--ok);}
-  .rank-btn.ingeniero{border-color:#60a5fa;} .rank-btn.ingeniero .sub{color:#60a5fa;}
-  .rank-btn.comandante{border-color:#f472b6;} .rank-btn.comandante .sub{color:#f472b6;}
-
-  /* ============ Sala de control ============ */
-  #controlRoom{flex:1; display:flex; flex-direction:column; align-items:center;
-    padding:.3rem .8rem 1rem; z-index:10; position:relative; overflow-y:auto;}
-  #missionMsg{font-size:var(--fs-med); font-weight:800; color:var(--cyan); text-align:center;
-    background:rgba(13,20,48,.85); border:2px solid rgba(79,240,224,.35); border-radius:1rem;
-    padding:.5rem 1.2rem; margin:.3rem 0 .7rem; max-width:50rem; line-height:1.35;}
-  #modulesGrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:clamp(.5rem,1.6vw,1.1rem); width:min(96%,52rem);}
-  @media (max-width:560px){ #modulesGrid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  .module{position:relative; display:flex; flex-direction:column; align-items:center; gap:.25rem;
-    background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:3px solid var(--bad); border-radius:1.1rem; padding:.7rem .4rem .6rem;
-    cursor:pointer; font-family:inherit; color:#eaf2ff; transition:transform .15s, border-color .3s;
-    box-shadow:0 6px 16px rgba(0,0,0,.45);}
-  .module:not(.fixed):hover{transform:scale(1.045);}
-  .module .micon{font-size:clamp(1.8rem,5vw,2.8rem); line-height:1;}
-  .module .mname{font-weight:900; font-size:var(--fs-small); letter-spacing:.04em;}
-  .module .mstate{font-size:clamp(.7rem,1.6vw,.9rem); font-weight:800; letter-spacing:.1em;}
-  .module:not(.fixed) .mstate{color:var(--bad); animation:blinkTxt 1s infinite;}
-  @keyframes blinkTxt{0%,100%{opacity:1}50%{opacity:.35}}
-  .module .light{position:absolute; top:.5rem; right:.6rem; width:.8rem; height:.8rem; border-radius:50%;
-    background:var(--bad); box-shadow:0 0 10px var(--bad); animation:blinkTxt .8s infinite;}
-  .module .reward{font-size:clamp(.72rem,1.7vw,.95rem); font-weight:800;
-    background:rgba(255,217,61,.14); border:1.5px solid rgba(255,217,61,.55); color:var(--amber);
-    border-radius:999px; padding:.12rem .55rem; margin-top:.15rem;}
-  .module.fixed{border-color:var(--ok); cursor:default; opacity:.92;}
-  .module.fixed .light{background:var(--ok); box-shadow:0 0 10px var(--ok); animation:none;}
-  .module.fixed .mstate{color:var(--ok); animation:none;}
-  .module.fixed .reward{visibility:hidden;}
-
-  /* ============ Modal de reto ============ */
-  #challenge{position:absolute; inset:0; z-index:65; display:flex; align-items:center; justify-content:center;
-    background:rgba(3,5,14,.78); backdrop-filter:blur(3px); padding:.6rem;}
-  #challengeBox{
-    width:min(97%,46rem); max-height:96%; overflow-y:auto;
-    background:linear-gradient(180deg,#121d44,#0b1230);
-    border:3px solid var(--cyan); border-radius:1.3rem; padding:1rem 1.1rem 1.1rem;
-    box-shadow:0 0 40px rgba(79,240,224,.35), 0 20px 50px rgba(0,0,0,.6);
-    display:flex; flex-direction:column; gap:.7rem; position:relative;}
-  #challengeBox.frozen{border-color:#9ad8ff; box-shadow:0 0 50px rgba(154,216,255,.8);}
-  #challengeBox.frozen::after{content:attr(data-frozenlabel); position:absolute; top:.4rem; right:.8rem;
-    font-size:.8rem; font-weight:900; color:#bfe8ff; letter-spacing:.08em;}
-  #chModule{font-size:var(--fs-small); font-weight:900; color:var(--cyan); letter-spacing:.1em; text-align:center;}
-  #chRewardTag{font-size:var(--fs-small); text-align:center; color:var(--amber); font-weight:800;}
-  .sabotage-head{
-    text-align:center; font-weight:900; color:#ff8fa3; letter-spacing:.14em; font-size:var(--fs-med);
-    animation:glitch .35s infinite; text-shadow:2px 0 #0ff, -2px 0 #f0f;}
-  @keyframes glitch{0%,100%{transform:translateX(0)}25%{transform:translateX(2px) skewX(3deg)}75%{transform:translateX(-2px) skewX(-3deg)}}
-  #chQuestion{font-size:var(--fs-big); font-weight:900; text-align:center; line-height:1.3; white-space:pre-line;}
-  #chVisual{display:flex; justify-content:center; align-items:center;}
-  #chVisual svg{max-width:min(90%,20rem); height:auto;}
-
-  .fracbar{display:flex; width:min(90%,22rem); height:clamp(2rem,6vh,2.8rem); border:3px solid #cbd5f5;
-    border-radius:.7rem; overflow:hidden; margin:0 auto;}
-  .fracbar .seg{flex:1; border-right:2px solid #cbd5f5; background:#1f2b5e;}
-  .fracbar .seg:last-child{border-right:none;}
-  .fracbar .seg.full{background:linear-gradient(180deg,#7dfbe9,#15b8a5); box-shadow:inset 0 0 10px rgba(255,255,255,.35);}
-
-  .balance{display:flex; align-items:center; justify-content:center; gap:.6rem; font-size:var(--fs-med); font-weight:900;}
-  .balance .pan{background:#1f2b5e; border:2.5px solid var(--violet); border-radius:.8rem; padding:.5rem 1rem;
-    box-shadow:0 4px 0 #4c1d95;}
-  .balance .scale{font-size:clamp(1.8rem,5vw,2.6rem);}
-
-  #timerWrap{height:1rem; background:#0a1130; border:2px solid rgba(255,255,255,.25); border-radius:999px; overflow:hidden;}
-  #timerBar{height:100%; width:100%; border-radius:999px;
-    background:linear-gradient(90deg,#4ade80,#ffd93d 60%,#ff6b6b); transition:width .1s linear;}
-
-  #chOptions{display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center;}
-  .opt{font-family:inherit; cursor:pointer; font-weight:900; font-size:var(--fs-med);
-    min-width:clamp(5.5rem,18vw,8rem); padding:.75rem 1rem; border-radius:1rem;
-    background-color:#1d2a60; border:3px solid #5b6cc8; color:#fff; transition:transform .12s;
-    box-shadow:0 5px 0 #2c3a8c, 0 8px 16px rgba(0,0,0,.4);}
-  .opt:not(:disabled):hover{transform:scale(1.06);}
-  .opt:disabled{cursor:default;}
-  .opt.range{min-width:clamp(8rem,26vw,11rem); border-color:#38bdf8;}
-  .opt.correct{background:#14532d !important; border-color:var(--ok) !important;
-    box-shadow:0 0 22px rgba(74,222,128,.9); animation:okPulse .45s 2;}
-  @keyframes okPulse{50%{transform:scale(1.1)}}
-  .opt.wrong{background:#6b1420 !important; border-color:var(--bad) !important; animation:shk .4s;}
-  @keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-  .opt.ghost{opacity:.18; pointer-events:none;}
-
-  #powerRow{display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center;}
-  .pw{font-family:inherit; cursor:pointer; font-weight:800; font-size:var(--fs-small);
-    padding:.45rem .8rem; border-radius:.8rem; color:#eaf2ff;
-    background:#18224d; border:2px solid var(--violet); transition:transform .12s;}
-  .pw:not(:disabled):hover{transform:scale(1.06);}
-  .pw:disabled{opacity:.35; cursor:default;}
-  .pw.armed{background:#7c2d12; border-color:#fb923c; animation:ocPulse2 .6s infinite alternate;}
-  @keyframes ocPulse2{to{box-shadow:0 0 14px rgba(251,146,60,.9)}}
-  .pw .cost{color:var(--amber);}
-  #scannerBtn{border-color:var(--ok);}
-
-  #chHint{font-size:var(--fs-small); line-height:1.45; text-align:center; color:#d7fbe8;
-    background:rgba(74,222,128,.12); border:2px dashed rgba(74,222,128,.6); border-radius:.9rem;
-    padding:.55rem .9rem;}
-  #chFeedback{font-size:var(--fs-med); font-weight:900; text-align:center; border-radius:.9rem; padding:.55rem .9rem; line-height:1.4;}
-  #chFeedback.good{background:rgba(74,222,128,.15); border:2px solid var(--ok); color:#d9ffe3;}
-  #chFeedback.bad{background:rgba(255,107,107,.14); border:2px solid var(--bad); color:#ffe4e6;}
-  #chFeedback small{display:block; font-weight:700; font-size:.78em; margin-top:.2rem; color:#ffd7dc;}
-  #chFeedback.good small{color:#bbf7d0;}
-
-  .confetti{position:absolute; z-index:80; width:10px; height:14px; pointer-events:none; animation:cf linear forwards;}
-  @keyframes cf{to{transform:translateY(110vh) rotate(720deg); opacity:.15;}}
-
-  /* ============ Pantalla final ============ */
-  .summary{display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;}
-  .card{background:var(--panel); border:2px solid rgba(255,255,255,.22); border-radius:1.1rem; padding:.9rem 1.3rem; min-width:8rem;}
-  .card .big{font-size:clamp(1.6rem,4.5vw,2.6rem); font-weight:900; color:var(--amber);}
-  .card .lbl{font-size:var(--fs-small); opacity:.9;}
-  #medal{font-size:clamp(3rem,9vw,5.5rem); animation:medalIn .7s;}
-  @keyframes medalIn{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
-
-  #blackBox{width:min(95%,40rem); text-align:left; background:#0c1130; border:3px solid var(--amber);
-    border-radius:1.1rem; padding:.9rem 1.1rem;}
-  #blackBox h3{color:var(--amber); font-size:var(--fs-med); text-align:center; letter-spacing:.06em; margin-bottom:.5rem;}
-  .bb-item{border-top:1.5px solid rgba(255,255,255,.15); padding:.55rem .1rem; font-size:var(--fs-small); line-height:1.5;}
-  .bb-item .bq{font-weight:900; color:#fecaca;}
-  .bb-item .bx{color:#fda4af;}
-  .bb-item .bc{color:#86efac; font-weight:800;}
-  .bb-item .be{color:#c7d2fe; display:block; margin-top:.15rem;}
-  .bb-empty{text-align:center; color:#86efac; font-weight:800; font-size:var(--fs-med); padding:.4rem;}
-</style>
-<script type='text/javascript' nonce='tQrPCxKKrYypz6OYKamTpQ==' src='https://arena.ai/3QBKb0oWPHcd22u2ktpi4qx6gW8LJzr-_y-HXBrFUMU3zXcjnKrdMoeGvh1I-gJpbwqGIIAK2748w3Wlf2nvkbJFrxHCT6NC01HyeS9X1CK2d2Wf_rBYfHSIbJ3A1MEbKTBkNfOuKFoTP1ZYemvi4e1T3WBxA8W0DkgQCedeWtrhWUqb3WVDdrIB-rjlo1gdrgKapjRV2L0JTyPxVQaydsUR1SAhXuBhnrQHs_G5jr0_P8xKy3rmFkQeUodcwEeeVatSU7pZK5XHarRIy6GD--mKio_eUe9X5GlHHXP9H-FtaWmPxQ6Q5Kf6YOE1JHjRe_aacGcRMcZ85RqcWKdAJLaxzHJyDGsUcCzqVpWY9OXd7-HP02Cmjow1JTNXj3QNbUrkSG8T2ysFP3SHAt5dArWQMgMuHXaHKiZA0Alb1U1OaIW5x-wUmPSuhAqM-AbGkuPp28-RgW7OkY-uh_43AV9j6Fho5qcvCahPjGDcAdTFJQ4aOG_NRh_oTqcD0vOxYuQIirwrX1B2jWMoXoGZKQ'></script></head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🌟 MATEMATIKAK — Aprende y Juega por Niveles (ES · EU)</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
 <body>
 <div id="app">
   <div id="alarmVignette"></div>
-
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div class="hud-chip">⭐ <span class="v" id="hScore">0</span></div>
-    <div class="hud-chip">🔥 <span class="v" id="hStreak">0</span></div>
-    <div class="hud-chip">🔋 <span class="v" id="hEnergy">1</span></div>
-    <div class="hud-chip">🛡️ <span class="v" id="hHull">💙💙💙</span></div>
-    <div class="hud-chip">🔧 <span class="v" id="hFixed">0/6</span></div>
-    <button class="langBtn" id="langBtnHud" title="ES / EU"></button>
-    <button id="soundBtn" title="Silenciar / Isilarazi">🔊</button>
-  </div>
   <div id="overchargeBadge" class="hidden"></div>
 
-  <!-- SALA DE CONTROL -->
-  <div id="controlRoom" class="hidden">
-    <div id="missionMsg"></div>
-    <div id="modulesGrid"></div>
-  </div>
-
-  <!-- MODAL DE RETO -->
-  <div id="challenge" class="hidden">
-    <div id="challengeBox">
-      <div id="chModule"></div>
-      <div id="chSabotage" class="sabotage-head hidden"></div>
-      <div id="chRewardTag"></div>
-      <div id="timerWrap"><div id="timerBar"></div></div>
-      <div id="chQuestion"></div>
-      <div id="chVisual"></div>
-      <div id="chOptions"></div>
-      <div id="powerRow">
-        <button class="pw hidden" id="scannerBtn"></button>
-        <button class="pw" id="pw5050"></button>
-        <button class="pw" id="pwFreeze"></button>
-        <button class="pw" id="pwDouble"></button>
+  <!-- ==================== BARRA SUPERIOR GLOBAL ==================== -->
+  <header id="topBar">
+    <div class="brand-group">
+      <button id="topHomeBtn" class="home-btn hidden">🏠 Menú</button>
+      <div class="brand-logo">
+        <span>🌟 MATEMATIKAK</span>
+        <span id="brandSubTxt" class="brand-sub" style="font-size:0.8em;font-weight:700;color:#b8ccff;"></span>
       </div>
-      <div id="chHint" class="hidden"></div>
-      <div id="chFeedback" class="hidden"></div>
     </div>
-  </div>
+    <div class="top-actions">
+      <div class="star-pill" title="Estrellas conseguidas / Lortutako izarrak">
+        ⭐ <span id="topStarsVal">0 / 81</span>
+      </div>
+      <button id="topLangBtn" class="ctrl-btn" title="Cambiar idioma ES / EU"></button>
+      <button id="topSoundBtn" class="ctrl-btn" title="Sonido / Soinua">🔊</button>
+    </div>
+  </header>
 
-  <!-- PANTALLA INICIO -->
-  <div id="startScreen" class="screen">
-    <h1 id="stTitle"></h1>
-    <p class="subtitle" id="stSub"></p>
-    <p class="subtitle" id="stChoose" style="font-weight:800; color:var(--cyan);"></p>
-    <div class="ranks">
-      <button class="rank-btn cadete" data-rank="cadete"></button>
-      <button class="rank-btn ingeniero" data-rank="ingeniero"></button>
-      <button class="rank-btn comandante" data-rank="comandante"></button>
-    </div>
-    <p class="subtitle" id="stPowers" style="font-size:var(--fs-small); opacity:.85;"></p>
-    <div style="display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center;">
-      <button id="startSoundBtn" class="btn"></button>
-      <button class="btn gold langBtn" id="langBtnStart" style="font-size:var(--fs-med);"></button>
-    </div>
-  </div>
+  <!-- ==================== 1. MENÚ PRINCIPAL (HUB) ==================== -->
+  <main id="hubView" class="view">
+    <section class="hub-hero">
+      <h1 id="hubHeroTitle"></h1>
+      <p id="hubHeroSub"></p>
+    </section>
 
-  <!-- PANTALLA FINAL -->
-  <div id="endScreen" class="screen hidden">
-    <div id="medal">🏆</div>
-    <h1 id="endTitle"></h1>
-    <p class="subtitle" id="endPhrase"></p>
-    <div class="summary">
-      <div class="card"><div class="big" id="eFixed">0/6</div><div class="lbl" id="eFixedLbl"></div></div>
-      <div class="card"><div class="big" id="eStreak">0</div><div class="lbl" id="eStreakLbl"></div></div>
-      <div class="card"><div class="big" id="eScore">0</div><div class="lbl" id="eScoreLbl"></div></div>
+    <div class="level-filter-bar">
+      <span id="filterLbl" class="filter-label"></span>
+      <button class="lvl-filter-btn active" data-filter="all"></button>
+      <button class="lvl-filter-btn" data-filter="bajo"></button>
+      <button class="lvl-filter-btn" data-filter="medio"></button>
+      <button class="lvl-filter-btn" data-filter="alto"></button>
     </div>
-    <div id="blackBox">
-      <h3 id="bbTitle"></h3>
-      <div id="bbList"></div>
+
+    <div id="secLearnTitle" class="hub-section-title"></div>
+    <div id="hubGrid" class="hub-grid"></div>
+
+    <div id="secSpecialTitle" class="hub-section-title"></div>
+    <section class="special-banner">
+      <div class="special-info">
+        <span id="spBadgeTxt" class="special-tag"></span>
+        <h2 id="spTitleTxt"></h2>
+        <p id="spDescTxt"></p>
+      </div>
+      <div class="special-actions">
+        <button id="spOpenLobbyBtn" class="btn gold" style="font-size:var(--fs-small);padding:0.7rem 1.3rem;"></button>
+        <div id="spRanksMini" class="special-ranks-mini"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 2. SELECTOR DE NIVEL DETALLADO ==================== -->
+  <section id="levelPickerView" class="view hidden">
+    <div class="level-picker-box">
+      <div id="lpIcon" class="lp-icon"></div>
+      <h2 id="lpTitle" class="lp-title"></h2>
+      <p id="lpDesc" class="lp-desc"></p>
+      <p id="lpChooseTxt" style="font-weight:900;color:var(--cyan);margin-bottom:0.8rem;font-size:var(--fs-small);"></p>
+
+      <div id="lpCards" class="lp-cards"></div>
+
+      <div>
+        <label class="timer-toggle-row">
+          <input type="checkbox" id="lpTimerChk">
+          <span id="lpTimerTxt"></span>
+        </label>
+      </div>
+
+      <button id="lpBackBtn" class="btn secondary" style="font-size:var(--fs-small);padding:0.6rem 1.4rem;"></button>
     </div>
-    <div style="display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center;">
-      <button id="replayBtn" class="btn gold"></button>
-      <button id="rankBtn" class="btn"></button>
+  </section>
+
+  <!-- ==================== 3. ZONA DE PRÁCTICA INTERACTIVA ==================== -->
+  <section id="practiceView" class="view hidden">
+    <!-- Área de juego activa -->
+    <div id="prPlayArea" class="practice-wrap">
+      <div class="pr-hud">
+        <div class="pr-meta">
+          <span id="prModTag" class="pr-tag"></span>
+          <span id="prLvlTag" class="pr-lvl-tag bajo"></span>
+        </div>
+        <div class="pr-stats">
+          <span class="pr-stat-chip">⭐ <span id="prScoreVal">0</span></span>
+          <span class="pr-stat-chip">🔥 <span id="prStreakVal">0</span></span>
+          <span class="pr-stat-chip">📋 <span id="prQCounter">1/8</span></span>
+        </div>
+      </div>
+
+      <div id="prProgressDots" class="pr-progress-dots"></div>
+      <div id="prTimerWrap" class="hidden"><div id="prTimerBar"></div></div>
+
+      <div class="pr-card">
+        <div id="prQuestion" class="pr-question"></div>
+        <div id="prHelperNote" class="pr-helper-note hidden"></div>
+        <div id="prVisual" class="pr-visual"></div>
+        <div id="prOptions" class="pr-options"></div>
+
+        <div class="pr-action-bar">
+          <button id="prHintBtn" class="hint-btn"></button>
+          <button id="prCheckBtn" class="check-btn hidden"></button>
+          <button id="prNextBtn" class="next-btn hidden"></button>
+        </div>
+
+        <div id="prHintBox" class="hint-box hidden"></div>
+        <div id="prFeedbackBox" class="feedback-box hidden"></div>
+      </div>
     </div>
-  </div>
+
+    <!-- Resumen al terminar las 8 actividades -->
+    <div id="prSummaryArea" class="pr-summary-box hidden">
+      <div id="prSumStars" class="sum-stars">⭐⭐⭐</div>
+      <h2 id="prSumTitle" style="font-size:var(--fs-big);color:var(--cyan);"></h2>
+      <p id="prSumSub" class="subtitle"></p>
+
+      <div class="summary">
+        <div class="card"><div class="big" id="prSumHits">0/8</div><div class="lbl" id="prSumHitsLbl"></div></div>
+        <div class="card"><div class="big" id="prSumStreak">0</div><div class="lbl" id="prSumStreakLbl"></div></div>
+        <div class="card"><div class="big" id="prSumScore">0</div><div class="lbl" id="prSumScoreLbl"></div></div>
+      </div>
+
+      <div class="review-box">
+        <h3 id="prRevTitle"></h3>
+        <div id="prRevList"></div>
+      </div>
+
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;justify-content:center;margin-top:0.3rem;">
+        <button id="prBtnRepeat" class="btn gold" style="font-size:var(--fs-small);padding:0.65rem 1.35rem;"></button>
+        <button id="prBtnNextLvl" class="btn" style="font-size:var(--fs-small);padding:0.65rem 1.35rem;"></button>
+        <button id="prBtnLevels" class="btn secondary" style="font-size:var(--fs-small);padding:0.65rem 1.35rem;"></button>
+        <button id="prBtnHome" class="btn secondary" style="font-size:var(--fs-small);padding:0.65rem 1.35rem;"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. SALA DE CONTROL: PITÁGORAS-6 ==================== -->
+  <section id="crWrapper" class="hidden">
+    <!-- HUD de la estación -->
+    <div id="hud" class="hidden">
+      <div class="hud-chip">⭐ <span class="v" id="hScore">0</span></div>
+      <div class="hud-chip">🔥 <span class="v" id="hStreak">0</span></div>
+      <div class="hud-chip">🔋 <span class="v" id="hEnergy">1</span></div>
+      <div class="hud-chip">🛡️ <span class="v" id="hHull">💙💙💙</span></div>
+      <div class="hud-chip">🔧 <span class="v" id="hFixed">0/6</span></div>
+    </div>
+
+    <!-- Sala de control con los 6 sistemas -->
+    <div id="controlRoom" class="hidden">
+      <div id="missionMsg"></div>
+      <div id="modulesGrid"></div>
+    </div>
+
+    <!-- Modal de reto de reparación -->
+    <div id="challenge" class="hidden">
+      <div id="challengeBox">
+        <div id="chModule"></div>
+        <div id="chSabotage" class="sabotage-head hidden"></div>
+        <div id="chRewardTag"></div>
+        <div id="timerWrap"><div id="timerBar"></div></div>
+        <div id="chQuestion"></div>
+        <div id="chVisual"></div>
+        <div id="chOptions"></div>
+        <div id="powerRow">
+          <button class="pw hidden" id="scannerBtn"></button>
+          <button class="pw" id="pw5050"></button>
+          <button class="pw" id="pwFreeze"></button>
+          <button class="pw" id="pwDouble"></button>
+        </div>
+        <div id="chHint" class="hidden"></div>
+        <div id="chFeedback" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- Pantalla de inicio de Sala de Control -->
+    <div id="startScreen" class="cr-screen">
+      <h1 id="stTitle" style="font-size:var(--fs-hero);color:var(--cyan);"></h1>
+      <p class="subtitle" id="stSub"></p>
+      <p class="subtitle" id="stChoose" style="font-weight:800;color:var(--cyan);"></p>
+      <div class="ranks">
+        <button class="rank-btn cadete" data-rank="cadete"></button>
+        <button class="rank-btn ingeniero" data-rank="ingeniero"></button>
+        <button class="rank-btn comandante" data-rank="comandante"></button>
+      </div>
+      <p class="subtitle" id="stPowers" style="font-size:var(--fs-small);opacity:0.88;"></p>
+      <button id="crBackHubStart" class="btn secondary" style="font-size:var(--fs-small);"></button>
+    </div>
+
+    <!-- Pantalla final de Sala de Control -->
+    <div id="endScreen" class="cr-screen hidden">
+      <div id="medal">🏆</div>
+      <h1 id="endTitle" style="font-size:var(--fs-hero);color:var(--cyan);"></h1>
+      <p class="subtitle" id="endPhrase"></p>
+      <div class="summary">
+        <div class="card"><div class="big" id="eFixed">0/6</div><div class="lbl" id="eFixedLbl"></div></div>
+        <div class="card"><div class="big" id="eStreak">0</div><div class="lbl" id="eStreakLbl"></div></div>
+        <div class="card"><div class="big" id="eScore">0</div><div class="lbl" id="eScoreLbl"></div></div>
+      </div>
+      <div id="blackBox">
+        <h3 id="bbTitle"></h3>
+        <div id="bbList"></div>
+      </div>
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;justify-content:center;">
+        <button id="replayBtn" class="btn gold" style="font-size:var(--fs-small);"></button>
+        <button id="rankBtn" class="btn" style="font-size:var(--fs-small);"></button>
+        <button id="crBackHubEnd" class="btn secondary" style="font-size:var(--fs-small);"></button>
+      </div>
+    </div>
+  </section>
 </div>
 
-<script>
-'use strict';
-/* ==========================================================
-   SALA DE CONTROL / KONTROL GELA — bilingüe ES·EU, 1 archivo
-   ========================================================== */
-const $ = id => document.getElementById(id);
-const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
-const pick = a => a[rand(0,a.length-1)];
-const shuffle = a => { const x=[...a]; for(let i=x.length-1;i>0;i--){const j=rand(0,i);[x[i],x[j]]=[x[j],x[i]];} return x; };
-const fmt = n => Number.isInteger(n) ? String(n) : String(Math.round(n*100)/100).replace('.',',');
-
-/* ---------- Sistema de idioma ---------- */
-let LANG='es';
-const L=(es,eu)=>({es,eu});                 // texto bilingüe
-const LL=v => (v&&typeof v==='object') ? v : {es:String(v), eu:String(v)};
-const tr=v => (v&&typeof v==='object') ? v[LANG] : v;
-
-/* ---------- SONIDO (Web Audio API) ---------- */
-let AC=null, soundOn=true;
-function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
-function tone(f,d,type='sine',v=.16,w=0,slide=null){
-  if(!soundOn) return;
-  try{ const c=ac(),o=c.createOscillator(),g=c.createGain();
-    o.type=type; o.frequency.setValueAtTime(f,c.currentTime+w);
-    if(slide) o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+w+d);
-    g.gain.setValueAtTime(v,c.currentTime+w); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+w+d);
-    o.connect(g).connect(c.destination); o.start(c.currentTime+w); o.stop(c.currentTime+w+d+.05);
-  }catch(e){}
-}
-function noise(d,v=.2,w=0){
-  if(!soundOn) return;
-  try{ const c=ac(),Ln=c.sampleRate*d,b=c.createBuffer(1,Ln,c.sampleRate),dd=b.getChannelData(0);
-    for(let i=0;i<Ln;i++) dd[i]=(Math.random()*2-1)*(1-i/Ln);
-    const s=c.createBufferSource(); s.buffer=b;
-    const g=c.createGain(); g.gain.setValueAtTime(v,c.currentTime+w); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+w+d);
-    const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1000;
-    s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime+w);
-  }catch(e){}
-}
-const sfx={
-  click(){ tone(660,.07,'triangle',.12); },
-  open(){ tone(330,.1,'sine',.14,0,520); tone(520,.12,'sine',.12,.08); },
-  ok(){ tone(523,.1,'triangle',.18); tone(659,.1,'triangle',.18,.09); tone(784,.18,'triangle',.2,.18); },
-  repair(){ [392,523,659,784].forEach((f,i)=>tone(f,.12,'square',.07,i*.08)); noise(.15,.08,.3); },
-  bad(){ tone(200,.22,'square',.12); tone(150,.3,'square',.12,.12); },
-  alarm(){ tone(880,.16,'square',.1); tone(660,.16,'square',.1,.18); },
-  overcharge(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.11,'sawtooth',.1,i*.07)); },
-  freeze(){ tone(1200,.35,'sine',.14,0,300); },
-  fifty(){ tone(500,.08,'triangle',.14); tone(700,.08,'triangle',.14,.08); },
-  bet(){ tone(440,.1,'square',.1); tone(440,.1,'square',.1,.14); },
-  glitch(){ for(let i=0;i<5;i++) tone(rand(200,900),.05,'sawtooth',.08,i*.05); },
-  tick(){ tone(1000,.04,'sine',.08); },
-  win(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.15,'triangle',.18,i*.12)); },
-  lose(){ [392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.16,i*.22)); }
-};
-
-/* ================= DICCIONARIO DE INTERFAZ ================= */
-const UI={
-  title:        L('🛰️ SALA DE CONTROL','🛰️ KONTROL GELA'),
-  sub:          L('La estación espacial <b style="color:var(--amber)">Pitágoras-6</b> ha sufrido una tormenta de plasma y <b>6 sistemas están averiados</b>. Cada reparación es un reto matemático. Tienes <b>3 puntos de casco 🛡️</b>… ¡no los pierdas todos!',
-                  '<b style="color:var(--amber)">Pitagoras-6</b> espazio-estazioak plasma-ekaitz bat jasan du eta <b>6 sistema matxuratuta daude</b>. Konponketa bakoitza matematika-erronka bat da. <b>3 kroska-puntu 🛡️</b> dituzu… ez galdu denak!'),
-  choose:       L('Elige tu rango de misión:','Aukeratu zure misio-maila:'),
-  powersInfo:   L('🔋 Gana energía al acertar y gástala en comodines: ✂️ 50/50 · 🧊 Congelar · 🎲 Doble o nada<br>⚡ 3 aciertos seguidos = <b>MODO SOBRECARGA</b> (puntos ×2)',
-                  '🔋 Irabazi energia asmatzean eta erabili komodinetan: ✂️ 50/50 · 🧊 Izoztu · 🎲 Bikoitza ala ezer ez<br>⚡ 3 asmatze jarraian = <b>GAINKARGA MODUA</b> (puntuak ×2)'),
-  soundOnBtn:   L('🔊 Sonido: ON','🔊 Soinua: ON'),
-  soundOffBtn:  L('🔇 Sonido: OFF','🔇 Soinua: OFF'),
-  overcharge:   L('⚡ SOBRECARGA — PUNTOS ×2 ⚡','⚡ GAINKARGA — PUNTUAK ×2 ⚡'),
-  missionMsg:   L('⚠️ Misión <b>{r}</b>: repara los 6 sistemas. Cada módulo da una recompensa distinta… ¡elige tu estrategia! 🧠',
-                  '⚠️ <b>{r}</b> misioa: konpondu 6 sistemak. Modulu bakoitzak sari desberdina ematen du… aukeratu zure estrategia! 🧠'),
-  broken:       L('⚠ AVERIADO','⚠ MATXURATUTA'),
-  operative:    L('✅ OPERATIVO','✅ MARTXAN'),
-  repairing:    L('REPARANDO','KONPONTZEN'),
-  sabotage:     L('⚠ SABOTAJE DETECTADO ⚠','⚠ SABOTAJEA DETEKTATUTA ⚠'),
-  frozen:       L('🧊 SISTEMA CONGELADO','🧊 SISTEMA IZOZTUTA'),
-  scanner:      L('🔍 Escáner Visual <span class="cost">GRATIS</span>','🔍 Eskaner Bisuala <span class="cost">DOAN</span>'),
-  p5050:        L('✂️ 50/50 <span class="cost">2🔋</span>','✂️ 50/50 <span class="cost">2🔋</span>'),
-  pFreeze:      L('🧊 Congelar 10 s <span class="cost">2🔋</span>','🧊 Izoztu 10 s <span class="cost">2🔋</span>'),
-  pDouble:      L('🎲 Doble o nada <span class="cost">¡riesgo!</span>','🎲 Bikoitza ala ezer ez <span class="cost">arriskua!</span>'),
-  fbRepaired:   L('✅ ¡MÓDULO REPARADO! +{p} puntos','✅ MODULUA KONPONDUTA! +{p} puntu'),
-  fbOCEnter:    L('⚡ ¡ENTRAS EN MODO SOBRECARGA! Puntos ×2 mientras no falles','⚡ GAINKARGA MODUAN SARTU ZARA! Puntuak ×2 huts egin arte'),
-  multOC:       L('⚡×2 sobrecarga','⚡×2 gainkarga'),
-  multMod:      L('⭐×2 módulo','⭐×2 modulua'),
-  multBet:      L('🎲×2 apuesta','🎲×2 apustua'),
-  fbWrong:      L('❌ ¡Casco dañado! La respuesta era <b style="color:#86efac">{a}</b>.','❌ Kroska kaltetuta! Erantzuna <b style="color:#86efac">{a}</b> zen.'),
-  fbBetLost:    L(' 🎲 Apuesta perdida: −{n} puntos.',' 🎲 Apustua galduta: −{n} puntu.'),
-  noAnswer:     L('⏰ sin respuesta','⏰ erantzunik gabe'),
-  winTitle:     L('¡ESTACIÓN SALVADA!','ESTAZIOA SALBATUTA!'),
-  loseTitle:    L('EVACUACIÓN DE EMERGENCIA','LARRIALDI-EBAKUAZIOA'),
-  winPhrase:    L('Los 6 sistemas vuelven a funcionar. Bonus de casco intacto: <b style="color:var(--amber)">+{b} puntos</b> ({h} 💙 × 25). {x}',
-                  '6 sistemak berriro martxan daude. Kroska osoaren bonusa: <b style="color:var(--amber)">+{b} puntu</b> ({h} 💙 × 25). {x}'),
-  winPerfect:   L('¡Misión PERFECTA, sin un rasguño! 🌟','Misio PERFEKTUA, urradurarik gabe! 🌟'),
-  winGood:      L('¡Gran trabajo, piloto! 🚀','Lan bikaina, pilotu! 🚀'),
-  losePhrase:   L('El casco no aguantó, pero reparaste <b style="color:var(--amber)">{f} de 6</b> sistemas. Revisa la Caja Negra y vuelve a intentarlo: ¡la estación te necesita! 💪',
-                  'Kroskak ez zuen eutsi, baina 6tik <b style="color:var(--amber)">{f}</b> sistema konpondu dituzu. Berrikusi Kutxa Beltza eta saiatu berriro: estazioak behar zaitu! 💪'),
-  lblFixed:     L('🔧 Módulos reparados','🔧 Konpondutako moduluak'),
-  lblStreak:    L('🔥 Mejor racha','🔥 Bolada onena'),
-  lblScore:     L('⭐ Puntuación','⭐ Puntuazioa'),
-  bbTitle:      L('📦 CAJA NEGRA — Diario de errores','📦 KUTXA BELTZA — Akatsen egunkaria'),
-  bbEmpty:      L('🎉 ¡CERO ERRORES! La caja negra está vacía. Precisión del 100%.','🎉 AKATSIK EZ! Kutxa beltza hutsik dago. %100eko zehaztasuna.'),
-  bbYour:       L('Tu respuesta','Zure erantzuna'),
-  bbCorrect:    L('Correcta','Zuzena'),
-  bbMore:       L('…y {n} fallo(s) más. ¡A por ellos en la próxima misión!','…eta beste {n} akats. Ekin hurrengo misioan!'),
-  replay:       L('🔁 Volver a jugar','🔁 Berriro jolastu'),
-  changeRank:   L('🎚️ Cambiar de rango','🎚️ Maila aldatu'),
-};
-const fill=(lObj,params)=>{ let s=tr(lObj); for(const k in params) s=s.replaceAll('{'+k+'}',params[k]); return s; };
-
-const RANKS={
-  cadete:{ label:L('CADETE 🎓','KADETEA 🎓'), time:45, scanner:true, emoji:'🎓',
-    name:L('CADETE','KADETEA'), sub:L('CALIBRACIÓN','KALIBRAZIOA'),
-    desc:L('Operaciones combinadas, fracciones con barra visual y cálculo mental. Incluye <b>Escáner Visual</b> ilimitado 🔍',
-           'Eragiketa konbinatuak, zatikiak barra bisualarekin eta buruzko kalkulua. <b>Eskaner Bisuala</b> mugagabea 🔍')},
-  ingeniero:{ label:L('INGENIERO 🛠️','INGENIARIA 🛠️'), time:35, scanner:false, emoji:'🛠️',
-    name:L('INGENIERO','INGENIARIA'), sub:L('OPTIMIZACIÓN','OPTIMIZAZIOA'),
-    desc:L('Porcentajes aplicados, decimales, fracción‑decimal‑%, áreas… y <b>retos de estimación</b> contrarreloj 📏',
-           'Ehuneko aplikatuak, hamartarrak, zatiki‑hamartar‑%, azalerak… eta <b>estimazio-erronkak</b> erlojuaren kontra 📏')},
-  comandante:{ label:L('COMANDANTE 🚨','KOMANDANTEA 🚨'), time:35, scanner:false, emoji:'🚨',
-    name:L('COMANDANTE','KOMANDANTEA'), sub:L('CRISIS','KRISIA'),
-    desc:L('Ecuaciones con balanza, proporcionalidad, volúmenes, datos trampa y <b>Modo Sabotaje</b> 🤖',
-           'Balantza-ekuazioak, proportzionaltasuna, bolumenak, datu-tranpak eta <b>Sabotaje Modua</b> 🤖')},
-};
-
-const MODULE_DEFS=[
-  {id:'reactor', name:L('REACTOR','ERREAKTOREA'),  icon:'⚛️'},
-  {id:'escudos', name:L('ESCUDOS','EZKUTUAK'),     icon:'🛡️'},
-  {id:'oxigeno', name:L('OXÍGENO','OXIGENOA'),     icon:'💨'},
-  {id:'radar',   name:L('RADAR','RADARRA'),        icon:'📡'},
-  {id:'motores', name:L('MOTORES','MOTORRAK'),     icon:'🔥'},
-  {id:'antena',  name:L('ANTENA','ANTENA'),        icon:'📶'},
-];
-const REWARDS={
-  x2:    {tag:L('⭐ Puntos ×2','⭐ Puntuak ×2'),       desc:L('⭐ Este módulo vale PUNTOS ×2','⭐ Modulu honek PUNTUAK ×2 balio ditu')},
-  energy:{tag:L('🔋 +2 energía','🔋 +2 energia'),      desc:L('🔋 Al repararlo ganas +2 de energía','🔋 Konpontzean +2 energia irabazten duzu')},
-  time:  {tag:L('⏱️ +15 s','⏱️ +15 s'),               desc:L('⏱️ Este reto tiene 15 segundos EXTRA','⏱️ Erronka honek 15 segundo GEHIAGO ditu')},
-  hint:  {tag:L('🔓 Pista gratis','🔓 Doako pista'),   desc:L('🔓 Pista desbloqueada automáticamente','🔓 Pista automatikoki desblokeatuta')},
-};
-const REWARD_POOL=['x2','x2','energy','energy','time','hint'];
-
-/* ================= GENERADORES BILINGÜES =================
-   Reto: {text:L, visual:L|'', options:[{es,eu}...], answerIndex,
-          hint:L, explain:L, type, time?}                       */
-function near(ans, span, min=0){
-  const s=new Set(); let g=0;
-  while(s.size<2 && g++<80){ const w=ans+pick([-1,1])*rand(1,span); if(w!==ans && w>=min) s.add(w); }
-  let e=ans+span+1; while(s.size<2){ if(e!==ans) s.add(e); e++; }
-  return [...s];
-}
-function build(text, ansLabel, wrongLabels, extra={}){
-  const opts=shuffle([LL(ansLabel), ...wrongLabels.slice(0,2).map(LL)]);
-  const ansEs=LL(ansLabel).es;
-  return Object.assign({text:LL(text), options:opts,
-    answerIndex:opts.findIndex(o=>o.es===ansEs),
-    visual:'', hint:LL(''), explain:LL(''), type:'normal'}, extra);
-}
-function fracBarHTML(filled,total){
-  let s=''; for(let i=0;i<total;i++) s+=`<div class="seg ${i<filled?'full':''}"></div>`;
-  return `<div class="fracbar">${s}</div>`;
-}
-function rectSVG(a,b,label){
-  return `<svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
-    <rect x="35" y="30" width="170" height="90" fill="#1f2b5e" stroke="#4ff0e0" stroke-width="4" rx="6"/>
-    <line x1="55" y1="45" x2="185" y2="45" stroke="#334488" stroke-width="2"/>
-    <line x1="55" y1="105" x2="185" y2="105" stroke="#334488" stroke-width="2"/>
-    <text x="120" y="142" fill="#ffd93d" font-size="18" font-weight="bold" text-anchor="middle">${a} m</text>
-    <text x="18" y="80" fill="#ffd93d" font-size="18" font-weight="bold" text-anchor="middle">${b} m</text>
-    <text x="120" y="82" fill="#9fb3ff" font-size="14" text-anchor="middle">${label}</text>
-  </svg>`;
-}
-function panelSVG(a,b){ return L(rectSVG(a,b,'PANEL SOLAR'), rectSVG(a,b,'EGUZKI-PANELA')); }
-function balanceHTML(left,right){
-  return `<div class="balance"><div class="pan">${left}</div><span class="scale">⚖️</span><div class="pan">${right}</div></div>`;
-}
-
-const GEN={
-/* ========== CADETE / KADETEA ========== */
-cadete:[
-  ()=>{ const a=rand(2,12), b=rand(2,6), c=rand(2,6), r=a+b*c;
-    return build(`${a} + ${b} × ${c} = ?`, r, [(a+b)*c, r+pick([-2,2])], {
-      hint:L(`🔍 Primero la MULTIPLICACIÓN: ${b} × ${c} = ${b*c}. Después suma: ${a} + ${b*c}.`,
-             `🔍 Lehenik BIDERKETA: ${b} × ${c} = ${b*c}. Gero batu: ${a} + ${b*c}.`),
-      explain:L(`Primero se multiplica (${b}×${c}=${b*c}) y luego se suma: ${a}+${b*c}=${r}. ¡La multiplicación siempre va antes que la suma!`,
-                `Lehenik biderkatu (${b}×${c}=${b*c}) eta gero batu: ${a}+${b*c}=${r}. Biderketa beti batuketa baino lehen!`)});
-  },
-  ()=>{ const a=rand(3,8), b=rand(2,6), c=rand(2,9), r=a*b-c;
-    return build(`${a} × ${b} − ${c} = ?`, r, near(r,4,0), {
-      hint:L(`🔍 Primero la MULTIPLICACIÓN: ${a} × ${b} = ${a*b}. Después resta ${c}.`,
-             `🔍 Lehenik BIDERKETA: ${a} × ${b} = ${a*b}. Gero kendu ${c}.`),
-      explain:L(`Primero ${a}×${b}=${a*b} y después la resta: ${a*b}−${c}=${r}.`,
-                `Lehenik ${a}×${b}=${a*b} eta gero kenketa: ${a*b}−${c}=${r}.`)});
-  },
-  ()=>{ const a=rand(2,8), b=rand(2,8), c=rand(2,5), r=(a+b)*c;
-    return build(`(${a} + ${b}) × ${c} = ?`, r, [a+b*c, r+c], {
-      hint:L(`🔍 El PARÉNTESIS va primero: ${a} + ${b} = ${a+b}. Luego multiplica por ${c}.`,
-             `🔍 PARENTESIA lehenik: ${a} + ${b} = ${a+b}. Gero biderkatu ${c}z.`),
-      explain:L(`El paréntesis manda: (${a}+${b})=${a+b}, y ${a+b}×${c}=${r}.`,
-                `Parentesiak agintzen du: (${a}+${b})=${a+b}, eta ${a+b}×${c}=${r}.`)});
-  },
-  ()=>{ const d=rand(3,6), n=rand(1,d-1);
-    const w1=`${d-n}/${d}`, w2=n+1<=d?`${n}/${d+1}`:`${n-1}/${d}`;
-    return build(L(`La batería está dividida en ${d} partes. ¿Qué fracción está CARGADA?`,
-                   `Bateria ${d} zatitan banatuta dago. Zein zatiki dago KARGATUTA?`),
-      `${n}/${d}`, [w1,w2], {
-      visual:LL(fracBarHTML(n,d)),
-      hint:L(`🔍 Cuenta las partes verdes (${n}) y el total de partes (${d}). Fracción = verdes/total.`,
-             `🔍 Zenbatu zati berdeak (${n}) eta zati guztiak (${d}). Zatikia = berdeak/guztira.`),
-      explain:L(`Hay ${n} partes cargadas de ${d} en total → ${n}/${d}.`,
-                `${d} zatitik ${n} daude kargatuta → ${n}/${d}.`)});
-  },
-  ()=>{ const d=pick([2,3,4,5]), u=rand(2,8), T=d*u;
-    return build(L(`El tanque lleva ${T} litros. ¿Cuánto es 1/${d} del tanque?`,
-                   `Tangak ${T} litro ditu. Zenbat da tangaren 1/${d}?`),
-      u, near(u,3,1), {
-      visual:LL(fracBarHTML(1,d)),
-      hint:L(`🔍 1/${d} significa dividir en ${d} partes iguales: ${T} ÷ ${d}.`,
-             `🔍 1/${d} esan nahi du ${d} zati berdinetan banatzea: ${T} ÷ ${d}.`),
-      explain:L(`1/${d} de ${T} = ${T} ÷ ${d} = ${u}.`,
-                `${T}-ren 1/${d} = ${T} ÷ ${d} = ${u}.`)});
-  },
-  ()=>{ const v=pick(['doble','mitad','suma']);
-    if(v==='doble'){ const n=rand(16,48);
-      return build(L(`⚡ Rápido: el DOBLE de ${n}`,`⚡ Azkar: ${n}ren BIKOITZA`), n*2, near(n*2,4,1), {
-        hint:L('🔍 Doble = multiplicar por 2. Truco: dobla las decenas y luego las unidades.',
-               '🔍 Bikoitza = bider 2. Trukua: bikoiztu hamarrekoak eta gero unitateak.'),
-        explain:L(`El doble de ${n} es ${n}×2=${n*2}.`,`${n}ren bikoitza ${n}×2=${n*2} da.`)}); }
-    if(v==='mitad'){ const n=rand(12,49)*2;
-      return build(L(`⚡ Rápido: la MITAD de ${n}`,`⚡ Azkar: ${n}ren ERDIA`), n/2, near(n/2,4,1), {
-        hint:L('🔍 Mitad = dividir entre 2. Parte el número: mitad de las decenas + mitad del resto.',
-               '🔍 Erdia = zati 2. Banatu zenbakia: hamarrekoen erdia + gainerakoaren erdia.'),
-        explain:L(`La mitad de ${n} es ${n}÷2=${n/2}.`,`${n}ren erdia ${n}÷2=${n/2} da.`)}); }
-    const a=rand(25,70), b=rand(15,29), r=a+b;
-    return build(L(`⚡ Rápido: ${a} + ${b}`,`⚡ Azkar: ${a} + ${b}`), r, near(r,5,1), {
-      hint:L(`🔍 Suma primero las decenas (${Math.floor(a/10)*10}+${Math.floor(b/10)*10}) y luego las unidades.`,
-             `🔍 Batu lehenik hamarrekoak (${Math.floor(a/10)*10}+${Math.floor(b/10)*10}) eta gero unitateak.`),
-      explain:L(`${a}+${b}=${r}. Truco: decenas primero, unidades después.`,
-                `${a}+${b}=${r}. Trukua: hamarrekoak lehenik, unitateak gero.`)});
-  }
-],
-/* ========== INGENIERO / INGENIARIA ========== */
-ingeniero:[
-  ()=>{ const p=pick([10,20,25,50,75]), T=pick([200,300,400,500,800]);
-    const have=T*p/100, miss=T-have;
-    if(Math.random()<.5)
-      return build(L(`🛡️ El escudo está al ${p}% de ${T} unidades. ¿Cuántas unidades TIENE ahora?`,
-                     `🛡️ Ezkutua ${T} unitateko %${p}ean dago. Zenbat unitate DITU orain?`),
-        have, [miss, have+T/10], {
-        hint:L(`🔍 ${p}% = ${p}/100. Calcula ${T} × ${p} ÷ 100.`,
-               `🔍 %${p} = ${p}/100. Kalkulatu ${T} × ${p} ÷ 100.`),
-        explain:L(`${p}% de ${T} = ${T}×${p}÷100 = ${have}.`,
-                  `${T}-ren %${p} = ${T}×${p}÷100 = ${have}.`)});
-    return build(L(`🛡️ El escudo está al ${p}% de ${T} unidades. ¿Cuántas unidades le FALTAN?`,
-                   `🛡️ Ezkutua ${T} unitateko %${p}ean dago. Zenbat unitate FALTA zaizkio?`),
-      miss, [have, miss+T/10], {
-      hint:L(`🔍 Primero calcula el ${p}% de ${T} (lo que tiene). Luego réstalo del total.`,
-             `🔍 Lehenik kalkulatu ${T}-ren %${p} (duena). Gero kendu guztizkotik.`),
-      explain:L(`Tiene ${p}% de ${T} = ${have}. Faltan ${T}−${have} = ${miss}. ¡Ojo: preguntaba lo que FALTA!`,
-                `%${p} du: ${have}. Falta: ${T}−${have} = ${miss}. Kontuz: FALTA dena galdetzen zuen!`)});
-  },
-  ()=>{ const a=rand(10,60)/10, b=rand(10,60)/10, r=Math.round((a+b)*10)/10;
-    return build(L(`🌡️ Temperatura del reactor: ${fmt(a)}° + ${fmt(b)}° = ?`,
-                   `🌡️ Erreaktorearen tenperatura: ${fmt(a)}° + ${fmt(b)}° = ?`),
-      fmt(r)+'°', [fmt(r+1)+'°', fmt(r-0.5)+'°'], {
-      hint:L('🔍 Alinea las comas: suma los enteros por un lado y los decimales por otro.',
-             '🔍 Lerrokatu komak: batu zati osoak alde batetik eta hamartarrak bestetik.'),
-      explain:L(`${fmt(a)}+${fmt(b)}=${fmt(r)}. Recuerda alinear la coma decimal.`,
-                `${fmt(a)}+${fmt(b)}=${fmt(r)}. Gogoratu koma hamartarra lerrokatzea.`)});
-  },
-  ()=>{ const trio=pick([['1/2','0,5','50%'],['1/4','0,25','25%'],['3/4','0,75','75%'],['1/5','0,2','20%'],['1/10','0,1','10%']]);
-    const others={'1/2':['0,2','25%'],'1/4':['0,4','75%'],'3/4':['0,34','34%'],'1/5':['0,5','15%'],'1/10':['0,01','1%']};
-    const from=rand(0,2); let to=rand(0,2); if(to===from) to=(to+1)%3;
-    const kindEs=['fracción','decimal','porcentaje'][to], kindEu=['zatiki','hamartar','ehuneko'][to];
-    return build(L(`🔄 ¿Qué ${kindEs} equivale a ${trio[from]}?`,
-                   `🔄 Zein ${kindEu} da ${trio[from]}-ren baliokidea?`),
-      trio[to], others[trio[0]], {
-      hint:L('🔍 Pasa primero a decimal: divide numerador entre denominador. Decimal × 100 = porcentaje.',
-             '🔍 Pasa lehenik hamartarrera: zatitu zenbakitzailea izendatzailearekin. Hamartarra × 100 = ehunekoa.'),
-      explain:L(`${trio[0]} = ${trio[1]} = ${trio[2]}. Son tres formas de escribir lo mismo.`,
-                `${trio[0]} = ${trio[1]} = ${trio[2]}. Gauza bera idazteko hiru modu dira.`)});
-  },
-  ()=>{ const a=rand(5,12), b=rand(3,9);
-    if(Math.random()<.5)
-      return build(L('☀️ ¿Cuál es el ÁREA del panel solar?','☀️ Zein da eguzki-panelaren AZALERA?'),
-        (a*b)+' m²', [(2*(a+b))+' m²', (a*b+a)+' m²'], {
-        visual:panelSVG(a,b),
-        hint:L(`🔍 Área del rectángulo = base × altura = ${a} × ${b}.`,
-               `🔍 Laukizuzenaren azalera = oinarria × altuera = ${a} × ${b}.`),
-        explain:L(`Área = ${a}×${b} = ${a*b} m². (El perímetro sería ${2*(a+b)} m: ¡no los confundas!)`,
-                  `Azalera = ${a}×${b} = ${a*b} m². (Perimetroa ${2*(a+b)} m izango litzateke: ez nahastu!)`)});
-    return build(L('🔲 ¿Cuál es el PERÍMETRO del panel? (el borde completo)','🔲 Zein da panelaren PERIMETROA? (ertz osoa)'),
-      (2*(a+b))+' m', [(a*b)+' m', (a+b)+' m'], {
-      visual:panelSVG(a,b),
-      hint:L(`🔍 Perímetro = suma de TODOS los lados: ${a}+${b}+${a}+${b}.`,
-             `🔍 Perimetroa = alde GUZTIEN batura: ${a}+${b}+${a}+${b}.`),
-      explain:L(`Perímetro = 2×(${a}+${b}) = ${2*(a+b)} m. (${a*b} sería el área.)`,
-                `Perimetroa = 2×(${a}+${b}) = ${2*(a+b)} m. (${a*b} azalera izango litzateke.)`)});
-  },
-  ()=>{ const a=rand(18,49), b=rand(11,29), p=a*b;
-    const step=pick([100,150,200]);
-    const k=Math.floor(p/step), off=rand(0,Math.min(2,k));
-    const lo=(k-off)*step;
-    const ranges=[0,1,2].map(i=>({from:lo+i*step, to:lo+(i+1)*step}));
-    const ci=ranges.findIndex(r=>p>=r.from && p<r.to);
-    const ra=Math.round(a/10)*10, rb=Math.round(b/10)*10;
-    const q={text:L(`📏 ESTIMA sin calcular exacto: ${a} × ${b} está…`,
-                    `📏 ESTIMATU zehatz kalkulatu gabe: ${a} × ${b}…`),
-      options:ranges.map(r=>L(`entre ${r.from} y ${r.to}`,`${r.from} eta ${r.to} artean`)),
-      answerIndex:ci>=0?ci:off, visual:'', type:'estimate', time:14,
-      hint:L(`🔍 Redondea: ${a}≈${ra} y ${b}≈${rb} → unos ${ra*rb}.`,
-             `🔍 Biribildu: ${a}≈${ra} eta ${b}≈${rb} → ${ra*rb} inguru.`),
-      explain:L(`${a}×${b}=${p}. Redondeando (${ra}×${rb}=${ra*rb}) se ve el rango sin calcular exacto.`,
-                `${a}×${b}=${p}. Biribilduz (${ra}×${rb}=${ra*rb}) tartea ikusten da zehatz kalkulatu gabe.`)};
-    return q;
-  }
-],
-/* ========== COMANDANTE / KOMANDANTEA ========== */
-comandante:[
-  ()=>{ const v=pick(['suma','mult','resta']);
-    const qt=L('⚖️ Equilibra el reactor: ¿cuánto vale X?','⚖️ Orekatu erreaktorea: zenbat balio du X-k?');
-    if(v==='suma'){ const x=rand(4,25), a=rand(5,30);
-      return build(qt, x, near(x,4,1), {
-        visual:LL(balanceHTML(`X + ${a}`, `${x+a}`)),
-        hint:L(`🔍 Lo que suma a un lado, réstalo al otro: X = ${x+a} − ${a}.`,
-               `🔍 Alde batean batzen dena, kendu bestean: X = ${x+a} − ${a}.`),
-        explain:L(`X + ${a} = ${x+a} → X = ${x+a} − ${a} = ${x}. Operación inversa: la suma se deshace restando.`,
-                  `X + ${a} = ${x+a} → X = ${x+a} − ${a} = ${x}. Alderantzizko eragiketa: batuketa kenketarekin desegiten da.`)}); }
-    if(v==='mult'){ const x=rand(3,12), a=pick([3,4,5,6,7,8]);
-      return build(qt, x, near(x,3,1), {
-        visual:LL(balanceHTML(`${a} × X`, `${a*x}`)),
-        hint:L(`🔍 Si ${a} veces X da ${a*x}, divide: X = ${a*x} ÷ ${a}.`,
-               `🔍 ${a} bider X = ${a*x} bada, zatitu: X = ${a*x} ÷ ${a}.`),
-        explain:L(`${a}×X=${a*x} → X=${a*x}÷${a}=${x}. La multiplicación se deshace dividiendo.`,
-                  `${a}×X=${a*x} → X=${a*x}÷${a}=${x}. Biderketa zatiketarekin desegiten da.`)}); }
-    const x=rand(10,40), a=rand(3,9);
-    return build(qt, x, near(x,4,1), {
-      visual:LL(balanceHTML(`X − ${a}`, `${x-a}`)),
-      hint:L(`🔍 Si al quitarle ${a} queda ${x-a}, devuélveselo: X = ${x-a} + ${a}.`,
-             `🔍 ${a} kenduta ${x-a} geratzen bada, itzuli: X = ${x-a} + ${a}.`),
-      explain:L(`X−${a}=${x-a} → X=${x-a}+${a}=${x}. La resta se deshace sumando.`,
-                `X−${a}=${x-a} → X=${x-a}+${a}=${x}. Kenketa batuketarekin desegiten da.`)});
-  },
-  ()=>{ const a=pick([2,3,4,5]), u=rand(3,9), c=rand(a+1,9+a), b=a*u, r=c*u;
-    return build(L(`📡 ${a} antenas captan ${b} señales. ¿Cuántas señales captan ${c} antenas?`,
-                   `📡 ${a} antenak ${b} seinale jasotzen dituzte. Zenbat seinale jasotzen dituzte ${c} antenak?`),
-      r, [r+u, (c-1)*u], {
-      hint:L(`🔍 Primero averigua cuánto capta 1 antena: ${b} ÷ ${a} = ${u}. Luego multiplica por ${c}.`,
-             `🔍 Lehenik jakin antena 1ek zenbat jasotzen duen: ${b} ÷ ${a} = ${u}. Gero biderkatu ${c}z.`),
-      explain:L(`1 antena capta ${b}÷${a}=${u} señales → ${c} antenas captan ${c}×${u}=${r}. ¡Regla de la unidad!`,
-                `Antena 1ek ${b}÷${a}=${u} seinale → ${c} antenak ${c}×${u}=${r}. Unitatearen erregela!`)});
-  },
-  ()=>{ const a=rand(3,8), b=rand(2,6), c=rand(2,6), v=a*b*c;
-    return build(L(`📦 Depósito de combustible de ${a} m × ${b} m × ${c} m. ¿Cuál es su VOLUMEN?`,
-                   `📦 Erregai-tanga: ${a} m × ${b} m × ${c} m. Zein da bere BOLUMENA?`),
-      v+' m³', [(v+a*b)+' m³', (a+b+c)+' m³'], {
-      hint:L(`🔍 Volumen del prisma = largo × ancho × alto = ${a} × ${b} × ${c}.`,
-             `🔍 Prismaren bolumena = luzera × zabalera × altuera = ${a} × ${b} × ${c}.`),
-      explain:L(`V = ${a}×${b}×${c} = ${v} m³. ¡Las tres dimensiones se multiplican!`,
-                `V = ${a}×${b}×${c} = ${v} m³. Hiru dimentsioak biderkatzen dira!`)});
-  },
-  ()=>{ const t=pick([
-      ()=>{ const c=rand(4,9), u=pick([25,50,20,30]), d=rand(5,20);
-        return {q:L(`🔩 Hay ${c} cajas con ${u} tornillos cada una. El viaje dura ${d} días. ¿Cuántos tornillos hay en TOTAL?`,
-                    `🔩 ${c} kutxa daude, bakoitzak ${u} torloju ditu. Bidaiak ${d} egun irauten du. Zenbat torloju daude GUZTIRA?`),
-          ans:c*u, w:[c*u+d, c*u-u],
-          trap:L(`los ${d} días`,`${d} egunen datua`), op:`${c}×${u}=${c*u}`}; },
-      ()=>{ const p=rand(3,8), r=pick([12,15,20]), e=rand(30,90);
-        return {q:L(`🧑‍🚀 ${p} astronautas comen ${r} raciones cada uno. La nave pesa ${e} toneladas. ¿Cuántas raciones se necesitan?`,
-                    `🧑‍🚀 ${p} astronautek ${r} errazio jaten dituzte bakoitzak. Ontziak ${e} tona pisatzen ditu. Zenbat errazio behar dira?`),
-          ans:p*r, w:[p*r+e%10+1, p*r-r],
-          trap:L(`las ${e} toneladas`,`${e} tonen datua`), op:`${p}×${r}=${p*r}`}; },
-      ()=>{ const v=pick([120,150,200]), h=rand(3,6), a=rand(8,20);
-        return {q:L(`🚀 La sonda recorre ${v} km cada hora durante ${h} horas. Tiene ${a} años. ¿Cuántos km recorre?`,
-                    `🚀 Zundak orduko ${v} km egiten ditu ${h} orduz. ${a} urte ditu. Zenbat km egiten ditu?`),
-          ans:v*h, w:[v*h+a, v*(h+1)],
-          trap:L(`los ${a} años`,`${a} urteen datua`), op:`${v}×${h}=${v*h}`}; }
-    ])();
-    return build(t.q, t.ans, t.w, {
-      hint:L('🔍 ¡CUIDADO! Hay un dato que NO sirve para nada. Pregúntate: ¿qué me piden y qué necesito de verdad?',
-             '🔍 KONTUZ! Bada ezertarako balio EZ duen datu bat. Galdetu zeure buruari: zer eskatzen didate eta zer behar dut benetan?'),
-      explain:L(`${t.op}. El dato de ${t.trap.es} era una TRAMPA: sobraba. Lee siempre qué te piden exactamente.`,
-                `${t.op}. ${t.trap.eu} TRANPA zen: soberan zegoen. Irakurri beti zer eskatzen dizuten zehazki.`)});
-  },
-  ()=>{ const v=pick(['frac','orden','prop']);
-    if(v==='frac'){ const d=pick([5,7,9]), n1=rand(1,3), n2=rand(1,d-n1-1);
-      return build(L(`🤖 El ordenador calculó:\n${n1}/${d} + ${n2}/${d} = ${n1+n2}/${d*2} ❌\n¿Cuál es el resultado CORRECTO?`,
-                     `🤖 Ordenagailuak kalkulatu du:\n${n1}/${d} + ${n2}/${d} = ${n1+n2}/${d*2} ❌\nZein da emaitza ZUZENA?`),
-        `${n1+n2}/${d}`, [`${n1+n2}/${d*2}`, `${n1*n2 || n1+n2+1}/${d}`], {
-        type:'sabotage',
-        hint:L('🔍 El fallo: ha sumado también los denominadores. Si el denominador es el MISMO, no cambia.',
-               '🔍 Akatsa: izendatzaileak ere batu ditu. Izendatzailea BERA bada, ez da aldatzen.'),
-        explain:L(`Con el mismo denominador solo se suman los numeradores: ${n1}/${d}+${n2}/${d}=${n1+n2}/${d}. El ordenador sumó los denominadores: error típico.`,
-                  `Izendatzaile bera dutenean, zenbakitzaileak bakarrik batzen dira: ${n1}/${d}+${n2}/${d}=${n1+n2}/${d}. Ordenagailuak izendatzaileak batu zituen: akats tipikoa.`)}); }
-    if(v==='orden'){ const a=rand(2,9), b=rand(2,6), c=rand(2,6), bad=(a+b)*c, good=a+b*c;
-      return build(L(`🤖 El ordenador calculó:\n${a} + ${b} × ${c} = ${bad} ❌\n¿Cuál es el resultado CORRECTO?`,
-                     `🤖 Ordenagailuak kalkulatu du:\n${a} + ${b} × ${c} = ${bad} ❌\nZein da emaitza ZUZENA?`),
-        good, [bad, good+pick([-2,2])], {
-        type:'sabotage',
-        hint:L('🔍 El fallo: sumó antes de multiplicar. La multiplicación tiene prioridad.',
-               '🔍 Akatsa: biderkatu baino lehen batu du. Biderketak lehentasuna du.'),
-        explain:L(`La multiplicación va primero: ${b}×${c}=${b*c}, luego ${a}+${b*c}=${good}. El ordenador sumó primero (${a}+${b})×${c}=${bad}: error de orden.`,
-                  `Biderketa lehenik: ${b}×${c}=${b*c}, gero ${a}+${b*c}=${good}. Ordenagailuak lehenik batu zuen (${a}+${b})×${c}=${bad}: ordena-akatsa.`)}); }
-    const u=rand(3,7), a=pick([2,3,4]), c=a*2, bad=a*u+u, good=c*u;
-    return build(L(`🤖 El ordenador calculó:\n"Si ${a} robots limpian ${a*u} salas, ${c} robots limpian ${bad} salas" ❌\n¿Cuántas salas limpian ${c} robots en realidad?`,
-                   `🤖 Ordenagailuak kalkulatu du:\n"${a} robotek ${a*u} gela garbitzen badituzte, ${c} robotek ${bad} gela garbitzen dituzte" ❌\nZenbat gela garbitzen dituzte benetan ${c} robotek?`),
-      good, [bad, good+u], {
-      type:'sabotage',
-      hint:L(`🔍 El fallo: ${c} robots son EL DOBLE de ${a}, así que limpian el doble de salas.`,
-             `🔍 Akatsa: ${c} robot ${a}ren BIKOITZA dira, beraz gelen bikoitza garbitzen dute.`),
-      explain:L(`Cada robot limpia ${u} salas (${a*u}÷${a}). ${c} robots → ${c}×${u}=${good}. El ordenador sumó en vez de usar la proporción.`,
-                `Robot bakoitzak ${u} gela garbitzen ditu (${a*u}÷${a}). ${c} robot → ${c}×${u}=${good}. Ordenagailuak batu egin zuen proportzioa erabili beharrean.`)});
-  },
-],
-};
-
-/* ================= ESTADO ================= */
-const S={
-  rank:'cadete', modules:[], score:0, streak:0, best:0, energy:1, hull:3,
-  current:null, curModule:null, timer:null, timeLeft:0, timeMax:0,
-  frozen:0, doubleArmed:false, hintShown:false, blackBox:[], phase:'start',
-  lastGen:-1, lastFb:null, endState:null
-};
-
-/* ---------- Estrellas ---------- */
-(function(){ const app=$('app');
-  for(let i=0;i<60;i++){ const s=document.createElement('div'); s.className='star';
-    const z=Math.random()*2.2+1;
-    s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;`;
-    app.appendChild(s); }
-})();
-
-/* ================= RENDERIZADO SEGÚN IDIOMA ================= */
-function applyLang(){
-  document.documentElement.lang = LANG;
-  // botones de idioma
-  const lbl = LANG==='es' ? '<b>ES</b> / eu' : 'es / <b>EU</b>';
-  $('langBtnHud').innerHTML=lbl;
-  $('langBtnStart').innerHTML = LANG==='es' ? '🌐 <b>ES</b> / eu' : '🌐 es / <b>EU</b>';
-  // pantalla de inicio
-  $('stTitle').innerHTML=tr(UI.title);
-  $('stSub').innerHTML=tr(UI.sub);
-  $('stChoose').textContent=tr(UI.choose);
-  $('stPowers').innerHTML=tr(UI.powersInfo);
-  document.querySelectorAll('.rank-btn').forEach(b=>{
-    const r=RANKS[b.dataset.rank];
-    b.innerHTML=`<span class="emoji">${r.emoji}</span><span class="name">${tr(r.name)}</span>
-      <span class="sub">${tr(r.sub)}</span><span class="desc">${tr(r.desc)}</span>`;
-  });
-  $('startSoundBtn').textContent=tr(soundOn?UI.soundOnBtn:UI.soundOffBtn);
-  // HUD / globales
-  $('overchargeBadge').textContent=tr(UI.overcharge);
-  $('challengeBox').setAttribute('data-frozenlabel', tr(UI.frozen));
-  $('scannerBtn').innerHTML=tr(UI.scanner);
-  $('pw5050').innerHTML=tr(UI.p5050);
-  $('pwFreeze').innerHTML=tr(UI.pFreeze);
-  $('pwDouble').innerHTML=tr(UI.pDouble);
-  // sala de control
-  if(S.phase!=='start'){ renderMissionMsg(); renderModules(); }
-  // reto abierto
-  if(S.current && (S.phase==='challenge'||S.phase==='resolve')) renderChallengeTexts();
-  // pantalla final
-  $('replayBtn').textContent=tr(UI.replay);
-  $('rankBtn').textContent=tr(UI.changeRank);
-  $('eFixedLbl').textContent=tr(UI.lblFixed);
-  $('eStreakLbl').textContent=tr(UI.lblStreak);
-  $('eScoreLbl').textContent=tr(UI.lblScore);
-  $('bbTitle').textContent=tr(UI.bbTitle);
-  if(S.endState) renderEnd();
-}
-function renderMissionMsg(){
-  $('missionMsg').innerHTML=fill(UI.missionMsg,{r:tr(RANKS[S.rank].label)});
-}
-function renderModules(){
-  const g=$('modulesGrid'); g.innerHTML='';
-  S.modules.forEach(m=>{
-    const b=document.createElement('button');
-    b.className='module'+(m.fixed?' fixed':'');
-    b.innerHTML=`<span class="light"></span>
-      <span class="micon">${m.icon}</span>
-      <span class="mname">${tr(m.name)}</span>
-      <span class="mstate">${tr(m.fixed?UI.operative:UI.broken)}</span>
-      <span class="reward">${tr(REWARDS[m.reward].tag)}</span>`;
-    if(!m.fixed) b.addEventListener('click',()=>openChallenge(m));
-    g.appendChild(b);
-  });
-}
-function renderChallengeTexts(){
-  $('chModule').textContent=`${S.curModule.icon} ${tr(UI.repairing)}: ${tr(S.curModule.name)}`;
-  $('chSabotage').textContent=tr(UI.sabotage);
-  $('chRewardTag').textContent=tr(REWARDS[S.curModule.reward].desc);
-  $('chQuestion').textContent=tr(S.current.text);
-  $('chVisual').innerHTML=S.current.visual?tr(S.current.visual):'';
-  document.querySelectorAll('#chOptions .opt').forEach(b=>{
-    b.textContent=tr(S.current.options[+b.dataset.index]);
-  });
-  if(S.hintShown) $('chHint').innerHTML=tr(S.current.hint);
-  if(S.lastFb) renderFeedback();
-}
-function renderFeedback(){
-  const fb=$('chFeedback'), f=S.lastFb;
-  if(!f) return;
-  fb.className=f.kind; fb.id='chFeedback';
-  if(f.kind==='good'){
-    let html=fill(UI.fbRepaired,{p:f.pts});
-    if(f.mults.length) html+=`<small>${f.mults.map(k=>tr(UI['mult'+k])).join(' · ')}</small>`;
-    if(f.enteredOC) html+=`<small>${tr(UI.fbOCEnter)}</small>`;
-    fb.innerHTML=html;
-  }else{
-    let html=fill(UI.fbWrong,{a:tr(f.correct)});
-    if(f.betLost!=null) html+=fill(UI.fbBetLost,{n:f.betLost});
-    html+=`<small>💡 ${tr(f.explain)}</small>`;
-    fb.innerHTML=html;
-  }
-  fb.classList.remove('hidden');
-}
-
-/* ================= HUD ================= */
-function updateHUD(){
-  $('hScore').textContent=S.score;
-  $('hStreak').textContent=S.streak;
-  $('hEnergy').textContent=S.energy;
-  $('hHull').textContent='💙'.repeat(S.hull)+'🖤'.repeat(3-S.hull);
-  $('hFixed').textContent=`${S.modules.filter(m=>m.fixed).length}/6`;
-  document.body.classList.toggle('alarm', S.hull===1 && S.phase!=='end');
-  const oc=S.streak>=3;
-  document.body.classList.toggle('overcharge', oc);
-  $('overchargeBadge').classList.toggle('hidden', !oc);
-}
-
-/* ================= SALA DE CONTROL ================= */
-function buildModules(){
-  const rewards=shuffle(REWARD_POOL);
-  S.modules=MODULE_DEFS.map((d,i)=>({...d, reward:rewards[i], fixed:false}));
-  renderModules();
-}
-
-/* ================= RETO ================= */
-function makeChallenge(){
-  const pool=GEN[S.rank]; let idx, q, guard=0;
-  do{ idx=rand(0,pool.length-1); }while(idx===S.lastGen && pool.length>1 && guard++<5);
-  S.lastGen=idx;
-  guard=0;
-  do{ q=pool[idx]();
-  }while(guard++<15 && new Set(q.options.map(o=>o.es)).size<3);
-  return q;
-}
-function openChallenge(mod){
-  if(S.phase!=='room') return;
-  S.phase='challenge';
-  S.curModule=mod;
-  S.current=makeChallenge();
-  S.doubleArmed=false; S.frozen=0; S.hintShown=false; S.lastFb=null;
-  sfx.open();
-  if(S.current.type==='sabotage') sfx.glitch();
-
-  $('chSabotage').classList.toggle('hidden', S.current.type!=='sabotage');
-  $('chHint').classList.add('hidden');
-  $('chFeedback').classList.add('hidden');
-  $('challengeBox').classList.remove('frozen');
-
-  const box=$('chOptions'); box.innerHTML='';
-  S.current.options.forEach((lab,i)=>{
-    const b=document.createElement('button');
-    b.className='opt'+(S.current.type==='estimate'?' range':'');
-    b.dataset.index=i;
-    b.addEventListener('click',()=>answer(b,i));
-    box.appendChild(b);
-  });
-  renderChallengeTexts();
-
-  $('scannerBtn').classList.toggle('hidden', !RANKS[S.rank].scanner);
-  $('scannerBtn').disabled=false;
-  $('pw5050').disabled = S.energy<2;
-  $('pwFreeze').disabled = S.energy<2;
-  $('pwDouble').disabled = false;
-  $('pwDouble').classList.remove('armed');
-
-  if(mod.reward==='hint') showHint();
-
-  S.timeMax = (S.current.time || RANKS[S.rank].time) + (mod.reward==='time'?15:0);
-  S.timeLeft = S.timeMax;
-  drawTimer();
-  clearInterval(S.timer);
-  S.timer=setInterval(tick,100);
-
-  $('challenge').classList.remove('hidden');
-  updateHUD();
-}
-function tick(){
-  if(S.frozen>0){ S.frozen-=0.1; if(S.frozen<=0) $('challengeBox').classList.remove('frozen'); return; }
-  S.timeLeft-=0.1;
-  if(S.timeLeft<=5.05 && S.timeLeft>0 && Math.abs(S.timeLeft%1)<0.1) sfx.tick();
-  if(S.timeLeft<=0){ S.timeLeft=0; drawTimer(); timeout(); return; }
-  drawTimer();
-}
-function drawTimer(){ $('timerBar').style.width=(S.timeLeft/S.timeMax*100)+'%'; }
-function showHint(){
-  S.hintShown=true;
-  $('chHint').innerHTML=tr(S.current.hint);
-  $('chHint').classList.remove('hidden');
-}
-
-/* ================= COMODINES ================= */
-$('scannerBtn').addEventListener('click',()=>{
-  if(S.phase!=='challenge') return;
-  sfx.click(); showHint(); $('scannerBtn').disabled=true;
-});
-$('pw5050').addEventListener('click',()=>{
-  if(S.phase!=='challenge'||S.energy<2) return;
-  S.energy-=2; sfx.fifty();
-  const wrongs=[...document.querySelectorAll('#chOptions .opt')].filter(b=>+b.dataset.index!==S.current.answerIndex && !b.classList.contains('ghost'));
-  if(wrongs.length) pick(wrongs).classList.add('ghost');
-  $('pw5050').disabled=true; updateHUD();
-});
-$('pwFreeze').addEventListener('click',()=>{
-  if(S.phase!=='challenge'||S.energy<2) return;
-  S.energy-=2; S.frozen=10; sfx.freeze();
-  $('challengeBox').classList.add('frozen');
-  $('pwFreeze').disabled=true; updateHUD();
-});
-$('pwDouble').addEventListener('click',()=>{
-  if(S.phase!=='challenge') return;
-  S.doubleArmed=!S.doubleArmed; sfx.bet();
-  $('pwDouble').classList.toggle('armed',S.doubleArmed);
-});
-
-/* ================= RESPUESTA ================= */
-function lockOptions(){ document.querySelectorAll('#chOptions .opt').forEach(b=>b.disabled=true); }
-function revealCorrect(){
-  document.querySelectorAll('#chOptions .opt').forEach(b=>{
-    if(+b.dataset.index===S.current.answerIndex) b.classList.add('correct');
-  });
-}
-function answer(btn,i){
-  if(S.phase!=='challenge') return;
-  clearInterval(S.timer);
-  S.phase='resolve';
-  lockOptions();
-  if(i===S.current.answerIndex) onCorrect(btn);
-  else onWrong(btn, S.current.options[i]);
-}
-function onCorrect(btn){
-  btn.classList.add('correct');
-  S.streak++; S.best=Math.max(S.best,S.streak);
-  const enteredOC = S.streak===3;
-  let pts=10+2*Math.min(S.streak,5);
-  const mults=[];
-  if(S.streak>=3){ pts*=2; mults.push('OC'); }
-  if(S.curModule.reward==='x2'){ pts*=2; mults.push('Mod'); }
-  if(S.doubleArmed){ pts*=2; mults.push('Bet'); }
-  S.score+=pts;
-  S.energy+=1 + (S.curModule.reward==='energy'?2:0);
-  S.curModule.fixed=true;
-  if(enteredOC) sfx.overcharge(); else sfx.ok();
-  sfx.repair();
-  confetti();
-  S.lastFb={kind:'good', pts, mults, enteredOC};
-  renderFeedback();
-  updateHUD();
-  setTimeout(closeChallenge, enteredOC?2000:1500);
-}
-function onWrong(btn,givenLabel){
-  if(btn) btn.classList.add('wrong');
-  revealCorrect();
-  S.streak=0; S.hull--;
-  let betLost=null;
-  if(S.doubleArmed){ betLost=Math.min(15,S.score); S.score-=betLost; }
-  sfx.bad(); if(S.hull>0) sfx.alarm();
-  const correctLabel=S.current.options[S.current.answerIndex];
-  S.blackBox.push({
-    q:{es:S.current.text.es.replace(/\n/g,' · '), eu:S.current.text.eu.replace(/\n/g,' · ')},
-    given:givenLabel, correct:correctLabel, explain:S.current.explain
-  });
-  S.lastFb={kind:'bad', correct:correctLabel, betLost, explain:S.current.explain};
-  renderFeedback();
-  updateHUD();
-  setTimeout(closeChallenge, 3400);
-}
-function timeout(){
-  if(S.phase!=='challenge') return;
-  clearInterval(S.timer);
-  S.phase='resolve';
-  lockOptions();
-  onWrong(null, UI.noAnswer);
-}
-function closeChallenge(){
-  $('challenge').classList.add('hidden');
-  S.lastFb=null;
-  renderModules();
-  updateHUD();
-  if(S.hull<=0){ endGame(false); return; }
-  if(S.modules.every(m=>m.fixed)){ endGame(true); return; }
-  S.phase='room';
-}
-
-/* ================= CONFETI ================= */
-function confetti(){
-  const colors=['#ffd93d','#4ade80','#60a5fa','#f472b6','#fb923c','#a78bfa','#4ff0e0'];
-  for(let i=0;i<26;i++){
-    const c=document.createElement('div'); c.className='confetti';
-    c.style.cssText=`left:${rand(2,98)}%;top:-20px;background:${pick(colors)};
-      animation-duration:${(Math.random()*1.2+1.1).toFixed(2)}s;
-      transform:rotate(${rand(0,360)}deg);border-radius:${Math.random()>.5?'50%':'2px'};`;
-    $('app').appendChild(c);
-    setTimeout(()=>c.remove(),2500);
-  }
-}
-
-/* ================= FLUJO ================= */
-function startGame(rank){
-  S.rank=rank; S.score=0; S.streak=0; S.best=0; S.energy=1; S.hull=3;
-  S.blackBox=[]; S.phase='room'; S.lastGen=-1; S.endState=null; S.lastFb=null;
-  buildModules();
-  renderMissionMsg();
-  $('startScreen').classList.add('hidden');
-  $('endScreen').classList.add('hidden');
-  $('hud').classList.remove('hidden');
-  $('controlRoom').classList.remove('hidden');
-  document.body.classList.remove('overcharge','alarm');
-  tone(392,.1,'triangle',.14); tone(523,.12,'triangle',.14,.1); tone(659,.15,'triangle',.16,.2);
-  updateHUD();
-}
-function endGame(victory){
-  S.phase='end';
-  clearInterval(S.timer);
-  const fixed=S.modules.filter(m=>m.fixed).length;
-  let bonus=0;
-  if(victory){ bonus=S.hull*25; S.score+=bonus; }
-  S.endState={victory, fixed, bonus, hull:S.hull};
-  $('challenge').classList.add('hidden');
-  $('controlRoom').classList.add('hidden');
-  $('hud').classList.add('hidden');
-  $('overchargeBadge').classList.add('hidden');
-  document.body.classList.remove('overcharge','alarm');
-  if(victory){ sfx.win(); confetti(); setTimeout(confetti,400); setTimeout(confetti,800); }
-  else sfx.lose();
-  renderEnd();
-  $('endScreen').classList.remove('hidden');
-}
-function renderEnd(){
-  const e=S.endState; if(!e) return;
-  if(e.victory){
-    $('medal').textContent = e.hull===3?'🏆':'🥈';
-    $('endTitle').textContent=tr(UI.winTitle);
-    $('endPhrase').innerHTML=fill(UI.winPhrase,{b:e.bonus, h:e.hull, x:tr(e.hull===3?UI.winPerfect:UI.winGood)});
-  }else{
-    $('medal').textContent='🛠️';
-    $('endTitle').textContent=tr(UI.loseTitle);
-    $('endPhrase').innerHTML=fill(UI.losePhrase,{f:e.fixed});
-  }
-  $('eFixed').textContent=`${e.fixed}/6`;
-  $('eStreak').textContent=S.best;
-  $('eScore').textContent=S.score;
-  const list=$('bbList'); list.innerHTML='';
-  if(S.blackBox.length===0){
-    list.innerHTML=`<div class="bb-empty">${tr(UI.bbEmpty)}</div>`;
-  }else{
-    S.blackBox.slice(0,3).forEach(it=>{
-      const d=document.createElement('div'); d.className='bb-item';
-      d.innerHTML=`<span class="bq">❌ ${tr(it.q)}</span><br>
-        ${tr(UI.bbYour)}: <span class="bx">${tr(it.given)}</span> → ${tr(UI.bbCorrect)}: <span class="bc">${tr(it.correct)}</span>
-        <span class="be">💡 ${tr(it.explain)}</span>`;
-      list.appendChild(d);
-    });
-    if(S.blackBox.length>3){
-      const d=document.createElement('div'); d.className='bb-item';
-      d.innerHTML=`<i>${fill(UI.bbMore,{n:S.blackBox.length-3})}</i>`;
-      list.appendChild(d);
-    }
-  }
-}
-
-/* ================= BOTONES ================= */
-document.querySelectorAll('.rank-btn').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.rank)));
-$('replayBtn').addEventListener('click',()=>startGame(S.rank));
-$('rankBtn').addEventListener('click',()=>{ $('endScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden'); });
-function toggleSound(){
-  soundOn=!soundOn;
-  $('soundBtn').textContent=soundOn?'🔊':'🔇';
-  $('startSoundBtn').textContent=tr(soundOn?UI.soundOnBtn:UI.soundOffBtn);
-  if(soundOn) tone(660,.12,'triangle',.16);
-}
-$('soundBtn').addEventListener('click',toggleSound);
-$('startSoundBtn').addEventListener('click',toggleSound);
-function toggleLang(){
-  LANG = LANG==='es' ? 'eu' : 'es';
-  sfx.click();
-  applyLang();
-}
-$('langBtnHud').addEventListener('click',toggleLang);
-$('langBtnStart').addEventListener('click',toggleLang);
-
-/* ---- arranque ---- */
-applyLang();
-</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a618abad08624685',t:'MTc5NTg2MTU0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a618abad08624685',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script src="js/core.js"></script>
+<script src="js/generators-counting-series.js"></script>
+<script src="js/generators-operations-problems.js"></script>
+<script src="js/practice-engine.js"></script>
+<script src="js/control-room.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>
