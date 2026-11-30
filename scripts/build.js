@@ -58,7 +58,7 @@ ${css}
           <span id="brandSubTxt" class="duo-brand-sub">Viaje de Números</span>
         </span>
       </button>
-      <a id="sisterAppLink" class="sister-app-pill" href="https://castillo-a44o.onrender.com/" rel="noopener" title="Abrir hitzBIDAIA · Viaje de Palabras">🦆 hitzBIDAIA · Palabras</a>
+      <a id="sisterAppLink" class="sister-app-pill" href="https://<a id="sisterAppLink" class="sister-app-pill" href="https://inigo9937-hash.github.io/hitzbidaia/" rel="noopener" title="Abrir hitzBIDAIA · Viaje de Palabras">🦆 hitzBIDAIA · Palabras</a>-a44o.onrender.com/-a44o.onrender.com/" rel="noopener" title="Abrir hitzBIDAIA · Viaje de Palabras">🦆 hitzBIDAIA · Palabras</a>
       <a id="sisterMoveLink" class="sister-app-pill move" href="https://inigo9937-hash.github.io/mugibidaia/" rel="noopener" title="Abrir mugiBIDAIA · Viaje en Movimiento">🤸 mugiBIDAIA · Movimiento</a>
       <button id="btnGoHome" class="home-btn hidden" type="button">🏠 Menú</button>
       <button id="topAvatarBtn" class="avatar-chip" type="button" title="Avatar / Tienda">
