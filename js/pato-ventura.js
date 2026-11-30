@@ -8,7 +8,7 @@
 const PatoVentura = {
   _uid: 0,
   name: L('Pato Ventura', 'Pato Ventura', 'Pato Ventura'),
-  roleTag: L('🦆 Viaje de Números · hitzbidaia', '🦆 Zenbaki Bidaia · hitzbidaia', '🦆 Number Journey · hitzbidaia'),
+  roleTag: L('🦆 Viaje de Números · hitzBIDAIA', '🦆 Zenbaki Bidaia · hitzBIDAIA', '🦆 Number Journey · hitzBIDAIA'),
 
   /* Sonido suave y simpático de "Cuac" al tocar a Pato Ventura */
   quack() {
@@ -21,7 +21,7 @@ const PatoVentura = {
     tone(590, 0.11, 'triangle', 0.14, 0.11, 440);
   },
 
-  /* Insignia compacta oficial de Pato Ventura (idéntica a HitzBidaia) */
+  /* Insignia compacta oficial de Pato Ventura (idéntica a hitzBIDAIA) */
   renderMarkSVG(size = 34) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
       <path d="M29 14 C25 5, 32 3, 34 10 C36 4, 43 6, 38 14 Z" fill="#FFB800"/>
@@ -42,7 +42,7 @@ const PatoVentura = {
     </svg>`;
   },
 
-  /* Ilustración SVG vectorial oficial de Pato Ventura (unificada con HitzBidaia · Viaje de Palabras) */
+  /* Ilustración SVG vectorial oficial de Pato Ventura (unificada con hitzBIDAIA · Viaje de Palabras) */
   renderSVG(mood = 'wave', extraClass = '') {
     const id = ++this._uid;
     const bodyId = `pvb_${id}`;

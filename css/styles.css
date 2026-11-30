@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MATEMATIKAK × HITZBIDAIA — Diseño Unificado del Proyecto Educativo (ES · EU · EN)
-   Sistema visual inspirado en HitzBidaia (Duolingo 3D táctil, Nunito redondeada,
+   mateBIDAIA × hitzBIDAIA — Diseño Unificado del Proyecto Educativo (ES · EU · EN)
+   Sistema visual inspirado en hitzBIDAIA (Duolingo 3D táctil, Nunito redondeada,
    superficie luminosa Snow #ffffff + Modo Noche #131f24 + Lectura Fácil Crema),
    Pato Ventura oficial, selectores puros por color (🟢 · 🔵 · 🟣 sin letras)
    y andamiaje NEE (Voz 🔊, Pictogramas, Recta numérica y Bloques Base 10).
@@ -10,7 +10,7 @@
   --font: 'Nunito', 'DIN Next Rounded', 'Avenir Next Rounded', 'Varela Round',
     system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Paleta oficial HitzBidaia */
+  /* Paleta oficial hitzBIDAIA */
   --duo-green: #58cc02;
   --duo-green-dark: #58a700;
   --duo-green-tint: #d7ffb8;
@@ -39,7 +39,7 @@
   --duo-teal-dark: #1fa397;
   --duo-pink: #ff86d0;
 
-  /* Superficies luminosas por defecto (idénticas a HitzBidaia) */
+  /* Superficies luminosas por defecto (idénticas a hitzBIDAIA) */
   --bg1: #f7f7f7;
   --bg2: #ffffff;
   --bg3: #f0f4f8;
@@ -94,7 +94,7 @@
   --radius-sm: 0.75rem;
 }
 
-/* ================= MODO NOCHE (IDÉNTICO A body.dark EN HITZBIDAIA) ================= */
+/* ================= MODO NOCHE (IDÉNTICO A body.dark EN hitzBIDAIA) ================= */
 body.dark {
   --bg1: #131f24;
   --bg2: #131f24;
@@ -246,7 +246,7 @@ body.dark .stars {
 button, input, textarea, select { font-family: inherit; }
 
 /* ==========================================================================
-   BARRA SUPERIOR GLOBAL ESTILO HITZBIDAIA (MARCA + PROYECTO HERMANO + CONTROLES)
+   BARRA SUPERIOR GLOBAL ESTILO hitzBIDAIA (MARCA + PROYECTO HERMANO + CONTROLES)
    ========================================================================== */
 #topBar {
   position: relative;
@@ -268,7 +268,7 @@ button, input, textarea, select { font-family: inherit; }
   flex-wrap: wrap;
 }
 
-/* Emblema gemelo a .duo-brand de HitzBidaia */
+/* Emblema gemelo a .duo-brand de hitzBIDAIA */
 .duo-brand {
   cursor: pointer;
   background: transparent;
@@ -318,7 +318,7 @@ button, input, textarea, select { font-family: inherit; }
   margin-top: 0.1rem;
 }
 
-/* Enlace directo a la app hermana HitzBidaia (Viaje de Palabras) */
+/* Enlace directo a la app hermana hitzBIDAIA (Viaje de Palabras) */
 .sister-app-pill {
   display: inline-flex;
   align-items: center;
@@ -340,6 +340,18 @@ body.dark .sister-app-pill {
   background: rgba(28, 176, 246, 0.16);
   color: #7dd3fc;
   border-color: #1899d6;
+}
+
+/* Enlace directo a la app hermana mugiBIDAIA (Viaje en Movimiento) */
+.sister-app-pill.move {
+  background: var(--duo-green-tint);
+  color: var(--duo-green-dark);
+  border-color: #a8e86a;
+}
+body.dark .sister-app-pill.move {
+  background: rgba(88, 204, 2, 0.18);
+  color: #a3f76c;
+  border-color: var(--duo-green-dark);
 }
 
 .avatar-chip {
@@ -438,7 +450,7 @@ body.dark .ctrl-btn.active-toggle {
   color: #a3f76c !important;
 }
 
-/* Selector trilingüe ES / EU / EN estilo HitzBidaia */
+/* Selector trilingüe ES / EU / EN estilo hitzBIDAIA */
 .lang-bar-group {
   display: inline-flex;
   background: var(--panel2);
@@ -917,7 +929,7 @@ body.dark .nl-readout {
 .regroup-btn:disabled { opacity: 0.35; cursor: default; }
 
 /* ==========================================================================
-   VISTAS PRINCIPALES Y TARJETAS DEL HUB (ESTILO HITZBIDAIA)
+   VISTAS PRINCIPALES Y TARJETAS DEL HUB (ESTILO hitzBIDAIA)
    ========================================================================== */
 .view {
   position: relative;
@@ -1102,7 +1114,7 @@ body.dark .custom-level-banner {
   color: var(--text-main);
 }
 
-/* Rejilla de los 8 módulos curriculares (tarjetas 3D estilo HitzBidaia) */
+/* Rejilla de los 8 módulos curriculares (tarjetas 3D estilo hitzBIDAIA) */
 .hub-grid {
   width: min(100%, 70rem);
   display: grid;
@@ -1217,7 +1229,7 @@ body.dark .custom-level-banner {
 }
 .lvl-pill.dimmed { opacity: 0.22; filter: grayscale(0.35); }
 
-/* Banner Sala de Control — idéntico a .duo-super-practice-banner de HitzBidaia */
+/* Banner Sala de Control — idéntico a .duo-super-practice-banner de hitzBIDAIA */
 .special-banner {
   width: min(100%, 70rem);
   background: linear-gradient(135deg, #1b224b 0%, #2a246c 48%, #4d2c91 100%);
@@ -1326,7 +1338,7 @@ body.dark .lp-card.alto { background: rgba(206, 130, 255, 0.16); }
 .timer-toggle-row input { width: 1.1rem; height: 1.1rem; cursor: pointer; accent-color: var(--duo-green); }
 
 /* ==========================================================================
-   ZONA DE PRÁCTICA INTERACTIVA (ESTILO LECCIÓN HITZBIDAIA)
+   ZONA DE PRÁCTICA INTERACTIVA (ESTILO LECCIÓN hitzBIDAIA)
    ========================================================================== */
 .practice-wrap {
   width: min(100%, 54rem);
@@ -1383,7 +1395,7 @@ body.dark .pr-lvl-tag.alto { background: rgba(206, 130, 255, 0.2); }
   padding: 0.2rem 0.58rem;
 }
 
-/* Barra de progreso segmentada estilo Duolingo / HitzBidaia */
+/* Barra de progreso segmentada estilo Duolingo / hitzBIDAIA */
 .pr-progress-dots {
   display: flex;
   gap: 0.38rem;
@@ -1950,7 +1962,7 @@ body.dark .sdb-quo { color: var(--duo-yellow); }
 body.dark .story-banner { background: rgba(255, 150, 0, 0.16); border-color: var(--duo-orange); }
 
 /* ==========================================================================
-   OPCIONES TÁCTILES 3D (IDÉNTICAS A .duo-option EN HITZBIDAIA) Y BOTONES
+   OPCIONES TÁCTILES 3D (IDÉNTICAS A .duo-option EN hitzBIDAIA) Y BOTONES
    ========================================================================== */
 .pr-options {
   display: flex;
@@ -2069,7 +2081,7 @@ body.dark .hint-box {
   border-color: var(--duo-green);
 }
 
-/* Bandeja de feedback estilo HitzBidaia (.duo-bottombar.correct / .wrong) */
+/* Bandeja de feedback estilo hitzBIDAIA (.duo-bottombar.correct / .wrong) */
 .feedback-box {
   width: 100%;
   font-size: var(--fs-med);
@@ -2560,7 +2572,7 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
 }
 
 /* ==========================================================================
-   TARJETA DESTACADA DE RETO MENSUAL — IDÉNTICA A .duo-monthly-quest-banner DE HITZBIDAIA
+   TARJETA DESTACADA DE RETO MENSUAL — IDÉNTICA A .duo-monthly-quest-banner DE hitzBIDAIA
    ========================================================================== */
 .monthly-banner {
   width: min(100%, 70rem);
@@ -2623,7 +2635,7 @@ body.alarm:not(.calm-mode):not(.easy-read) #alarmVignette { opacity: 1; }
 body.dark .month-sim-btn.active { background: rgba(28, 176, 246, 0.24); color: #ffffff; }
 
 /* ==========================================================================
-   PATO VENTURA OFICIAL (HITZBIDAIA) + APARTADO DE ERRORES Y REPASO EN LA URL
+   PATO VENTURA OFICIAL (hitzBIDAIA) + APARTADO DE ERRORES Y REPASO EN LA URL
    ========================================================================== */
 @keyframes patoBob {
   0%, 100% { transform: translateY(0px); }
@@ -2678,7 +2690,7 @@ body.dark .mistakes-top-pill.has-pending {
   font-weight: 900;
 }
 
-/* Tarjeta principal de bienvenida de Pato Ventura en el Hub (burbuja limpia estilo HitzBidaia) */
+/* Tarjeta principal de bienvenida de Pato Ventura en el Hub (burbuja limpia estilo hitzBIDAIA) */
 .pato-hub-card {
   width: min(100%, 70rem);
   background: var(--panel);

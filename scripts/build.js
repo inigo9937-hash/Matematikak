@@ -36,7 +36,7 @@ const html = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-<title>matematikak · Viaje de Números | Zenbaki Bidaia</title>
+<title>mateBIDAIA · Viaje de Números | Zenbaki Bidaia</title>
 <style>
 ${css}
 </style>
@@ -51,14 +51,15 @@ ${css}
   <!-- ================= BARRA SUPERIOR GLOBAL + VOZ + ACCESIBILIDAD + IDIOMAS ================= -->
   <header id="topBar">
     <div class="brand-group">
-      <button id="brandLogoBtn" class="duo-brand" type="button" title="matematikak · Viaje de Números">
+      <button id="brandLogoBtn" class="duo-brand" type="button" title="mateBIDAIA · Viaje de Números">
         <span id="brandPatoMark" class="duo-brand-owl" aria-hidden="true"></span>
         <span class="duo-brand-copy">
-          <span class="duo-wordmark">matematikak</span>
+          <span class="duo-wordmark">mateBIDAIA</span>
           <span id="brandSubTxt" class="duo-brand-sub">Viaje de Números</span>
         </span>
       </button>
-      <a id="sisterAppLink" class="sister-app-pill" href="https://castillo-a44o.onrender.com/" rel="noopener" title="Abrir HitzBidaia · Viaje de Palabras">🦆 hitzbidaia · Palabras</a>
+      <a id="sisterAppLink" class="sister-app-pill" href="https://castillo-a44o.onrender.com/" rel="noopener" title="Abrir hitzBIDAIA · Viaje de Palabras">🦆 hitzBIDAIA · Palabras</a>
+      <a id="sisterMoveLink" class="sister-app-pill move" href="https://inigo9937-hash.github.io/mugibidaia/" rel="noopener" title="Abrir mugiBIDAIA · Viaje en Movimiento">🤸 mugiBIDAIA · Movimiento</a>
       <button id="btnGoHome" class="home-btn hidden" type="button">🏠 Menú</button>
       <button id="topAvatarBtn" class="avatar-chip" type="button" title="Avatar / Tienda">
         <span id="topAvatarIcon">🦆</span>
@@ -93,7 +94,7 @@ ${css}
   <!-- ================= VISTA 1: HUB PRINCIPAL ================= -->
   <main id="hubView" class="view">
     <section class="hub-hero">
-      <h1 id="hubHeroTitle">🦆 matematikak · Viaje de Números</h1>
+      <h1 id="hubHeroTitle">🦆 mateBIDAIA · Viaje de Números</h1>
       <p id="hubHeroSub"></p>
     </section>
 

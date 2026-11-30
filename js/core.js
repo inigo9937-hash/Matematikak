@@ -1,6 +1,6 @@
 'use strict';
 /* ==========================================================================
-   MATEMATIKAK — Núcleo compartido Trilingüe (ES · EU · EN):
+   mateBIDAIA — Núcleo compartido Trilingüe (ES · EU · EN):
    Idioma ES/EU/EN, Audio, Lectura Guiada por Voz para No Lectores (TTS + Foco),
    Pictogramas estilo ARASAAC, Accesibilidad (Auto-Voz / Calma / Lectura Fácil),
    Economía de Estrellas + Logros, Telemetría e Informe Docente, y Niveles PIN.
@@ -535,7 +535,7 @@ const SHOP_AVATARS = [
 ];
 
 const SHOP_THEMES = [
-  { id: 'cosmos', ico: '☀️', cost: 0,  preview: '#58cc02', name: L('Blanco HitzBidaia', 'Zuri HitzBidaia', 'HitzBidaia Snow') },
+  { id: 'cosmos', ico: '☀️', cost: 0,  preview: '#58cc02', name: L('Blanco hitzBIDAIA', 'Zuri hitzBIDAIA', 'hitzBIDAIA Snow') },
   { id: 'ocean',  ico: '🌊', cost: 5,  preview: '#1cb0f6', name: L('Brisa Turquesa', 'Haize Turkesa', 'Turquoise Breeze') },
   { id: 'forest', ico: '🌲', cost: 5,  preview: '#2ec4b6', name: L('Bosque Esmeralda', 'Baso Esmeralda', 'Emerald Forest') },
   { id: 'sunset', ico: '🌅', cost: 8,  preview: '#ff9600', name: L('Sol Dorado', 'Urrezko Eguzkia', 'Golden Sun') },
@@ -849,7 +849,7 @@ const Telemetry = {
     if (lang === 'en') {
       return [
         `====================================================`,
-        `📊 PEDAGOGICAL SESSION REPORT — MATEMATIKAK`,
+        `📊 PEDAGOGICAL SESSION REPORT — mateBIDAIA`,
         `====================================================`,
         `Date: ${dateStr}`,
         `Active learning time: ${min} min ${sec} s`,
@@ -875,7 +875,7 @@ const Telemetry = {
     if (lang === 'es') {
       return [
         `====================================================`,
-        `📊 INFORME PEDAGÓGICO DE SESIÓN — MATEMATIKAK`,
+        `📊 INFORME PEDAGÓGICO DE SESIÓN — mateBIDAIA`,
         `====================================================`,
         `Fecha: ${dateStr}`,
         `Tiempo efectivo en actividades: ${min} min ${sec} s`,
@@ -900,7 +900,7 @@ const Telemetry = {
 
     return [
       `====================================================`,
-      `📊 SAIOAREN TXOSTEN PEDAGOGIKOA — MATEMATIKAK`,
+      `📊 SAIOAREN TXOSTEN PEDAGOGIKOA — mateBIDAIA`,
       `====================================================`,
       `Data: ${dateStr}`,
       `Jardueretan emandako denbora: ${min} min ${sec} s`,

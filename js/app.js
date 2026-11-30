@@ -177,8 +177,10 @@ window.MODULES_CATALOG = [
 
 const APP_TXT = {
   brandSub:      L('Viaje de Números', 'Zenbaki Bidaia', 'Number Journey'),
-  sisterAppTxt:  L('🦆 hitzbidaia · Palabras', '🦆 hitzbidaia · Hitzak', '🦆 hitzbidaia · Words'),
-  sisterAppAria: L('Abrir HitzBidaia · Viaje de Palabras', 'Ireki HitzBidaia · Hitz Bidaia', 'Open HitzBidaia · Word Journey'),
+  sisterAppTxt:  L('🦆 hitzBIDAIA · Palabras', '🦆 hitzBIDAIA · Hitzak', '🦆 hitzBIDAIA · Words'),
+  sisterAppAria: L('Abrir hitzBIDAIA · Viaje de Palabras', 'Ireki hitzBIDAIA · Hitz Bidaia', 'Open hitzBIDAIA · Word Journey'),
+  sisterMoveTxt: L('🤸 mugiBIDAIA · Movimiento', '🤸 mugiBIDAIA · Mugimendua', '🤸 mugiBIDAIA · Movement'),
+  sisterMoveAria: L('Abrir mugiBIDAIA · Viaje en Movimiento', 'Ireki mugiBIDAIA · Mugimendu Bidaia', 'Open mugiBIDAIA · Movement Journey'),
   homeBtn:       L('🏠 Menú', '🏠 Menua', '🏠 Menu'),
   autoReadOff:   L('🔊 Voz auto', '🔊 Auto-ahotsa', '🔊 Auto-read'),
   autoReadOn:    L('🔊 Voz ON', '🔊 Ahotsa ON', '🔊 Voice ON'),
@@ -192,9 +194,9 @@ const APP_TXT = {
   teacherBtn:    L('👩‍🏫 Aula', '👩‍🏫 Gela', '👩‍🏫 Teacher'),
   speakCardAria: L('Escuchar descripción', 'Entzun azalpena', 'Listen to description'),
 
-  heroTitle:     L('🦆 matematikak · Viaje de Números',
-                   '🦆 matematikak · Zenbaki Bidaia',
-                   '🦆 matematikak · Number Journey'),
+  heroTitle:     L('🦆 mateBIDAIA · Viaje de Números',
+                   '🦆 mateBIDAIA · Zenbaki Bidaia',
+                   '🦆 mateBIDAIA · Number Journey'),
   heroSub:       L('Elige tu camino por su <b>color (🟢 · 🔵 · 🟣)</b> junto a <b>Pato Ventura</b> con <b>lectura por voz 🔊</b>, pictogramas y bloques, o viaja a <b>Sala de Control</b>.',
                    'Aukeratu zure bidea bere <b>kolorearen arabera (🟢 · 🔵 · 🟣)</b> <b>Pato Venturarekin</b>, <b>ahots-irakurketarekin 🔊</b>, piktogramekin eta blokeekin, edo sartu <b>Kontrol Gelan</b>.',
                    'Pick your path by its <b>color (🟢 · 🔵 · 🟣)</b> with <b>Pato Ventura</b>, <b>read-aloud audio 🔊</b>, pictograms, and Base-10 blocks, or enter the <b>Control Room</b>.'),
@@ -342,6 +344,11 @@ const AppNav = {
       $('sisterAppLink').textContent = tr(APP_TXT.sisterAppTxt);
       $('sisterAppLink').title = tr(APP_TXT.sisterAppAria);
       $('sisterAppLink').setAttribute('aria-label', tr(APP_TXT.sisterAppAria));
+    }
+    if ($('sisterMoveLink')) {
+      $('sisterMoveLink').textContent = tr(APP_TXT.sisterMoveTxt);
+      $('sisterMoveLink').title = tr(APP_TXT.sisterMoveAria);
+      $('sisterMoveLink').setAttribute('aria-label', tr(APP_TXT.sisterMoveAria));
     }
     if ($('brandPatoMark') && typeof PatoVentura !== 'undefined' && PatoVentura.renderMarkSVG) {
       $('brandPatoMark').innerHTML = PatoVentura.renderMarkSVG(30);
@@ -975,7 +982,7 @@ const AppNav = {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `report-matematikak-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.download = `report-mateBIDAIA-${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         URL.revokeObjectURL(url);
       });
